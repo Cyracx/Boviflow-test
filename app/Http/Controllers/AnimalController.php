@@ -3,34 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Animal;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class AnimalController extends Controller
 {
-    public function index()
-    {
-        $animals = Animal::orderBy('created_at', 'desc')->paginate(15);
 
-        return Inertia::render('Animals/Index', [
-            'animals' => $animals
-        ]);
-    }
-
-    public function store(Request $request)
+    public function show(Animal $animal): Response
     {
-        $validated = $request->validate([
-            'ear_number' => 'required|string|unique:animals,ear_number|max:50',
-            'birth_date' => 'required|date|before_or_equal:today',
-            'birth_weight' => 'required|numeric|min:1',
-            'weaning_weight' => 'nullable|numeric|min:1',
-            'one_year_weight' => 'nullable|numeric|min:1',
-            'current_weight' => 'nullable|numeric|min:1',
-            'status' => 'required|in:active,sold,deceased',
+      
+        $animal->load([
+            'healthRecords' => fn ($query) => $query->orderBy('record_date', 'desc'),
+            'feedRecords' => fn ($query) => $query->orderBy('record_date', 'desc')
         ]);
 
-        Animal::create($validated);
-
-        return redirect()->back();
+        return Inertia::render('Animals/Show', [
+            'animal' => $animal
+        ]);
     }
 }
