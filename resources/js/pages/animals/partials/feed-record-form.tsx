@@ -1,6 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import React from 'react';
+import { Tag } from 'lucide-react';
 import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 
 export default function FeedRecordForm({ animalId }: { animalId: number }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -19,72 +21,78 @@ export default function FeedRecordForm({ animalId }: { animalId: number }) {
     };
 
     return (
-        <form onSubmit={submit} className="space-y-4 bg-white p-6 shadow-sm sm:rounded-lg border border-gray-200">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">Add Feed Consumption</h2>
+        <form onSubmit={submit} className="space-y-4 rounded-lg border border-border p-6 bg-muted/40">
+            <div className="flex items-center gap-2 mb-4">
+                <Tag className="w-5 h-5 text-orange-500" />
+                <h2 className="text-lg font-bold text-foreground">Add Feed Record</h2>
+            </div>
             
             <div>
-                <label htmlFor="feed_date" className="block text-sm font-medium text-gray-700">Date</label>
+                <label htmlFor="feed_date" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">Date</label>
                 <input 
                     id="feed_date" 
                     type="date" 
-                    className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                    className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
                     value={data.record_date} 
                     onChange={e => setData('record_date', e.target.value)} 
                     required 
                 />
-                <InputError message={errors.record_date} className="mt-2" />
+                <InputError message={errors.record_date} className="mt-1.5 text-xs" />
             </div>
 
             <div>
-                <label htmlFor="feed_type" className="block text-sm font-medium text-gray-700">Feed Type / Formula</label>
+                <label htmlFor="feed_type" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">Feed Type / Formula</label>
                 <input 
                     id="feed_type" 
                     type="text" 
-                    className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                    className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
                     value={data.feed_type} 
-                    onChange={e => setData('feed_type', e.target.value)} 
+                    onChange={e => setData('feed_type', e.target.value)}
+                    placeholder="e.g., Hay, Grain, Silage"
                     required 
                 />
-                <InputError message={errors.feed_type} className="mt-2" />
+                <InputError message={errors.feed_type} className="mt-1.5 text-xs" />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                    <label htmlFor="quantity_kg" className="block text-sm font-medium text-gray-700">Quantity (kg)</label>
+                    <label htmlFor="quantity_kg" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">Quantity (kg)</label>
                     <input 
                         id="quantity_kg" 
                         type="number" 
                         step="0.01" 
-                        className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                        className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
                         value={data.quantity_kg} 
-                        onChange={e => setData('quantity_kg', Number(e.target.value))} 
+                        onChange={e => setData('quantity_kg', Number(e.target.value))}
+                        placeholder="0.00"
                         required 
                     />
-                    <InputError message={errors.quantity_kg} className="mt-2" />
+                    <InputError message={errors.quantity_kg} className="mt-1.5 text-xs" />
                 </div>
                 <div>
-                    <label htmlFor="feed_cost" className="block text-sm font-medium text-gray-700">Cost ($)</label>
+                    <label htmlFor="feed_cost" className="block text-xs font-semibold text-muted-foreground uppercase mb-1.5">Cost ($)</label>
                     <input 
                         id="feed_cost" 
                         type="number" 
                         step="0.01" 
-                        className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                        className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
                         value={data.cost} 
-                        onChange={e => setData('cost', Number(e.target.value))} 
+                        onChange={e => setData('cost', Number(e.target.value))}
+                        placeholder="0.00"
                         required 
                     />
-                    <InputError message={errors.cost} className="mt-2" />
+                    <InputError message={errors.cost} className="mt-1.5 text-xs" />
                 </div>
             </div>
 
-            <div className="flex justify-end pt-4">
-                <button 
+            <div className="flex justify-end pt-2">
+                <Button 
                     type="submit" 
                     disabled={processing}
-                    className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150"
+                    className="text-sm"
                 >
-                    Save Feed Record
-                </button>
+                    {processing ? 'Saving...' : 'Save Record'}
+                </Button>
             </div>
         </form>
     );

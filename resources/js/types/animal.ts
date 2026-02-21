@@ -21,12 +21,21 @@ export interface FeedRecord {
 export interface Animal {
     id: number;
     ear_number: string;
+    sex?: 'M' | 'F';
     birth_date: string;
     birth_weight: number;
-    current_weight: number;
+    weaning_weight?: number | null;
+    one_year_weight?: number | null;
+    current_weight?: number | null;
+    current_weight_date?: string | null;
+    mating_date?: string | null;
+    insemination_date?: string | null;
+    calving_date?: string | null;
     status: string;
     daily_weight_gain: number;
     total_cost: number;
     health_records?: HealthRecord[];
     feed_records?: FeedRecord[];
+    created_at?: string;
+    updated_at?: string;
 }

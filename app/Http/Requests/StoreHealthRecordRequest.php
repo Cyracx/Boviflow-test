@@ -8,7 +8,7 @@ class StoreHealthRecordRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Actualiza esto si implementas roles/permisos después
+        return true;
     }
 
     public function rules(): array

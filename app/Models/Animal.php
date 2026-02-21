@@ -11,21 +11,24 @@ class Animal extends Model
 {
     protected $fillable = [
         'ear_number',
+        'sex',
         'birth_date',
         'birth_weight',
         'weaning_weight',
         'one_year_weight',
         'current_weight',
+        'current_weight_date',
         'status',
         'mating_date',
         'insemination_date',
         'calving_date'
     ];
 
-    protected $appends = ['daily_weight_gain', 'total_cost'];
+    protected $appends = ['daily_weight_gain'];
 
     protected $casts = [
         'birth_date' => 'date',
+        'current_weight_date' => 'date',
         'mating_date' => 'date',
         'insemination_date' => 'date',
         'calving_date' => 'date',
@@ -47,7 +50,8 @@ class Animal extends Model
             get: function () {
                 if (!$this->current_weight || !$this->birth_date) return 0;
 
-                $ageInDays = Carbon::parse($this->birth_date)->diffInDays(now());
+                $endDate = $this->current_weight_date ? Carbon::parse($this->current_weight_date) : now();
+                $ageInDays = Carbon::parse($this->birth_date)->diffInDays($endDate);
 
                 if ($ageInDays === 0) return 0;
 
@@ -62,8 +66,8 @@ class Animal extends Model
     {
         return Attribute::make(
             get: function () {
-                $healthCost = $this->healthRecords()->sum('cost');
-                $feedCost = $this->feedRecords()->sum('cost');
+                $healthCost = $this->health_records_sum_cost ?? $this->healthRecords()->sum('cost');
+                $feedCost = $this->feed_records_sum_cost ?? $this->feedRecords()->sum('cost');
                 return round($healthCost + $feedCost, 2);
             }
         );

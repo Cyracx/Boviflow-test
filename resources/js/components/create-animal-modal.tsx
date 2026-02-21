@@ -1,0 +1,278 @@
+import { useForm } from '@inertiajs/react';
+import React from 'react';
+
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+
+interface CreateAnimalModalProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+}
+
+export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalModalProps) {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        ear_number: '',
+        sex: 'M',
+        birth_date: '',
+        birth_weight: '',
+        weaning_weight: '',
+        one_year_weight: '',
+        current_weight: '',
+        current_weight_date: '',
+        mating_date: '',
+        insemination_date: '',
+        calving_date: '',
+        status: 'active',
+    });
+
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        post('/animals', {
+            preserveScroll: true,
+            only: ['animals'],
+            onSuccess: () => {
+                reset();
+                onOpenChange(false);
+            },
+        });
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Add New Animal</DialogTitle>
+                    <DialogDescription>
+                        Fill in the details to add a new animal to your livestock inventory.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={submit} className="space-y-4">
+                    <div className="grid grid-cols-3 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="ear_number">Ear Number</Label>
+                            <Input
+                                id="ear_number"
+                                type="text"
+                                value={data.ear_number}
+                                onChange={e => setData('ear_number', e.target.value)}
+                                required
+                                placeholder="e.g., B-001"
+                                disabled={processing}
+                            />
+                            {errors.ear_number && (
+                                <InputError message={errors.ear_number} />
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="sex">Sex</Label>
+                            <select
+                                id="sex"
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={data.sex}
+                                onChange={e => setData('sex', e.target.value)}
+                                disabled={processing}
+                            >
+                                <option value="M">♂ Male</option>
+                                <option value="F">♀ Female</option>
+                            </select>
+                            {errors.sex && (
+                                <InputError message={errors.sex} />
+                            )}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="birth_date">Birth Date</Label>
+                            <Input
+                                id="birth_date"
+                                type="date"
+                                value={data.birth_date}
+                                onChange={e => setData('birth_date', e.target.value)}
+                                required
+                                disabled={processing}
+                            />
+                            {errors.birth_date && (
+                                <InputError message={errors.birth_date} />
+                            )}
+                        </div>
+                    </div>
+
+                    <div>
+                        <Label className="mb-3 block">Weight Records (kg)</Label>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="birth_weight" className="text-xs">
+                                    At Birth
+                                </Label>
+                                <Input
+                                    id="birth_weight"
+                                    type="number"
+                                    step="0.01"
+                                    value={data.birth_weight}
+                                    onChange={e => setData('birth_weight', e.target.value)}
+                                    required
+                                    placeholder="0.00"
+                                    disabled={processing}
+                                />
+                                {errors.birth_weight && (
+                                    <InputError message={errors.birth_weight} />
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="weaning_weight" className="text-xs">
+                                    At Weaning
+                                </Label>
+                                <Input
+                                    id="weaning_weight"
+                                    type="number"
+                                    step="0.01"
+                                    value={data.weaning_weight}
+                                    onChange={e => setData('weaning_weight', e.target.value)}
+                                    placeholder="0.00"
+                                    disabled={processing}
+                                />
+                                {errors.weaning_weight && (
+                                    <InputError message={errors.weaning_weight} />
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="one_year_weight" className="text-xs">
+                                    At 1 Year
+                                </Label>
+                                <Input
+                                    id="one_year_weight"
+                                    type="number"
+                                    step="0.01"
+                                    value={data.one_year_weight}
+                                    onChange={e => setData('one_year_weight', e.target.value)}
+                                    placeholder="0.00"
+                                    disabled={processing}
+                                />
+                                {errors.one_year_weight && (
+                                    <InputError message={errors.one_year_weight} />
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="current_weight" className="text-xs">
+                                    Current
+                                </Label>
+                                <Input
+                                    id="current_weight"
+                                    type="number"
+                                    step="0.01"
+                                    value={data.current_weight}
+                                    onChange={e => setData('current_weight', e.target.value)}
+                                    placeholder="0.00"
+                                    disabled={processing}
+                                />
+                                {errors.current_weight && (
+                                    <InputError message={errors.current_weight} />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <Label className="mb-3 block">Reproductive Control</Label>
+                        <div className="grid grid-cols-3 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="mating_date" className="text-xs">
+                                    Mating
+                                </Label>
+                                <Input
+                                    id="mating_date"
+                                    type="date"
+                                    value={data.mating_date}
+                                    onChange={e => setData('mating_date', e.target.value)}
+                                    disabled={processing}
+                                />
+                                {errors.mating_date && (
+                                    <InputError message={errors.mating_date} />
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="insemination_date" className="text-xs">
+                                    Insemination
+                                </Label>
+                                <Input
+                                    id="insemination_date"
+                                    type="date"
+                                    value={data.insemination_date}
+                                    onChange={e => setData('insemination_date', e.target.value)}
+                                    disabled={processing}
+                                />
+                                {errors.insemination_date && (
+                                    <InputError message={errors.insemination_date} />
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="calving_date" className="text-xs">
+                                    Calving
+                                </Label>
+                                <Input
+                                    id="calving_date"
+                                    type="date"
+                                    value={data.calving_date}
+                                    onChange={e => setData('calving_date', e.target.value)}
+                                    disabled={processing}
+                                />
+                                {errors.calving_date && (
+                                    <InputError message={errors.calving_date} />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="status">Status</Label>
+                        <select
+                            id="status"
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            value={data.status}
+                            onChange={e => setData('status', e.target.value)}
+                            disabled={processing}
+                        >
+                            <option value="active">✓ Active</option>
+                            <option value="sold">$ Sold</option>
+                            <option value="deceased">⨯ Deceased</option>
+                        </select>
+                        {errors.status && (
+                            <InputError message={errors.status} />
+                        )}
+                    </div>
+
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={processing}
+                    >
+                        {processing ? (
+                            <>
+                                <Spinner />
+                                <span className="ml-2">Creating...</span>
+                            </>
+                        ) : (
+                            'Create Animal'
+                        )}
+                    </Button>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

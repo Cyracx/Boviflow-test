@@ -1,116 +1,162 @@
 import { Head } from '@inertiajs/react';
+import { Weight, Heart, Baby, TrendingUp, DollarSign, Calendar, Tag } from 'lucide-react';
 import React from 'react';
 import AppLayout from '@/layouts/app-layout'; 
 import type { Animal } from '@/types/animal';
 import FeedRecordForm from './partials/feed-record-form';
 import HealthRecordForm from './partials/health-record-form';
 
-// Type definitions to keep TypeScript happy
-interface HealthRecord {
-    id: number;
-    record_date: string;
-    type: string;
-    medication_name: string;
-    cost: number;
-}
-
-interface FeedRecord {
-    id: number;
-    record_date: string;
-    feed_type: string;
-    quantity_kg: number;
-    cost: number;
-}
-
-interface Animal {
-    id: number;
-    ear_number: string;
-    daily_weight_gain: number;
-    total_cost: number;
-    health_records: HealthRecord[];
-    feed_records: FeedRecord[];
-}
-
 interface Props {
     animal: Animal;
 }
 
 export default function Show({ animal }: Props) {
+    // Calcular edad
+    const birthDate = new Date(animal.birth_date);
+    const today = new Date();
+    const ageInMonths = (today.getFullYear() - birthDate.getFullYear()) * 12 + (today.getMonth() - birthDate.getMonth());
+    
+    const currentWeight = Number(animal.current_weight) || Number(animal.birth_weight) || 0;
+    const totalCost = Number(animal.total_cost) || 0;
+    const dailyGain = Number(animal.daily_weight_gain) || 0;
+    
     return (
         <AppLayout breadcrumbs={[{ title: `Animal Dashboard - ${animal.ear_number}`, href: '#' }]}>
             <Head title={`Animal ${animal.ear_number}`} />
 
-            <div className="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8 space-y-6">
+            <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-8">
                 
-                {/* Metrics Dashboard */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border border-gray-200">
-                        <h3 className="text-gray-500 text-sm font-medium uppercase tracking-wider">Ear Number</h3>
-                        <p className="text-4xl font-black text-gray-900 mt-2">{animal.ear_number}</p>
-                    </div>
-                    
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border border-gray-200">
-                        <h3 className="text-gray-500 text-sm font-medium uppercase tracking-wider">Daily Weight Gain</h3>
-                        <p className="text-4xl font-black text-emerald-600 mt-2">
-                            {animal.daily_weight_gain} <span className="text-lg text-gray-400 font-medium">kg/d</span>
-                        </p>
-                    </div>
-
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border border-gray-200">
-                        <h3 className="text-gray-500 text-sm font-medium uppercase tracking-wider">Total Investment</h3>
-                        <p className="text-4xl font-black text-rose-600 mt-2">
-                            <span className="text-lg text-gray-400 font-medium">$</span>{animal.total_cost}
-                        </p>
+                {/* Header with Animal Info */}
+                <div className="rounded-lg border border-border p-8 bg-muted/40">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Ear Number</p>
+                            <p className="text-3xl font-bold text-foreground">{animal.ear_number}</p>
+                        </div>
+                        <div>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Sex</p>
+                            <p className="text-3xl font-bold text-foreground">{animal.sex === 'M' ? '♂ Male' : '♀ Female'}</p>
+                        </div>
+                        <div>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Age</p>
+                            <p className="text-3xl font-bold text-foreground">{ageInMonths} <span className="text-lg text-muted-foreground">months</span></p>
+                        </div>
+                        <div>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Status</p>
+                            <p className="text-3xl font-bold text-foreground capitalize">{animal.status === 'active' ? '✓ Active' : animal.status}</p>
+                        </div>
                     </div>
                 </div>
 
-                {/* Forms Section */}
+                {/* Key Metrics */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    {/* Current Weight */}
+                    <div className="rounded-lg border border-border p-6">
+                        <div className="flex items-center justify-between mb-3">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">Current Weight</p>
+                            <Weight className="w-5 h-5 text-blue-500" />
+                        </div>
+                        <p className="text-3xl font-bold text-foreground">{currentWeight.toFixed(1)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">kg</p>
+                    </div>
+
+                    {/* Daily Gain */}
+                    <div className="rounded-lg border border-border p-6">
+                        <div className="flex items-center justify-between mb-3">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">Daily Gain</p>
+                            <TrendingUp className="w-5 h-5 text-purple-500" />
+                        </div>
+                        <p className="text-3xl font-bold text-foreground">{dailyGain.toFixed(2)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">kg/day</p>
+                    </div>
+
+                    {/* Investment */}
+                    <div className="rounded-lg border border-border p-6">
+                        <div className="flex items-center justify-between mb-3">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">Total Cost</p>
+                            <DollarSign className="w-5 h-5 text-green-500" />
+                        </div>
+                        <p className="text-3xl font-bold text-foreground">${totalCost.toFixed(0)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">USD</p>
+                    </div>
+
+                    {/* Birth Weight */}
+                    <div className="rounded-lg border border-border p-6">
+                        <div className="flex items-center justify-between mb-3">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">Birth Weight</p>
+                            <Baby className="w-5 h-5 text-pink-500" />
+                        </div>
+                        <p className="text-3xl font-bold text-foreground">{(Number(animal.birth_weight) || 0).toFixed(1)}</p>
+                        <p className="text-xs text-muted-foreground mt-1">kg</p>
+                    </div>
+                </div>
+
+                {/* Reproductive Control */}
+                {(animal.mating_date || animal.insemination_date || animal.calving_date) && (
+                    <div className="rounded-lg border border-border p-6">
+                        <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                            <Heart className="w-5 h-5" /> Reproductive Control
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {animal.mating_date && (
+                                <div className="p-4 bg-muted rounded-lg">
+                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Last Mating</p>
+                                    <p className="text-sm font-semibold text-foreground">{new Date(animal.mating_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                                </div>
+                            )}
+                            {animal.insemination_date && (
+                                <div className="p-4 bg-muted rounded-lg">
+                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Last Insemination</p>
+                                    <p className="text-sm font-semibold text-foreground">{new Date(animal.insemination_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                                </div>
+                            )}
+                            {animal.calving_date && (
+                                <div className="p-4 bg-muted rounded-lg">
+                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Expected Calving</p>
+                                    <p className="text-sm font-semibold text-foreground">{new Date(animal.calving_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {/* Forms Section - Compact Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <HealthRecordForm animalId={animal.id} />
                     <FeedRecordForm animalId={animal.id} />
                 </div>
 
                 {/* History Tables Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     
                     {/* Health Records Table */}
-                    <div className="bg-white shadow-sm sm:rounded-lg border border-gray-200 overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-                            <h3 className="text-lg font-bold text-gray-900">Health Records History</h3>
+                    <div className="rounded-lg border border-border overflow-hidden">
+                        <div className="px-6 py-4 border-b border-border bg-muted">
+                            <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Heart className="w-5 h-5" /> Health Records</h3>
                         </div>
                         <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-white">
+                            <table className="w-full divide-y divide-border">
+                                <thead className="bg-muted">
                                     <tr>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Medication</th>
-                                        <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Cost</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Date</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Type</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Medication</th>
+                                        <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">Cost</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
+                                <tbody className="divide-y divide-border">
                                     {animal.health_records && animal.health_records.length > 0 ? (
                                         animal.health_records.map((record) => (
-                                            <tr key={record.id} className="hover:bg-gray-50">
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                    {record.record_date}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">
-                                                    {record.type}
-                                                </td>
-                                                <td className="px-6 py-4 text-sm text-gray-900">
-                                                    {record.medication_name}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-medium">
-                                                    ${record.cost}
-                                                </td>
+                                            <tr key={record.id} className="hover:bg-muted/50 transition-colors">
+                                                <td className="px-4 py-3 whitespace-nowrap text-xs text-foreground">{new Date(record.record_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+                                                <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground capitalize">{record.type}</td>
+                                                <td className="px-4 py-3 text-xs text-muted-foreground">{record.medication_name}</td>
+                                                <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground text-right">${record.cost}</td>
                                             </tr>
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan={4} className="px-6 py-8 whitespace-nowrap text-sm text-gray-500 text-center italic">
-                                                No health records found for this animal.
-                                            </td>
+                                            <td colSpan={4} className="px-6 py-8 text-center text-xs text-muted-foreground italic">No health records</td>
                                         </tr>
                                     )}
                                 </tbody>
@@ -119,43 +165,33 @@ export default function Show({ animal }: Props) {
                     </div>
 
                     {/* Feed Records Table */}
-                    <div className="bg-white shadow-sm sm:rounded-lg border border-gray-200 overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-                            <h3 className="text-lg font-bold text-gray-900">Feed Consumption History</h3>
+                    <div className="rounded-lg border border-border overflow-hidden">
+                        <div className="px-6 py-4 border-b border-border bg-muted">
+                            <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Tag className="w-5 h-5" /> Feed Consumption</h3>
                         </div>
                         <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-white">
+                            <table className="w-full divide-y divide-border">
+                                <thead className="bg-muted">
                                     <tr>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Formula / Feed</th>
-                                        <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                                        <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Cost</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Date</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Feed Type</th>
+                                        <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">Qty (kg)</th>
+                                        <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">Cost</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
+                                <tbody className="divide-y divide-border">
                                     {animal.feed_records && animal.feed_records.length > 0 ? (
                                         animal.feed_records.map((record) => (
-                                            <tr key={record.id} className="hover:bg-gray-50">
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                    {record.record_date}
-                                                </td>
-                                                <td className="px-6 py-4 text-sm text-gray-900">
-                                                    {record.feed_type}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                                                    {record.quantity_kg} kg
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-medium">
-                                                    ${record.cost}
-                                                </td>
+                                            <tr key={record.id} className="hover:bg-muted/50 transition-colors">
+                                                <td className="px-4 py-3 whitespace-nowrap text-xs text-foreground">{new Date(record.record_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
+                                                <td className="px-4 py-3 text-xs text-muted-foreground">{record.feed_type}</td>
+                                                <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground text-right">{record.quantity_kg}</td>
+                                                <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground text-right">${record.cost}</td>
                                             </tr>
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan={4} className="px-6 py-8 whitespace-nowrap text-sm text-gray-500 text-center italic">
-                                                No feed records found for this animal.
-                                            </td>
+                                            <td colSpan={4} className="px-6 py-8 text-center text-xs text-muted-foreground italic">No feed records</td>
                                         </tr>
                                     )}
                                 </tbody>
