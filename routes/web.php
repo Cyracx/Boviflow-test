@@ -139,19 +139,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 
-Route::get('/instalar-bd', function () {
-    try {
-        // Ejecuta las migraciones
-        Artisan::call('migrate', ['--force' => true]);
-        
-        // Ejecuta el seeder para crear tu usuario admin
-        Artisan::call('db:seed', ['--force' => true]);
-        
-        return '¡Éxito! Base de datos migrada y usuario administrador creado en Supabase.';
-    } catch (\Exception $e) {
-        return 'Hubo un error: ' . $e->getMessage();
-    }
-});
-
 // --- Configuraciones adicionales (Perfil, contraseñas, etc.) ---
 require __DIR__.'/settings.php';
