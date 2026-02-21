@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Artisan;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
@@ -135,6 +136,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.updateRole');
 
+});
+
+
+Route::get('/instalar-bd', function () {
+    try {
+        // Ejecuta las migraciones
+        Artisan::call('migrate', ['--force' => true]);
+        
+        // Ejecuta el seeder para crear tu usuario admin
+        Artisan::call('db:seed', ['--force' => true]);
+        
+        return '¡Éxito! Base de datos migrada y usuario administrador creado en Supabase.';
+    } catch (\Exception $e) {
+        return 'Hubo un error: ' . $e->getMessage();
+    }
 });
 
 // --- Configuraciones adicionales (Perfil, contraseñas, etc.) ---
