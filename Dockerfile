@@ -1,14 +1,16 @@
 FROM php:8.3-apache
 
-# 1. Instalar dependencias para PostgreSQL (Supabase) y utilidades zip
-RUN apt-get update && apt-get install -y \
+# 1. Instalar Node.js (necesario para React/Vite) y dependencias de PostgreSQL
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get update && apt-get install -y \
+    nodejs \
     libpq-dev \
     libzip-dev \
     zip \
     unzip \
     && docker-php-ext-install pdo pdo_pgsql zip
 
-# 2. Habilitar mod_rewrite de Apache para las rutas internas de Laravel
+# 2. Habilitar mod_rewrite de Apache
 RUN a2enmod rewrite
 
 # 3. Instalar Composer
@@ -20,16 +22,20 @@ WORKDIR /var/www/html
 # 5. Copiar los archivos de tu proyecto
 COPY . .
 
-# 6. Instalar dependencias de Laravel
+# 6. Instalar dependencias de Laravel (Backend)
 RUN composer install --optimize-autoloader --no-dev
 
-# 7. Configurar permisos para que Laravel pueda crear sus archivos de caché y sesión
+# 7. Instalar dependencias de Node.js y compilar la interfaz de React (Frontend)
+RUN npm install
+RUN npm run build
+
+# 8. Configurar permisos para que Laravel pueda crear sus archivos
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# 8. Modificar la configuración de Apache para apuntar el tráfico a la carpeta /public
+# 9. Modificar la configuración de Apache para apuntar el tráfico a la carpeta /public
 ENV APACHE_DOCUMENT_ROOT /var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
-# 9. Abrir el puerto 80 para que Render escuche el tráfico
+# 10. Abrir el puerto 80 para Render
 EXPOSE 80
