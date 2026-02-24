@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Weight, Heart, Baby, TrendingUp, DollarSign, Calendar, Tag } from 'lucide-react';
 import React from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout'; 
 import type { Animal } from '@/types/animal';
 import FeedRecordForm from './partials/feed-record-form';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function Show({ animal }: Props) {
+    const { t } = useTranslation();
     // Calcular edad
     const birthDate = new Date(animal.birth_date);
     const today = new Date();
@@ -21,7 +23,7 @@ export default function Show({ animal }: Props) {
     const dailyGain = Number(animal.daily_weight_gain) || 0;
     
     return (
-        <AppLayout breadcrumbs={[{ title: `Animal Dashboard - ${animal.ear_number}`, href: '#' }]}>
+        <AppLayout breadcrumbs={[{ title: t('animals_show.animal_dashboard').replace('{{ear_number}}', animal.ear_number), href: '#' }]}>
             <Head title={`Animal ${animal.ear_number}`} />
 
             <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-8">
@@ -30,20 +32,20 @@ export default function Show({ animal }: Props) {
                 <div className="rounded-lg border border-border p-8 bg-muted/40">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div>
-                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Ear Number</p>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">{t('animals_show.animal_dashboard') === 'Animal Dashboard - ART001' ? 'Ear Number' : t('animals.ear_number')}</p>
                             <p className="text-3xl font-bold text-foreground">{animal.ear_number}</p>
                         </div>
                         <div>
-                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Sex</p>
-                            <p className="text-3xl font-bold text-foreground">{animal.sex === 'M' ? '♂ Male' : '♀ Female'}</p>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">{t('animals.sex')}</p>
+                            <p className="text-3xl font-bold text-foreground">{animal.sex === 'M' ? `♂ ${t('health.male')}` : `♀ ${t('health.female')}`}</p>
                         </div>
                         <div>
-                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Age</p>
-                            <p className="text-3xl font-bold text-foreground">{ageInMonths} <span className="text-lg text-muted-foreground">months</span></p>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">{t('animals_show.age')}</p>
+                            <p className="text-3xl font-bold text-foreground">{ageInMonths} <span className="text-lg text-muted-foreground">{t('animals_show.months')}</span></p>
                         </div>
                         <div>
-                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">Status</p>
-                            <p className="text-3xl font-bold text-foreground capitalize">{animal.status === 'active' ? '✓ Active' : animal.status}</p>
+                            <p className="text-xs font-medium text-muted-foreground uppercase mb-2">{t('animals_extra.status')}</p>
+                            <p className="text-3xl font-bold text-foreground capitalize">{animal.status === 'active' ? `✓ ${t('animals.active')}` : animal.status}</p>
                         </div>
                     </div>
                 </div>
@@ -53,41 +55,41 @@ export default function Show({ animal }: Props) {
                     {/* Current Weight */}
                     <div className="rounded-lg border border-border p-6">
                         <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">Current Weight</p>
-                            <Weight className="w-5 h-5 text-blue-500" />
+                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('animals_show.animal_dashboard') === 'Animal Dashboard - ART001' ? 'CURRENT WEIGHT' : t('animals_extra.current')}</p>
+                            <Weight className="w-5 h-5 text-muted-foreground" />
                         </div>
                         <p className="text-3xl font-bold text-foreground">{currentWeight.toFixed(1)}</p>
-                        <p className="text-xs text-muted-foreground mt-1">kg</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t('animals_show.kg')}</p>
                     </div>
 
                     {/* Daily Gain */}
                     <div className="rounded-lg border border-border p-6">
                         <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">Daily Gain</p>
-                            <TrendingUp className="w-5 h-5 text-purple-500" />
+                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('animals_show.daily_gain')}</p>
+                            <TrendingUp className="w-5 h-5 text-muted-foreground" />
                         </div>
                         <p className="text-3xl font-bold text-foreground">{dailyGain.toFixed(2)}</p>
-                        <p className="text-xs text-muted-foreground mt-1">kg/day</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t('animals_show.kg_per_day')}</p>
                     </div>
 
                     {/* Investment */}
                     <div className="rounded-lg border border-border p-6">
                         <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">Total Cost</p>
-                            <DollarSign className="w-5 h-5 text-green-500" />
+                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('animals_show.total_cost')}</p>
+                            <DollarSign className="w-5 h-5 text-muted-foreground" />
                         </div>
                         <p className="text-3xl font-bold text-foreground">${totalCost.toFixed(0)}</p>
-                        <p className="text-xs text-muted-foreground mt-1">USD</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t('animals_show.usd')}</p>
                     </div>
 
                     {/* Birth Weight */}
                     <div className="rounded-lg border border-border p-6">
                         <div className="flex items-center justify-between mb-3">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">Birth Weight</p>
-                            <Baby className="w-5 h-5 text-pink-500" />
+                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('animals_show.birth_weight')}</p>
+                            <Baby className="w-5 h-5 text-muted-foreground" />
                         </div>
                         <p className="text-3xl font-bold text-foreground">{(Number(animal.birth_weight) || 0).toFixed(1)}</p>
-                        <p className="text-xs text-muted-foreground mt-1">kg</p>
+                        <p className="text-xs text-muted-foreground mt-1">{t('animals_show.kg')}</p>
                     </div>
                 </div>
 
@@ -95,24 +97,24 @@ export default function Show({ animal }: Props) {
                 {(animal.mating_date || animal.insemination_date || animal.calving_date) && (
                     <div className="rounded-lg border border-border p-6">
                         <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                            <Heart className="w-5 h-5" /> Reproductive Control
+                            <Heart className="w-5 h-5" /> {t('animals_show.reproductive_control')}
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {animal.mating_date && (
                                 <div className="p-4 bg-muted rounded-lg">
-                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Last Mating</p>
+                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.last_mating')}</p>
                                     <p className="text-sm font-semibold text-foreground">{new Date(animal.mating_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                                 </div>
                             )}
                             {animal.insemination_date && (
                                 <div className="p-4 bg-muted rounded-lg">
-                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Last Insemination</p>
+                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.last_insemination')}</p>
                                     <p className="text-sm font-semibold text-foreground">{new Date(animal.insemination_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                                 </div>
                             )}
                             {animal.calving_date && (
                                 <div className="p-4 bg-muted rounded-lg">
-                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Expected Calving</p>
+                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.expected_calving')}</p>
                                     <p className="text-sm font-semibold text-foreground">{new Date(animal.calving_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                                 </div>
                             )}
@@ -132,16 +134,16 @@ export default function Show({ animal }: Props) {
                     {/* Health Records Table */}
                     <div className="rounded-lg border border-border overflow-hidden">
                         <div className="px-6 py-4 border-b border-border bg-muted">
-                            <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Heart className="w-5 h-5" /> Health Records</h3>
+                            <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Heart className="w-5 h-5" /> {t('animals_show.health_records')}</h3>
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full divide-y divide-border">
                                 <thead className="bg-muted">
                                     <tr>
-                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Date</th>
-                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Type</th>
-                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Medication</th>
-                                        <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">Cost</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">{t('animals_show.date')}</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">{t('animals_show.type')}</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">{t('animals_show.medication')}</th>
+                                        <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">{t('animals_show.cost')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
@@ -167,16 +169,16 @@ export default function Show({ animal }: Props) {
                     {/* Feed Records Table */}
                     <div className="rounded-lg border border-border overflow-hidden">
                         <div className="px-6 py-4 border-b border-border bg-muted">
-                            <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Tag className="w-5 h-5" /> Feed Consumption</h3>
+                            <h3 className="text-lg font-bold text-foreground flex items-center gap-2"><Tag className="w-5 h-5" /> {t('analytics.monthly_expenses')}</h3>
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full divide-y divide-border">
                                 <thead className="bg-muted">
                                     <tr>
-                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Date</th>
-                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">Feed Type</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">{t('animals_show.date')}</th>
+                                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-muted-foreground">{t('feed.feed_type')}</th>
                                         <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">Qty (kg)</th>
-                                        <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">Cost</th>
+                                        <th scope="col" className="px-4 py-2 text-right text-xs font-medium text-muted-foreground">{t('animals_show.cost')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">

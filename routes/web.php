@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Artisan;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
@@ -13,6 +12,8 @@ use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\HealthRecordController;
 use App\Http\Controllers\FeedRecordController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\PDFController;
+use App\Http\Controllers\AnalyticsController;
 
 // --- Home Route ---
 Route::get('/', function () {
@@ -83,8 +84,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('dashboard');
 
+    // 1.5 Analytics Module (Gráficos y Estadísticas)
+    Route::get('analytics', function () {
+        return Inertia::render('analytics');
+    })->name('analytics');
+
+    // 1.6 Reports Module (Reportes PDF)
+    Route::get('reports', function () {
+        return Inertia::render('reports');
+    })->name('reports.index');
+
     // 2. Tu módulo actual de inventario
     Route::get('/animals', [AnimalController::class, 'index'])->name('animals.index');
+    Route::get('/animals/export', [AnimalController::class, 'export'])->name('animals.export');
+    Route::get('/animals/import-template', [AnimalController::class, 'importTemplate'])->name('animals.import-template');
+    Route::post('/animals/import', [AnimalController::class, 'import'])->name('animals.import');
     Route::get('/animals/create', [AnimalController::class, 'create'])->name('animals.create');
     Route::post('/animals', [AnimalController::class, 'store'])->name('animals.store');
 
@@ -130,14 +144,46 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('reproductive-control.index');
 
-    // 7. User Management Module (Admin only)
+    // 7. PDF Reports Module
+    Route::get('/animals/{animal}/pdf', [PDFController::class, 'animalChart'])->name('animals.pdf');
+    Route::get('/reports/feed-costs', [PDFController::class, 'feedCostsReport'])->name('reports.feed-costs');
+    Route::get('/reports/health-inventory', [PDFController::class, 'healthInventory'])->name('reports.health-inventory');
+    
+    // Test PDF route
+    Route::get('/test-pdf', function () {
+        try {
+            $html = '<html><body><h1>Test PDF</h1><p>If you see this, PDF generation works!</p></body></html>';
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html);
+            $output = $pdf->output();
+            return response($output, 200)
+                ->header('Content-Type', 'application/pdf')
+                ->header('Content-Disposition', 'attachment; filename="test.pdf"')
+                ->header('Content-Length', strlen($output));
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()], 500);
+        }
+    })->name('test.pdf');
+
+    // 8. Analytics API Endpoints
+    Route::middleware('api.json')->group(function () {
+        Route::get('/api/analytics/dashboard-stats', [AnalyticsController::class, 'getDashboardStats'])->name('api.analytics.dashboard-stats');
+        Route::get('/api/analytics/species-distribution', [AnalyticsController::class, 'getSpeciesDistribution'])->name('api.analytics.species-distribution');
+        Route::get('/api/analytics/weight-growth', [AnalyticsController::class, 'getWeightGrowth'])->name('api.analytics.weight-growth');
+        Route::get('/api/analytics/cost-analysis', [AnalyticsController::class, 'getCostAnalysis'])->name('api.analytics.cost-analysis');
+        Route::get('/api/analytics/monthly-expenses', [AnalyticsController::class, 'getMonthlyExpenses'])->name('api.analytics.monthly-expenses');
+        Route::get('/api/analytics/health-alerts', [AnalyticsController::class, 'getHealthAlerts'])->name('api.analytics.health-alerts');
+    });
+
+    // 9. User Management Module (Admin only)
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.updateRole');
+    Route::get('/api/users', [UserController::class, 'getUsers'])->name('api.users');
 
 });
-
 
 // --- Configuraciones adicionales (Perfil, contraseñas, etc.) ---
 require __DIR__.'/settings.php';

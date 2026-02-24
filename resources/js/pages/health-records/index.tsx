@@ -4,6 +4,7 @@ import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface HealthRecordsData {
     id: number;
@@ -31,12 +32,12 @@ interface Props {
     };
 }
 
-const typeLabels: Record<string, { label: string; icon: React.ReactNode }> = {
-    vaccine: { label: 'Vaccine', icon: <Syringe className="w-4 h-4" /> },
-    dewormer: { label: 'Dewormer', icon: <Bug className="w-4 h-4" /> },
-    vitamin: { label: 'Vitamin', icon: <Pill className="w-4 h-4" /> },
-    treatment: { label: 'Treatment', icon: <Heart className="w-4 h-4" /> },
-};
+const getTypeLabels = (t: (key: string) => string): Record<string, { label: string; icon: React.ReactNode }> => ({
+    vaccine: { label: t('health.vaccine'), icon: <Syringe className="w-4 h-4" /> },
+    dewormer: { label: t('health.dewormer'), icon: <Bug className="w-4 h-4" /> },
+    vitamin: { label: t('health.vitamin'), icon: <Pill className="w-4 h-4" /> },
+    treatment: { label: t('health.treatment'), icon: <Heart className="w-4 h-4" /> },
+});
 
 const getBadgeVariant = (type: string): 'default' | 'secondary' | 'destructive' | 'outline' => {
     switch (type) {
@@ -50,9 +51,12 @@ const getBadgeVariant = (type: string): 'default' | 'secondary' | 'destructive' 
 };
 
 export default function HealthRecordsIndex({ healthRecords }: Props) {
+    const { t } = useTranslation();
+    const typeLabels = getTypeLabels(t);
+
     return (
-        <AppLayout breadcrumbs={[{ title: 'Health Records', href: '/health-records' }]}>
-            <Head title="Health Records" />
+        <AppLayout breadcrumbs={[{ title: t('nav.health_records'), href: '/health-records' }]}>
+            <Head title={t('nav.health_records')} />
 
             <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
                 
@@ -60,10 +64,10 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
                 <div className="flex justify-between items-center">
                     <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
                         <Heart className="w-8 h-8" />
-                        Health Records
+                        {t('nav.health_records')}
                     </h1>
                     <Link href="/animals" className="block">
-                        <Button variant="secondary">← Back to Animals</Button>
+                        <Button variant="secondary">← {t('health.back_to_animals')}</Button>
                     </Link>
                 </div>
 
@@ -73,15 +77,15 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
                         <table className="w-full divide-y divide-border">
                             <thead className="bg-muted">
                                 <tr className="text-left text-sm font-semibold text-foreground">
-                                    <th className="px-6 py-3">Animal ID</th>
-                                    <th className="px-6 py-3">Animal Sex</th>
-                                    <th className="px-6 py-3">Record Date</th>
-                                    <th className="px-6 py-3">Type</th>
-                                    <th className="px-6 py-3">Medication</th>
-                                    <th className="px-6 py-3">Next Dose</th>
-                                    <th className="px-6 py-3">Cost ($)</th>
-                                    <th className="px-6 py-3">Notes</th>
-                                    <th className="px-6 py-3">Actions</th>
+                                    <th className="px-6 py-3">{t('health.animal_id')}</th>
+                                    <th className="px-6 py-3">{t('health.animal_sex')}</th>
+                                    <th className="px-6 py-3">{t('health.record_date')}</th>
+                                    <th className="px-6 py-3">{t('health.type')}</th>
+                                    <th className="px-6 py-3">{t('health.medication')}</th>
+                                    <th className="px-6 py-3">{t('health.next_dose')}</th>
+                                    <th className="px-6 py-3">{t('health.cost')}</th>
+                                    <th className="px-6 py-3">{t('health.notes')}</th>
+                                    <th className="px-6 py-3">{t('animals.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -92,10 +96,10 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
                                                 {record.animal.ear_number}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
-                                                {record.animal.sex === 'M' ? '♂ Male' : '♀ Female'}
+                                                {record.animal.sex === 'M' ? `♂ ${t('health.male')}` : `♀ ${t('health.female')}`}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
-                                                {new Date(record.record_date).toLocaleDateString('en-US', {
+                                                {new Date(record.record_date).toLocaleDateString(document.documentElement.lang || 'en-US', {
                                                     year: 'numeric',
                                                     month: 'short',
                                                     day: 'numeric',
@@ -111,7 +115,7 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
                                                 {record.next_dose_date
-                                                    ? new Date(record.next_dose_date).toLocaleDateString('en-US', {
+                                                    ? new Date(record.next_dose_date).toLocaleDateString(document.documentElement.lang || 'en-US', {
                                                           year: 'numeric',
                                                           month: 'short',
                                                           day: 'numeric',
@@ -127,7 +131,7 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <Link href={`/animals/${record.animal_id}`}>
                                                     <Button variant="secondary" size="sm">
-                                                        View Animal
+                                                        {t('health.view_animal')}
                                                     </Button>
                                                 </Link>
                                             </td>
@@ -136,7 +140,7 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
                                 ) : (
                                     <tr>
                                         <td colSpan={9} className="px-6 py-12 text-center text-muted-foreground text-sm">
-                                            No health records found.
+                                            {t('health.no_records')}
                                         </td>
                                     </tr>
                                 )}
@@ -147,7 +151,7 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
 
                 {/* Pagination Info */}
                 <div className="text-sm text-muted-foreground">
-                    Showing {healthRecords.data.length} of {healthRecords.total} records
+                    {t('health.showing', { showing: healthRecords.data.length, total: healthRecords.total })}
                 </div>
             </div>
         </AppLayout>

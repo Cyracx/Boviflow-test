@@ -4,6 +4,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../css/app.css';
 import { initializeTheme } from './hooks/use-appearance';
+import { TranslationProvider } from './contexts/translation-context';
+import { ToastProvider } from './contexts/toast-context';
 import './lib/route'; // Initialize route helper
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -17,10 +19,19 @@ createInertiaApp({
         ),
     setup({ el, App, props }) {
         const root = createRoot(el);
+        const pageProps = props.initialPage.props as unknown as {
+            translations?: Record<string, any>;
+            locale?: string;
+        };
+        const { translations = {}, locale = 'en' } = pageProps;
 
         root.render(
             <StrictMode>
-                <App {...props} />
+                <TranslationProvider initialTranslations={translations} initialLocale={locale}>
+                    <ToastProvider>
+                        <App {...props} />
+                    </ToastProvider>
+                </TranslationProvider>
             </StrictMode>,
         );
     },

@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface FeedRecordsData {
     id: number;
@@ -28,43 +29,44 @@ interface Props {
 }
 
 export default function FeedRecordsIndex({ feedRecords }: Props) {
+    const { t } = useTranslation();
     const totalCost = feedRecords.data.reduce((sum, record) => sum + Number(record.cost), 0);
     const totalQuantity = feedRecords.data.reduce((sum, record) => sum + Number(record.quantity_kg), 0);
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Feed Tracking', href: '/feed-records' }]}>
-            <Head title="Feed Tracking" />
+        <AppLayout breadcrumbs={[{ title: t('nav.feed_tracking'), href: '/feed-records' }]}>
+            <Head title={t('nav.feed_tracking')} />
 
             <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
                 
                 {/* Header */}
                 <div className="flex justify-between items-center">
                     <h1 className="text-3xl font-bold text-foreground">
-                        Feed Tracking
+                        {t('nav.feed_tracking')}
                     </h1>
                     <Link href="/animals" className="block">
-                        <Button variant="secondary">← Back to Animals</Button>
+                        <Button variant="secondary">← {t('feed.back_to_animals')}</Button>
                     </Link>
                 </div>
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="rounded-lg border border-border p-6">
-                        <p className="text-xs font-medium text-muted-foreground uppercase">Total Records</p>
+                        <p className="text-xs font-medium text-muted-foreground uppercase">{t('feed.total_records')}</p>
                         <p className="text-4xl font-bold text-foreground mt-2">
                             {feedRecords.total}
                         </p>
                     </div>
 
                     <div className="rounded-lg border border-border p-6">
-                        <p className="text-xs font-medium text-muted-foreground uppercase">Total Feed (kg)</p>
+                        <p className="text-xs font-medium text-muted-foreground uppercase">{t('feed.total_feed')}</p>
                         <p className="text-4xl font-bold text-foreground mt-2">
                             {totalQuantity.toFixed(0)}
                         </p>
                     </div>
 
                     <div className="rounded-lg border border-border p-6">
-                        <p className="text-xs font-medium text-muted-foreground uppercase">Total Cost</p>
+                        <p className="text-xs font-medium text-muted-foreground uppercase">{t('feed.total_cost')}</p>
                         <p className="text-4xl font-bold text-foreground mt-2">
                             ${totalCost.toFixed(2)}
                         </p>
@@ -77,13 +79,13 @@ export default function FeedRecordsIndex({ feedRecords }: Props) {
                         <table className="w-full divide-y divide-border">
                             <thead className="bg-muted">
                                 <tr className="text-left text-sm font-semibold text-foreground">
-                                    <th className="px-6 py-3">Animal ID</th>
-                                    <th className="px-6 py-3">Animal Sex</th>
-                                    <th className="px-6 py-3">Record Date</th>
-                                    <th className="px-6 py-3">Feed Type</th>
-                                    <th className="px-6 py-3">Quantity (kg)</th>
-                                    <th className="px-6 py-3">Cost ($)</th>
-                                    <th className="px-6 py-3">Actions</th>
+                                    <th className="px-6 py-3">{t('feed.animal_id')}</th>
+                                    <th className="px-6 py-3">{t('feed.animal_sex')}</th>
+                                    <th className="px-6 py-3">{t('feed.record_date')}</th>
+                                    <th className="px-6 py-3">{t('feed.feed_type')}</th>
+                                    <th className="px-6 py-3">{t('feed.quantity')}</th>
+                                    <th className="px-6 py-3">{t('feed.cost')}</th>
+                                    <th className="px-6 py-3">{t('animals.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -94,10 +96,10 @@ export default function FeedRecordsIndex({ feedRecords }: Props) {
                                                 {record.animal.ear_number}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
-                                                {record.animal.sex === 'M' ? '♂ Male' : '♀ Female'}
+                                                {record.animal.sex === 'M' ? `♂ ${t('feed.male')}` : `♀ ${t('feed.female')}`}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
-                                                {new Date(record.record_date).toLocaleDateString('en-US', {
+                                                {new Date(record.record_date).toLocaleDateString(document.documentElement.lang || 'en-US', {
                                                     year: 'numeric',
                                                     month: 'short',
                                                     day: 'numeric',
@@ -115,7 +117,7 @@ export default function FeedRecordsIndex({ feedRecords }: Props) {
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <Link href={`/animals/${record.animal_id}`}>
                                                     <Button variant="secondary" size="sm">
-                                                        View Animal
+                                                        {t('feed.view_animal')}
                                                     </Button>
                                                 </Link>
                                             </td>
@@ -124,7 +126,7 @@ export default function FeedRecordsIndex({ feedRecords }: Props) {
                                 ) : (
                                     <tr>
                                         <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground text-sm">
-                                            No feed records found.
+                                            {t('feed.no_records')}
                                         </td>
                                     </tr>
                                 )}
@@ -135,7 +137,7 @@ export default function FeedRecordsIndex({ feedRecords }: Props) {
 
                 {/* Pagination Info */}
                 <div className="text-sm text-muted-foreground">
-                    Showing {feedRecords.data.length} of {feedRecords.total} records
+                    {t('feed.showing', { showing: feedRecords.data.length, total: feedRecords.total })}
                 </div>
             </div>
         </AppLayout>

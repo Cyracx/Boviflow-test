@@ -3,6 +3,7 @@ import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface ReproductiveAnimal {
     id: number;
@@ -24,26 +25,28 @@ interface Props {
     };
 }
 
-const getReproductiveStatus = (animal: ReproductiveAnimal) => {
+const getReproductiveStatus = (animal: ReproductiveAnimal, t: (key: string) => string) => {
     if (animal.calving_date) {
         const calvingDate = new Date(animal.calving_date);
         const today = new Date();
         if (calvingDate > today) {
-            return { status: 'Expected Calving', variant: 'default' as const };
+            return { status: t('reproductive.status_expected_calving'), variant: 'default' as const };
         } else {
-            return { status: 'Calved', variant: 'secondary' as const };
+            return { status: t('reproductive.status_calved'), variant: 'secondary' as const };
         }
     }
     if (animal.insemination_date) {
-        return { status: 'Inseminated', variant: 'secondary' as const };
+        return { status: t('reproductive.status_inseminated'), variant: 'secondary' as const };
     }
     if (animal.mating_date) {
-        return { status: 'Mated', variant: 'secondary' as const };
+        return { status: t('reproductive.status_mated'), variant: 'secondary' as const };
     }
-    return { status: 'No Record', variant: 'outline' as const };
+    return { status: t('reproductive.status_no_record'), variant: 'outline' as const };
 };
 
 export default function ReproductiveControlIndex({ animals }: Props) {
+    const { t } = useTranslation();
+
     const calvingExpected = animals.data.filter(a => {
         if (a.calving_date) {
             const calvingDate = new Date(a.calving_date);
@@ -57,46 +60,46 @@ export default function ReproductiveControlIndex({ animals }: Props) {
     const mated = animals.data.filter(a => a.mating_date && !a.insemination_date).length;
 
     return (
-        <AppLayout breadcrumbs={[{ title: 'Reproductive Control', href: '/reproductive-control' }]}>
-            <Head title="Reproductive Control" />
+        <AppLayout breadcrumbs={[{ title: t('reproductive.title'), href: '/reproductive-control' }]}>
+            <Head title={t('reproductive.title')} />
 
             <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
                 
                 {/* Header */}
                 <div className="flex justify-between items-center">
                     <h1 className="text-3xl font-bold text-foreground">
-                        Reproductive Control
+                        {t('reproductive.title')}
                     </h1>
                     <Link href="/animals" className="block">
-                        <Button variant="secondary">← Back to Animals</Button>
+                        <Button variant="secondary">{t('reproductive.back_to_animals')}</Button>
                     </Link>
                 </div>
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-xs font-medium text-muted-foreground uppercase">Total Animals</h3>
+                        <h3 className="text-xs font-medium text-muted-foreground uppercase">{t('reproductive.total_animals')}</h3>
                         <p className="text-4xl font-bold text-foreground mt-2">
                             {animals.total}
                         </p>
                     </div>
 
                     <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-xs font-medium text-muted-foreground uppercase">Calving Expected</h3>
+                        <h3 className="text-xs font-medium text-muted-foreground uppercase">{t('reproductive.calving_expected')}</h3>
                         <p className="text-4xl font-bold text-foreground mt-2">
                             {calvingExpected}
                         </p>
                     </div>
 
                     <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-xs font-medium text-muted-foreground uppercase">Inseminated</h3>
+                        <h3 className="text-xs font-medium text-muted-foreground uppercase">{t('reproductive.inseminated')}</h3>
                         <p className="text-4xl font-bold text-foreground mt-2">
                             {inseminated}
                         </p>
                     </div>
 
                     <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-xs font-medium text-muted-foreground uppercase">Mated</h3>
+                        <h3 className="text-xs font-medium text-muted-foreground uppercase">{t('reproductive.mated')}</h3>
                         <p className="text-4xl font-bold text-foreground mt-2">
                             {mated}
                         </p>
@@ -109,26 +112,26 @@ export default function ReproductiveControlIndex({ animals }: Props) {
                         <table className="w-full">
                             <thead className="bg-muted">
                                 <tr className="text-left text-sm font-semibold">
-                                    <th className="px-6 py-3">ID</th>
-                                    <th className="px-6 py-3">Sex</th>
-                                    <th className="px-6 py-3">Mating Date</th>
-                                    <th className="px-6 py-3">Insemination Date</th>
-                                    <th className="px-6 py-3">Calving Date</th>
-                                    <th className="px-6 py-3">Status</th>
-                                    <th className="px-6 py-3">Actions</th>
+                                    <th className="px-6 py-3">{t('reproductive.table_id')}</th>
+                                    <th className="px-6 py-3">{t('reproductive.table_sex')}</th>
+                                    <th className="px-6 py-3">{t('reproductive.table_mating_date')}</th>
+                                    <th className="px-6 py-3">{t('reproductive.table_insemination_date')}</th>
+                                    <th className="px-6 py-3">{t('reproductive.table_calving_date')}</th>
+                                    <th className="px-6 py-3">{t('reproductive.table_status')}</th>
+                                    <th className="px-6 py-3">{t('reproductive.table_actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
                                 {animals.data && animals.data.length > 0 ? (
                                     animals.data.map((animal) => {
-                                        const reprStatus = getReproductiveStatus(animal);
+                                        const reprStatus = getReproductiveStatus(animal, t);
                                         return (
                                             <tr key={animal.id} className="hover:bg-muted/50 transition-colors">
                                                 <td className="px-6 py-4 text-sm font-medium">
                                                     {animal.ear_number}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm text-muted-foreground">
-                                                    {animal.sex === 'M' ? '♂ Male' : '♀ Female'}
+                                                    {animal.sex === 'M' ? t('reproductive.male') : t('reproductive.female')}
                                                 </td>
                                                 <td className="px-6 py-4 text-sm text-muted-foreground">
                                                     {animal.mating_date
@@ -163,7 +166,7 @@ export default function ReproductiveControlIndex({ animals }: Props) {
                                                 <td className="px-6 py-4 text-sm">
                                                     <Link href={`/animals/${animal.id}`}>
                                                         <Button variant="secondary" size="sm">
-                                                            View Details
+                                                            {t('reproductive.view_details')}
                                                         </Button>
                                                     </Link>
                                                 </td>
@@ -173,7 +176,7 @@ export default function ReproductiveControlIndex({ animals }: Props) {
                                 ) : (
                                     <tr>
                                         <td colSpan={7} className="px-6 py-8 text-center">
-                                            <p className="text-muted-foreground">No animals with reproductive records yet.</p>
+                                            <p className="text-muted-foreground">{t('reproductive.no_records')}</p>
                                         </td>
                                     </tr>
                                 )}

@@ -22,11 +22,78 @@ class UserController extends Controller
             abort(403, 'No autorizado');
         }
 
-        $users = User::orderBy('created_at', 'desc')->get();
+        $users = User::query()
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'status' => $user->status,
+                    'last_activity_at' => $user->last_activity_at,
+                    'is_online' => $user->isOnline(),
+                    'created_at' => $user->created_at,
+                ];
+            });
 
         return Inertia::render('users/index', [
             'users' => $users,
         ]);
+    }
+
+    /**
+     * Mostrar formulario para editar usuario
+     */
+    public function edit(User $user)
+    {
+        $currentUser = Auth::user();
+        
+        if (!$currentUser || ($currentUser->role !== 'admin' && $currentUser->id !== $user->id)) {
+            abort(403, 'No autorizado');
+        }
+
+        return Inertia::render('users/edit', [
+            'user' => $user,
+        ]);
+    }
+
+    /**
+     * Actualizar datos de usuario
+     */
+    public function update(Request $request, User $user)
+    {
+        $currentUser = Auth::user();
+        
+        if (!$currentUser || ($currentUser->role !== 'admin' && $currentUser->id !== $user->id)) {
+            abort(403, 'No autorizado');
+        }
+
+        $rules = [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+        ];
+
+        // Solo admin puede cambiar el rol
+        if ($currentUser->role === 'admin') {
+            $rules['role'] = 'sometimes|in:admin,user';
+        }
+
+        // Si el usuario proporciona una nueva contraseña
+        if ($request->filled('password')) {
+            $rules['password'] = ['required', Password::default()];
+        }
+
+        $validated = $request->validate($rules);
+
+        if (isset($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($validated);
+
+        return redirect()->route('users.index')->with('success', 'Usuario actualizado exitosamente.');
     }
 
     /**
@@ -99,4 +166,35 @@ class UserController extends Controller
 
         return redirect()->route('users.index')->with('success', 'Rol del usuario actualizado exitosamente.');
     }
+
+    /**
+     * Obtener lista de usuarios con estado como JSON (para actualizaciones en tiempo real)
+     */
+    public function getUsers()
+    {
+        $currentUser = Auth::user();
+        
+        if (!$currentUser || $currentUser->role !== 'admin') {
+            return response()->json(['error' => 'No autorizado'], 403);
+        }
+
+        $users = User::query()
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'status' => $user->status,
+                    'is_online' => $user->isOnline(),
+                    'last_activity_at' => $user->last_activity_at,
+                    'created_at' => $user->created_at,
+                ];
+            });
+
+        return response()->json($users);
+    }
 }
+

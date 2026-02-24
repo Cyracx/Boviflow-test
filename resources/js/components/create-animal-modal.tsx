@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import React from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ interface CreateAnimalModalProps {
 }
 
 export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalModalProps) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors, reset } = useForm({
         ear_number: '',
         sex: 'M',
@@ -51,16 +53,16 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Add New Animal</DialogTitle>
+                    <DialogTitle>{t('animals.add_new')}</DialogTitle>
                     <DialogDescription>
-                        Fill in the details to add a new animal to your livestock inventory.
+                        {t('common.fill_details_animal')}
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="ear_number">Ear Number</Label>
+                            <Label htmlFor="ear_number">{t('animals.ear_number')}</Label>
                             <Input
                                 id="ear_number"
                                 type="text"
@@ -76,7 +78,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="sex">Sex</Label>
+                            <Label htmlFor="sex">{t('animals.sex')}</Label>
                             <select
                                 id="sex"
                                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -84,8 +86,8 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                                 onChange={e => setData('sex', e.target.value)}
                                 disabled={processing}
                             >
-                                <option value="M">♂ Male</option>
-                                <option value="F">♀ Female</option>
+                                <option value="M">♂ {t('health.male')}</option>
+                                <option value="F">♀ {t('health.female')}</option>
                             </select>
                             {errors.sex && (
                                 <InputError message={errors.sex} />
@@ -93,7 +95,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="birth_date">Birth Date</Label>
+                            <Label htmlFor="birth_date">{t('animals.birth_date')}</Label>
                             <Input
                                 id="birth_date"
                                 type="date"
@@ -109,11 +111,11 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                     </div>
 
                     <div>
-                        <Label className="mb-3 block">Weight Records (kg)</Label>
+                        <Label className="mb-3 block">{t('animals.weight_records')}</Label>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="birth_weight" className="text-xs">
-                                    At Birth
+                                    {t('animals.at_birth')}
                                 </Label>
                                 <Input
                                     id="birth_weight"
@@ -132,7 +134,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
 
                             <div className="space-y-2">
                                 <Label htmlFor="weaning_weight" className="text-xs">
-                                    At Weaning
+                                    {t('animals_extra.at_weaning')}
                                 </Label>
                                 <Input
                                     id="weaning_weight"
@@ -150,7 +152,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
 
                             <div className="space-y-2">
                                 <Label htmlFor="one_year_weight" className="text-xs">
-                                    At 1 Year
+                                    {t('animals_extra.at_one_year')}
                                 </Label>
                                 <Input
                                     id="one_year_weight"
@@ -168,7 +170,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
 
                             <div className="space-y-2">
                                 <Label htmlFor="current_weight" className="text-xs">
-                                    Current
+                                    {t('animals_extra.current')}
                                 </Label>
                                 <Input
                                     id="current_weight"
@@ -187,11 +189,11 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                     </div>
 
                     <div>
-                        <Label className="mb-3 block">Reproductive Control</Label>
+                        <Label className="mb-3 block">{t('reproductive.title')}</Label>
                         <div className="grid grid-cols-3 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="mating_date" className="text-xs">
-                                    Mating
+                                    {t('animals.mating')}
                                 </Label>
                                 <Input
                                     id="mating_date"
@@ -207,7 +209,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
 
                             <div className="space-y-2">
                                 <Label htmlFor="insemination_date" className="text-xs">
-                                    Insemination
+                                    {t('animals.insemination')}
                                 </Label>
                                 <Input
                                     id="insemination_date"
@@ -223,7 +225,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
 
                             <div className="space-y-2">
                                 <Label htmlFor="calving_date" className="text-xs">
-                                    Calving
+                                    {t('animals.calving')}
                                 </Label>
                                 <Input
                                     id="calving_date"
@@ -240,7 +242,7 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="status">Status</Label>
+                        <Label htmlFor="status">{t('animals_extra.status')}</Label>
                         <select
                             id="status"
                             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -248,9 +250,9 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                             onChange={e => setData('status', e.target.value)}
                             disabled={processing}
                         >
-                            <option value="active">✓ Active</option>
-                            <option value="sold">$ Sold</option>
-                            <option value="deceased">⨯ Deceased</option>
+                            <option value="active">✓ {t('animals.active')}</option>
+                            <option value="sold">$ {t('animals.sold')}</option>
+                            <option value="deceased">⨯ {t('animals.deceased')}</option>
                         </select>
                         {errors.status && (
                             <InputError message={errors.status} />
@@ -265,10 +267,10 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                         {processing ? (
                             <>
                                 <Spinner />
-                                <span className="ml-2">Creating...</span>
+                                <span className="ml-2">{t('common.saving')}</span>
                             </>
                         ) : (
-                            'Create Animal'
+                            t('buttons.create')
                         )}
                     </Button>
                 </form>

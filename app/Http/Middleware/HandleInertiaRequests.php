@@ -35,6 +35,14 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $locale = app()->getLocale();
+        $translationsPath = resource_path("lang/{$locale}/messages.json");
+        $translations = [];
+        
+        if (file_exists($translationsPath)) {
+            $translations = json_decode(file_get_contents($translationsPath), true);
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -42,6 +50,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'locale' => $locale,
+            'translations' => $translations,
         ];
     }
 }

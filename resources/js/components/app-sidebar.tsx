@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Beef, Heart, Apple, Baby, Users } from 'lucide-react';
+import { LayoutGrid, Beef, Heart, Apple, Baby, Users, TrendingUp, FileText } from 'lucide-react';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -15,39 +15,50 @@ import {
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 import AppLogo from './app-logo';
+import { useTranslation } from '@/hooks/use-translation';
 
-const getMainNavItems = (isAdmin: boolean): NavItem[] => {
+const getMainNavItems = (isAdmin: boolean, t: (key: string) => string): NavItem[] => {
     const items: NavItem[] = [
         {
-            title: 'Dashboard',
+            title: t('nav.dashboard'),
             href: dashboard(),
             icon: LayoutGrid,
         },
         {
-            title: 'Livestock Inventory',
+            title: t('nav.livestock_inventory'),
             href: '/animals',
             icon: Beef,
         },
         {
-            title: 'Health Records',
+            title: t('nav.health_records'),
             href: '/health-records',
             icon: Heart,
         },
         {
-            title: 'Feed Tracking',
+            title: t('nav.feed_tracking'),
             href: '/feed-records',
             icon: Apple,
         },
         {
-            title: 'Reproductive Control',
+            title: t('nav.reproductive_control'),
             href: '/reproductive-control',
             icon: Baby,
+        },
+        {
+            title: t('nav.analytics'),
+            href: '/analytics',
+            icon: TrendingUp,
+        },
+        {
+            title: t('nav.reports'),
+            href: '/reports',
+            icon: FileText,
         },
     ];
 
     if (isAdmin) {
         items.push({
-            title: 'User Management',
+            title: t('nav.user_management'),
             href: '/users',
             icon: Users,
         });
@@ -58,8 +69,9 @@ const getMainNavItems = (isAdmin: boolean): NavItem[] => {
 
 export function AppSidebar() {
     const { auth } = usePage().props;
+    const { t } = useTranslation();
     const isAdmin = auth.user?.role === 'admin';
-    const mainNavItems = getMainNavItems(isAdmin);
+    const mainNavItems = getMainNavItems(isAdmin, t);
 
     return (
         <Sidebar collapsible="icon" variant="inset">

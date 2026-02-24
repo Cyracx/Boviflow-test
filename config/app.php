@@ -123,4 +123,18 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Autoloaded Service Providers
+    |--------------------------------------------------------------------------
+    |
+    | The service providers listed here will be automatically loaded on the
+    | request to your application. Feel free to add your own services and
+    | freely edit them to extend your application's functionality.
+    */
+
+    'aliases' => [
+        'Pdf' => Barryvdh\DomPDF\Facade\Pdf::class,
+    ],
+
 ];

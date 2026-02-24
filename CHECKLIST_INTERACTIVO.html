@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist - Control Ganadero</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-info {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+        }
+
+        .section h2 {
+            color: #2d3748;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .checklist-item:hover {
+            background: #f7fafc;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .checklist-item input[type="checkbox"]:checked + label {
+            color: #a0aec0;
+            text-decoration: line-through;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            cursor: pointer;
+            color: #2d3748;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+
+        .checklist-item.completed label {
+            color: #a0aec0;
+            text-decoration: line-through;
+        }
+
+        .status-icon {
+            display: inline-block;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .section-status {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .reminder {
+            background: #fef5e7;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #78440e;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #155724;
+            font-size: 14px;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            margin-top: 10px;
+            overflow-x: auto;
+            cursor: copy;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ Checklist - Sistema Control Ganadero</h1>
+        <div class="header-info">
+            Nuevas funcionalidades implementadas - Sigue este checklist para validar la instalación
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalTasks">0</div>
+                <div class="stat-label">Total de Tareas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completedTasks">0</div>
+                <div class="stat-label">Completadas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="percentComplete">0%</div>
+                <div class="stat-label">Progreso</div>
+            </div>
+        </div>
+
+        <div class="reminder" id="reminderBox">
+            ⚠️ <strong>Importante:</strong> Completa todas las tareas en orden para asegurar que todo funciona correctamente.
+        </div>
+
+        <!-- SECCIÓN 1: Instalación -->
+        <div class="section">
+            <h2>📦 Paso 1: Instalación de Dependencias</h2>
+            
+            <div class="checklist-item">
+                <input type="checkbox" id="task1" class="task-checkbox">
+                <label for="task1">Instalar composer packages (dompdf, excel)</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">composer require barryvdh/laravel-dompdf maatwebsite/excel</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task2" class="task-checkbox">
+                <label for="task2">Instalar npm packages (recharts)</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">npm install recharts</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task3" class="task-checkbox">
+                <label for="task3">Ejecutar migraciones de base de datos</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">php artisan migrate</div>
+            </div>
+
+            <div class="section-status">
+                Completadas: <span id="section1-progress">0/3</span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: Compilación -->
+        <div class="section">
+            <h2>🛠️ Paso 2: Compilación de Assets</h2>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task4" class="task-checkbox">
+                <label for="task4">Compilar React y Tailwind (npm run build)</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">npm run build</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task5" class="task-checkbox">
+                <label for="task5">Limpiar caches de Laravel</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">php artisan optimize:clear</div>
+            </div>
+
+            <div class="section-status">
+                Completadas: <span id="section2-progress">0/2</span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: Validación Técnica -->
+        <div class="section">
+            <h2>🔍 Paso 3: Validación Técnica</h2>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task6" class="task-checkbox">
+                <label for="task6">Verificar migraciones ejecutadas</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">php artisan migrate:status</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task7" class="task-checkbox">
+                <label for="task7">Verificar tablas en BD (alerts, status en users)</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">php artisan tinker</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task8" class="task-checkbox">
+                <label for="task8">Comprobar archivos de controladores existen</label>
+                <span class="status-icon">app/Http/Controllers/PDFController.php</span>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task9" class="task-checkbox">
+                <label for="task9">Comprobar componentes React compilados</label>
+                <span class="status-icon">public/build/ tiene contenido</span>
+            </div>
+
+            <div class="section-status">
+                Completadas: <span id="section3-progress">0/4</span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 4: Validación en Navegador -->
+        <div class="section">
+            <h2>🌐 Paso 4: Pruebas en Navegador</h2>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task10" class="task-checkbox">
+                <label for="task10">Dashboard carga con gráficos visibles</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">http://localhost:8000/dashboard</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task11" class="task-checkbox">
+                <label for="task11">Menú de reportes visible en dashboard</label>
+                <span class="status-icon">📋 Reportes Disponibles</span>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task12" class="task-checkbox">
+                <label for="task12">Descargar PDF de animal específico</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">/animals/1/pdf</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task13" class="task-checkbox">
+                <label for="task13">Descargar reporte de costos en PDF</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">/reports/feed-costs</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task14" class="task-checkbox">
+                <label for="task14">Descargar inventario sanitario en PDF</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">/reports/health-inventory</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task15" class="task-checkbox">
+                <label for="task15">Ver lista de usuarios con estado online/offline</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">/users</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task16" class="task-checkbox">
+                <label for="task16">Descargar Excel con datos de animales</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">/animals/export</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task17" class="task-checkbox">
+                <label for="task17">Editar usuario y guardar cambios</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">/users/{id}/edit</div>
+            </div>
+
+            <div class="section-status">
+                Completadas: <span id="section4-progress">0/8</span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 5: Configuración Avanzada (Opcional) -->
+        <div class="section">
+            <h2>⚙️ Paso 5: Configuración Avanzada (Opcional)</h2>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task18" class="task-checkbox">
+                <label for="task18">Configurar scheduler para procesamiento de alertas</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">Editar app/Console/Kernel.php</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task19" class="task-checkbox">
+                <label for="task19">Configurar workers de cola para notificaciones</label>
+                <div class="code-block" onclick="copiarAlPortapapeles(this)">php artisan queue:work</div>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task20" class="task-checkbox">
+                <label for="task20">Configurar variables de correo en .env</label>
+                <span class="status-icon">MAIL_FROM, MAIL_HOST, etc.</span>
+            </div>
+
+            <div class="section-status">
+                Completadas: <span id="section5-progress">0/3</span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 6: Documentación y Soporte -->
+        <div class="section">
+            <h2>📚 Paso 6: Documentación y Soporte</h2>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task21" class="task-checkbox">
+                <label for="task21">Leer GUIA_INSTALACION.md</label>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task22" class="task-checkbox">
+                <label for="task22">Revisar NUEVAS_FUNCIONALIDADES.md</label>
+            </div>
+
+            <div class="checklist-item">
+                <input type="checkbox" id="task23" class="task-checkbox">
+                <label for="task23">Consultar REFERENCIA_RAPIDA.md</label>
+            </div>
+
+            <div class="section-status">
+                Completadas: <span id="section6-progress">0/3</span>
+            </div>
+        </div>
+
+        <!-- Estado Final -->
+        <div id="successBox" style="display: none;" class="success">
+            ✅ <strong>¡Felicidades!</strong> Todas las tareas completadas. Tu sistema está listo para usar con todas las nuevas funcionalidades.
+        </div>
+
+        <!-- Acciones -->
+        <div class="actions">
+            <button class="btn-primary" onclick="ejecutarComandoRapido()">▶️ Ejecutar Instalación Rápida</button>
+            <button class="btn-secondary" onclick="resetearChecklist()">🔄 Reiniciar Checklist</button>
+            <button class="btn-secondary" onclick="exportarProgreso()">📥 Exportar Progreso</button>
+        </div>
+    </div>
+
+    <script>
+        const tasks = 23;
+
+        // Cargar estado guardado
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarEstado();
+            actualizarProgreso();
+        });
+
+        // Eventos de checkboxes
+        document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                guardarEstado();
+                actualizarProgreso();
+            });
+        });
+
+        function actualizarProgreso() {
+            const completadas = document.querySelectorAll('.task-checkbox:checked').length;
+            const porcentaje = Math.round((completadas / tasks) * 100);
+            
+            document.getElementById('totalTasks').textContent = tasks;
+            document.getElementById('completedTasks').textContent = completadas;
+            document.getElementById('percentComplete').textContent = porcentaje + '%';
+            
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = porcentaje + '%';
+
+            // Actualizar por sección
+            actualizarSeccion('1', [1, 2, 3]);
+            actualizarSeccion('2', [4, 5]);
+            actualizarSeccion('3', [6, 7, 8, 9]);
+            actualizarSeccion('4', [10, 11, 12, 13, 14, 15, 16, 17]);
+            actualizarSeccion('5', [18, 19, 20]);
+            actualizarSeccion('6', [21, 22, 23]);
+
+            // Mostrar mensaje de éxito
+            if (completadas === tasks) {
+                document.getElementById('successBox').style.display = 'block';
+                document.getElementById('reminderBox').style.display = 'none';
+            } else {
+                document.getElementById('successBox').style.display = 'none';
+                document.getElementById('reminderBox').style.display = 'block';
+            }
+        }
+
+        function actualizarSeccion(numero, tareas) {
+            const completadas = tareas.filter(n => 
+                document.getElementById('task' + n).checked
+            ).length;
+            document.getElementById('section' + numero + '-progress').textContent = 
+                completadas + '/' + tareas.length;
+        }
+
+        function guardarEstado() {
+            const estado = {};
+            for (let i = 1; i <= tasks; i++) {
+                estado['task' + i] = document.getElementById('task' + i).checked;
+            }
+            localStorage.setItem('checklistEstado', JSON.stringify(estado));
+        }
+
+        function cargarEstado() {
+            const estado = JSON.parse(localStorage.getItem('checklistEstado') || '{}');
+            for (let i = 1; i <= tasks; i++) {
+                if (estado['task' + i]) {
+                    document.getElementById('task' + i).checked = true;
+                }
+            }
+        }
+
+        function resetearChecklist() {
+            if (confirm('¿Estás seguro de que deseas reiniciar el checklist?')) {
+                localStorage.removeItem('checklistEstado');
+                document.querySelectorAll('.task-checkbox').forEach(cb => cb.checked = false);
+                actualizarProgreso();
+                alert('Checklist reiniciado ✅');
+            }
+        }
+
+        function copiarAlPortapapeles(elemento) {
+            const texto = elemento.textContent.trim();
+            navigator.clipboard.writeText(texto).then(() => {
+                const originalText = elemento.textContent;
+                elemento.textContent = '✅ Copiado';
+                setTimeout(() => {
+                    elemento.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        function ejecutarComandoRapido() {
+            const comandos = `
+# Ejecutar en tu terminal:
+cd /path/to/control-ganadero
+composer require barryvdh/laravel-dompdf maatwebsite/excel
+npm install recharts
+php artisan migrate
+npm run build
+php artisan optimize:clear
+npm run dev
+            `;
+            alert('Comandos a ejecutar:\n\n' + comandos);
+        }
+
+        function exportarProgreso() {
+            const completadas = document.querySelectorAll('.task-checkbox:checked').length;
+            const porcentaje = Math.round((completadas / tasks) * 100);
+            
+            const texto = `
+REPORTE DE PROGRESO - Control Ganadero
+=====================================
+Fecha: ${new Date().toLocaleString()}
+Progreso: ${completadas}/${tasks} tareas (${porcentaje}%)
+
+Tareas completadas:
+${Array.from(document.querySelectorAll('.task-checkbox:checked'))
+  .map((cb, i) => {
+    const label = cb.nextElementSibling.textContent;
+    return `✓ ${label}`;
+  }).join('\n')}
+
+Tareas pendientes:
+${Array.from(document.querySelectorAll('.task-checkbox:not(:checked)'))
+  .map((cb, i) => {
+    const label = cb.nextElementSibling.textContent;
+    return `○ ${label}`;
+  }).join('\n')}
+            `;
+
+            const blob = new Blob([texto], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'progreso-control-ganadero.txt';
+            a.click();
+        }
+    </script>
+</body>
+</html>

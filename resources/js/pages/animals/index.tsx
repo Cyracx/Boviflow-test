@@ -1,8 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
-import React, { useState } from 'react';
+import { Download, Upload } from 'lucide-react';
+import { useState } from 'react';
+import AnimalImportDialog from '@/components/animal-import-dialog';
 import CreateAnimalModal from '@/components/create-animal-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import type { Animal } from '@/types/animal';
 
@@ -12,16 +16,66 @@ interface Props {
 
 export default function Index({ animals }: Props) {
     const [openCreateModal, setOpenCreateModal] = useState(false);
+    const [openImportDialog, setOpenImportDialog] = useState(false);
+    const [downloadingExcel, setDownloadingExcel] = useState(false);
+    const { t } = useTranslation();
+    const { addToast } = useToast();
+
+    const handleExcelDownload = async () => {
+        setDownloadingExcel(true);
+        try {
+            const response = await fetch('/animals/export');
+            if (!response.ok) throw new Error('Download failed');
+            
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `animales_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            console.error('Download error:', error);
+            addToast({
+                message: t('animals.download_error'),
+                type: 'error',
+            });
+        } finally {
+            setDownloadingExcel(false);
+        }
+    };
+
     return (
-        <AppLayout breadcrumbs={[{ title: 'Livestock Inventory', href: '/animals' }]}>
-            <Head title="Livestock Inventory" />
+        <AppLayout breadcrumbs={[{ title: t('animals.title'), href: '/animals' }]}>
+            <Head title={t('animals.title')} />
 
             <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
                 
                 {/* Header with Button */}
-                <div className="flex justify-between items-center">
-                    <h1 className="text-3xl font-bold text-foreground">Livestock Inventory</h1>
-                    <Button onClick={() => setOpenCreateModal(true)}>+ Add New Animal</Button>
+                <div className="flex justify-between items-center gap-4">
+                    <h1 className="text-3xl font-bold text-foreground">{t('animals.title')}</h1>
+                    <div className="flex gap-2">
+                        <Button 
+                            onClick={() => setOpenImportDialog(true)} 
+                            variant="outline"
+                            className="flex items-center gap-2"
+                        >
+                            <Upload className="w-4 h-4" />
+                            {t('animals.import')}
+                        </Button>
+                        <Button 
+                            onClick={handleExcelDownload} 
+                            disabled={downloadingExcel}
+                            variant="outline"
+                            className="flex items-center gap-2"
+                        >
+                            <Download className="w-4 h-4" />
+                            {downloadingExcel ? t('common.loading') : t('animals.export')}
+                        </Button>
+                        <Button onClick={() => setOpenCreateModal(true)}>{t('animals.add_new')}</Button>
+                    </div>
                 </div>
 
                 {/* Livestock Inventory Table */}
@@ -30,20 +84,20 @@ export default function Index({ animals }: Props) {
                         <table className="w-full">
                             <thead className="bg-muted">
                                 <tr className="text-left text-xs font-semibold">
-                                    <th className="px-4 py-2">ID</th>
-                                    <th className="px-4 py-2">Sex</th>
-                                    <th className="px-4 py-2">Birth Date</th>
-                                    <th className="px-4 py-2">Birth Wt</th>
-                                    <th className="px-4 py-2">Weaning</th>
-                                    <th className="px-4 py-2">1Yr Wt</th>
-                                    <th className="px-4 py-2">Current</th>
-                                    <th className="px-4 py-2">Daily Gain</th>
-                                    <th className="px-4 py-2">Mating</th>
-                                    <th className="px-4 py-2">Insemination</th>
-                                    <th className="px-4 py-2">Calving</th>
-                                    <th className="px-4 py-2">Cost</th>
-                                    <th className="px-4 py-2">Status</th>
-                                    <th className="px-4 py-2">Actions</th>
+                                    <th className="px-4 py-2">{t('animals.id')}</th>
+                                    <th className="px-4 py-2">{t('animals.sex')}</th>
+                                    <th className="px-4 py-2">{t('animals.birth_date')}</th>
+                                    <th className="px-4 py-2">{t('animals.birth_wt')}</th>
+                                    <th className="px-4 py-2">{t('animals.weaning')}</th>
+                                    <th className="px-4 py-2">{t('animals.one_yr_wt')}</th>
+                                    <th className="px-4 py-2">{t('animals.current')}</th>
+                                    <th className="px-4 py-2">{t('animals.daily_gain')}</th>
+                                    <th className="px-4 py-2">{t('animals.mating')}</th>
+                                    <th className="px-4 py-2">{t('animals.insemination')}</th>
+                                    <th className="px-4 py-2">{t('animals.calving')}</th>
+                                    <th className="px-4 py-2">{t('animals.cost')}</th>
+                                    <th className="px-4 py-2">{t('animals.status')}</th>
+                                    <th className="px-4 py-2">{t('animals.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -107,14 +161,14 @@ export default function Index({ animals }: Props) {
                                                 ${totalCost.toFixed(0)}
                                             </td>
                                             <td className="px-4 py-3 text-xs">
-                                                {animal.status === 'active' && <Badge>Active</Badge>}
-                                                {animal.status === 'sold' && <Badge variant="secondary">Sold</Badge>}
-                                                {animal.status === 'deceased' && <Badge variant="destructive">Deceased</Badge>}
+                                                {animal.status === 'active' && <Badge>{t('animals.active')}</Badge>}
+                                                {animal.status === 'sold' && <Badge variant="secondary">{t('animals.sold')}</Badge>}
+                                                {animal.status === 'deceased' && <Badge variant="destructive">{t('animals.deceased')}</Badge>}
                                             </td>
                                             <td className="px-4 py-3 text-xs">
                                                 <Link href={`/animals/${animal.id}`}>
                                                     <Button variant="secondary" size="sm">
-                                                        View
+                                                        {t('animals.actions')}
                                                     </Button>
                                                 </Link>
                                             </td>
@@ -124,12 +178,12 @@ export default function Index({ animals }: Props) {
                                 ) : (
                                     <tr>
                                         <td colSpan={14} className="px-6 py-8 text-center">
-                                            <p className="text-muted-foreground">No animals in inventory yet.</p>
+                                            <p className="text-muted-foreground">{t('animals_extra.no_animals_yet')}</p>
                                             <button
                                                 onClick={() => setOpenCreateModal(true)}
                                                 className="text-muted-foreground hover:text-foreground font-medium mt-2"
                                             >
-                                                Add your first animal →
+                                                {t('animals_extra.add_first_animal')}
                                             </button>
                                         </td>
                                     </tr>
@@ -141,6 +195,11 @@ export default function Index({ animals }: Props) {
             </div>
 
             <CreateAnimalModal open={openCreateModal} onOpenChange={setOpenCreateModal} />
+            <AnimalImportDialog 
+                isOpen={openImportDialog} 
+                onClose={() => setOpenImportDialog(false)}
+                onSuccess={() => window.location.reload()}
+            />
         </AppLayout>
     );
 }

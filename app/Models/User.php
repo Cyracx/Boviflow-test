@@ -24,6 +24,10 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'status',
+        'locale',
+        'last_activity_at',
+        'current_ip',
     ];
 
     /**
@@ -49,6 +53,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'last_activity_at' => 'datetime',
         ];
     }
 
@@ -60,6 +65,33 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Determina si el usuario está actualmente en línea.
+     * Se considera en línea si tuvo actividad en los últimos 5 minutos.
+     *
+     * @return bool
+     */
+    public function isOnline(): bool
+    {
+        return $this->status === 'online' && 
+               $this->last_activity_at && 
+               $this->last_activity_at->greaterThan(now()->subMinutes(5));
+    }
+
+    /**
+     * Actualiza el estado y la actividad del usuario.
+     *
+     * @return void
+     */
+    public function updateActivity(string $status = 'online'): void
+    {
+        $this->update([
+            'status' => $status,
+            'last_activity_at' => now(),
+            'current_ip' => request()->ip(),
+        ]);
     }
 
     /**

@@ -55,7 +55,6 @@ export default function CircularProgressChart({
                     textAnchor="middle"
                     transform="rotate(90 18 18)"
                     className="text-[11px] font-bold fill-foreground"
-                    fontFamily="sans-serif"
                 >
                     {validPercentage.toFixed(0)}%
                 </text>

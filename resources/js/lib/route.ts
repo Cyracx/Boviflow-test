@@ -12,9 +12,21 @@ export function route(name: string, params?: RouteParams | string | number): str
         'health-records.store': (animalId) => `/animals/${animalId}/health-records`,
         'feed-records.store': (animalId) => `/animals/${animalId}/feed-records`,
         'animals.store': () => '/animals',
+        'animals.export': () => '/animals/export',
+        'animals.show': (animalId) => `/animals/${animalId}`,
+        'users.index': () => '/users',
         'users.store': () => '/users',
+        'users.edit': (userId) => `/users/${userId}/edit`,
+        'users.update': (userId) => `/users/${userId}`,
         'users.destroy': (userId) => `/users/${userId}`,
         'users.updateRole': (userId) => `/users/${userId}/update-role`,
+        'api.users': () => '/api/users',
+        'api.analytics.dashboard-stats': () => '/api/analytics/dashboard-stats',
+        'api.analytics.species-distribution': () => '/api/analytics/species-distribution',
+        'api.analytics.weight-growth': () => '/api/analytics/weight-growth',
+        'api.analytics.cost-analysis': () => '/api/analytics/cost-analysis',
+        'api.analytics.monthly-expenses': () => '/api/analytics/monthly-expenses',
+        'api.analytics.health-alerts': () => '/api/analytics/health-alerts',
     };
 
     if (routes[name]) {
