@@ -277,7 +277,7 @@
     "no_users": "No users registered yet",
     "form_description": "Complete the form to add a new user",
     "cannot_delete_own_account": "You cannot delete your own account",
-    "user_protected_from_deletion": "This user is protected and cannot be deleted",
+    "user_protected_from_deletion": "This user cannot be deleted",
     "user_deletion_failed": "Failed to delete user",
     "user_deleted_successfully": "User deleted successfully"
   },

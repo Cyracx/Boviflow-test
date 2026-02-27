@@ -136,26 +136,25 @@ class UserController extends Controller
         // Prevenir que el usuario elimine su propia cuenta
         if ($user->id === $currentUser->id) {
             throw ValidationException::withMessages([
-                'error' => __('users.cannot_delete_own_account'),
+                'error' => [__('users.cannot_delete_own_account')],
             ]);
         }
 
         // Prevenir la eliminación si el usuario está protegido
         if ($user->protected_from_deletion) {
             throw ValidationException::withMessages([
-                'error' => __('users.user_protected_from_deletion'),
+                'error' => [__('users.user_protected_from_deletion')],
             ]);
         }
 
         try {
             $user->delete();
+            return redirect()->route('users.index')->with('success', __('users.user_deleted_successfully'));
         } catch (\Exception $e) {
             throw ValidationException::withMessages([
-                'error' => __('users.user_deletion_failed') . ': ' . $e->getMessage(),
+                'error' => [__('users.user_deletion_failed') . ': ' . $e->getMessage()],
             ]);
         }
-
-        return redirect()->route('users.index')->with('success', __('users.user_deleted_successfully'));
     }
 
     /**

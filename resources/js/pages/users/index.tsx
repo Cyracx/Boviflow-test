@@ -38,6 +38,8 @@ export default function UsersIndex() {
     const [isOpen, setIsOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [userToDelete, setUserToDelete] = useState<{ id: number; name: string } | null>(null);
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [formData, setFormData] = useState({
@@ -122,28 +124,41 @@ export default function UsersIndex() {
     };
 
     const handleDelete = (userId: number, userName: string) => {
-        if (confirm(t('users.confirm_delete').replace('{{name}}', userName))) {
-            router.delete(route('users.destroy', userId), {
-                onSuccess: () => {
-                    addToast({
-                        message: `${t('users.user')}: ${userName} - ${t('users.user_deleted_successfully')}`,
-                        type: 'success',
-                        duration: 3000,
-                    });
-                },
-                onError: (errors: Record<string, string | string[]>) => {
-                    let errorMessage = t('common.error');
-                    if (errors.error) {
-                        errorMessage = Array.isArray(errors.error) ? errors.error[0] : errors.error;
-                    }
-                    addToast({
-                        message: errorMessage,
-                        type: 'error',
-                        duration: 5000,
-                    });
-                },
-            });
-        }
+        setUserToDelete({ id: userId, name: userName });
+        setIsDeleteOpen(true);
+    };
+
+    const confirmDelete = () => {
+        if (!userToDelete) return;
+
+        setProcessing(true);
+        router.delete(route('users.destroy', userToDelete.id), {
+            onSuccess: () => {
+                addToast({
+                    message: `${t('users.user')}: ${userToDelete.name} - ${t('users.user_deleted_successfully')}`,
+                    type: 'success',
+                    duration: 3000,
+                });
+                setIsDeleteOpen(false);
+                setUserToDelete(null);
+            },
+            onError: (errors: Record<string, string | string[]>) => {
+                let errorMessage = t('common.error');
+                if (errors.error) {
+                    errorMessage = Array.isArray(errors.error) ? errors.error[0] : errors.error;
+                }
+                addToast({
+                    message: errorMessage,
+                    type: 'error',
+                    duration: 5000,
+                });
+                setIsDeleteOpen(false);
+                setUserToDelete(null);
+            },
+            onFinish: () => {
+                setProcessing(false);
+            },
+        });
     };
 
     const handleEdit = (user: User) => {
@@ -581,6 +596,37 @@ export default function UsersIndex() {
                     </div>
                 )}
             </div>
+
+            {/* Modal de confirmación de eliminación */}
+            <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{t('users.confirm_delete_title') || 'Confirmar eliminación'}</DialogTitle>
+                    </DialogHeader>
+                    <DialogDescription>
+                        {userToDelete && t('users.confirm_delete').replace('{{name}}', userToDelete.name)}
+                    </DialogDescription>
+                    <div className="flex gap-3 justify-end">
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                setIsDeleteOpen(false);
+                                setUserToDelete(null);
+                            }}
+                            disabled={processing}
+                        >
+                            {t('buttons.cancel')}
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={confirmDelete}
+                            disabled={processing}
+                        >
+                            {processing ? t('common.loading') : t('users.delete')}
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }
