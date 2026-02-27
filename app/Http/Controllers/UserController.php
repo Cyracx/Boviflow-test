@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -134,21 +135,27 @@ class UserController extends Controller
 
         // Prevenir que el usuario elimine su propia cuenta
         if ($user->id === $currentUser->id) {
-            return redirect()->route('users.index')->with('error', 'No puedes eliminar tu propia cuenta.');
+            throw ValidationException::withMessages([
+                'error' => __('users.cannot_delete_own_account'),
+            ]);
         }
 
         // Prevenir la eliminación si el usuario está protegido
         if ($user->protected_from_deletion) {
-            return redirect()->route('users.index')->with('error', 'Este usuario está protegido y no puede ser eliminado.');
+            throw ValidationException::withMessages([
+                'error' => __('users.user_protected_from_deletion'),
+            ]);
         }
 
         try {
             $user->delete();
         } catch (\Exception $e) {
-            return redirect()->route('users.index')->with('error', 'No se pudo eliminar el usuario: ' . $e->getMessage());
+            throw ValidationException::withMessages([
+                'error' => __('users.user_deletion_failed') . ': ' . $e->getMessage(),
+            ]);
         }
 
-        return redirect()->route('users.index')->with('success', 'Usuario eliminado exitosamente.');
+        return redirect()->route('users.index')->with('success', __('users.user_deleted_successfully'));
     }
 
     /**

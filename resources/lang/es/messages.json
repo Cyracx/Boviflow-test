@@ -266,7 +266,11 @@
     "last_activity": "Última actividad",
     "registered": "Registrado",
     "no_users": "No hay usuarios registrados aún",
-    "form_description": "Completa el formulario para agregar un nuevo usuario"
+    "form_description": "Completa el formulario para agregar un nuevo usuario",
+    "cannot_delete_own_account": "No puedes eliminar tu propia cuenta",
+    "user_protected_from_deletion": "Este usuario está protegido y no puede ser eliminado",
+    "user_deletion_failed": "No se pudo eliminar el usuario",
+    "user_deleted_successfully": "Usuario eliminado exitosamente"
   },
   "auth": {
     "confirm_password_title": "Confirme su contraseña",

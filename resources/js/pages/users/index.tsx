@@ -126,15 +126,20 @@ export default function UsersIndex() {
             router.delete(route('users.destroy', userId), {
                 onSuccess: () => {
                     addToast({
-                        message: `${t('common.success')} - ${userName} ${t('common.success')}`,
+                        message: `${t('users.user')}: ${userName} - ${t('users.user_deleted_successfully')}`,
                         type: 'success',
                         duration: 3000,
                     });
                 },
-                onError: () => {
+                onError: (errors: Record<string, string | string[]>) => {
+                    let errorMessage = t('common.error');
+                    if (errors.error) {
+                        errorMessage = Array.isArray(errors.error) ? errors.error[0] : errors.error;
+                    }
                     addToast({
-                        message: t('common.error'),
+                        message: errorMessage,
                         type: 'error',
+                        duration: 5000,
                     });
                 },
             });

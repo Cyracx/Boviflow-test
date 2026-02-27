@@ -105,7 +105,7 @@ class User extends Authenticatable
     public function delete()
     {
         if ($this->protected_from_deletion) {
-            throw new \Exception('Este usuario está protegido y no puede ser eliminado.');
+            throw new \Exception(__('users.user_protected_from_deletion'));
         }
 
         return parent::delete();
