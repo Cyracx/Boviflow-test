@@ -25,6 +25,7 @@ class User extends Authenticatable
         'password',
         'role',
         'status',
+        'protected_from_deletion',
         'locale',
         'last_activity_at',
         'current_ip',
@@ -54,6 +55,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'last_activity_at' => 'datetime',
+            'protected_from_deletion' => 'boolean',
         ];
     }
 
@@ -92,6 +94,21 @@ class User extends Authenticatable
             'last_activity_at' => now(),
             'current_ip' => request()->ip(),
         ]);
+    }
+
+    /**
+     * Prevenir la eliminación si el usuario está protegido.
+     *
+     * @return bool|null
+     * @throws \Exception
+     */
+    public function delete()
+    {
+        if ($this->protected_from_deletion) {
+            throw new \Exception('Este usuario está protegido y no puede ser eliminado.');
+        }
+
+        return parent::delete();
     }
 
     /**

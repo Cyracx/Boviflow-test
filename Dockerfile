@@ -39,3 +39,10 @@ RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf
 
 # 10. Abrir el puerto 80 para Render
 EXPOSE 80
+
+# 11. Copiar script de inicio y dar permisos de ejecución
+COPY start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
+
+# 12. Ejecutar el script al iniciar el contenedor
+CMD ["start.sh"]

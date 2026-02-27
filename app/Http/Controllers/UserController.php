@@ -137,7 +137,16 @@ class UserController extends Controller
             return redirect()->route('users.index')->with('error', 'No puedes eliminar tu propia cuenta.');
         }
 
-        $user->delete();
+        // Prevenir la eliminación si el usuario está protegido
+        if ($user->protected_from_deletion) {
+            return redirect()->route('users.index')->with('error', 'Este usuario está protegido y no puede ser eliminado.');
+        }
+
+        try {
+            $user->delete();
+        } catch (\Exception $e) {
+            return redirect()->route('users.index')->with('error', 'No se pudo eliminar el usuario: ' . $e->getMessage());
+        }
 
         return redirect()->route('users.index')->with('success', 'Usuario eliminado exitosamente.');
     }

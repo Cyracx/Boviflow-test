@@ -74,7 +74,16 @@
     "password": "Password",
     "accessibility": "Accessibility",
     "language": "Language",
-    "two_factor": "Two-Factor Auth"
+    "two_factor": "Two-Factor Auth",
+    "two_factor_auth": "Two-Factor Authentication",
+    "two_factor_manage": "Manage your two-factor authentication settings",
+    "enabled": "Enabled",
+    "with_2fa": "With two-factor authentication enabled, you will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.",
+    "disable_2fa": "Disable 2FA",
+    "disabled": "Disabled",
+    "when_2fa": "When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.",
+    "continue_setup": "Continue Setup",
+    "enable_2fa": "Enable 2FA"
   },
   "accessibility": {
     "theme": "Theme",
@@ -111,7 +120,10 @@
     "create": "Create",
     "view": "View",
     "back": "Back",
-    "save_record": "Save Record"
+    "save_record": "Save Record",
+    "confirm": "Confirm",
+    "continue": "Continue",
+    "close": "Close"
   },
   "common": {
     "loading": "Loading...",
@@ -325,47 +337,6 @@
     "current": "Current",
     "manage_users_description": "Manage system users, roles and permissions"
   },
-  "auth": {
-    "welcome_back": "Welcome Back",
-    "enter_credentials": "Enter your email and password to access your account",
-    "sign_in": "Sign In",
-    "signing_in": "Signing in...",
-    "email": "Email",
-    "password": "Password",
-    "forgot_password": "Forgot your password?",
-    "remember_me": "Remember me",
-    "forgot_password_title": "Forgot password",
-    "forgot_password_description": "Enter your email to receive a password reset link",
-    "email_address": "Email address",
-    "verify_email_title": "Verify email",
-    "email_verification": "Email verification",
-    "verification_link_sent": "A new verification link has been sent to the email address you provided during registration.",
-    "resend_verification": "Resend verification email",
-    "logout": "Log out",
-    "two_factor_recovery_code": "Recovery Code",
-    "recovery_code_help": "Please confirm access to your account by entering one of your emergency recovery codes.",
-    "login_using_auth_code": "login using an authentication code",
-    "two_factor_auth_code": "Authentication Code",
-    "auth_code_help": "Enter the authentication code provided by your authenticator application.",
-    "login_using_recovery_code": "login using a recovery code",
-    "enter_recovery_code": "Enter recovery code"
-  },
-  "user_edit": {
-    "new_password_optional": "New Password (optional)",
-    "leave_blank": "Leave blank to not change",
-    "save_changes": "Save Changes"
-  },
-  "settings": {
-    "two_factor_auth": "Two-Factor Authentication",
-    "two_factor_manage": "Manage your two-factor authentication settings",
-    "enabled": "Enabled",
-    "with_2fa": "With two-factor authentication enabled, you will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.",
-    "disable_2fa": "Disable 2FA",
-    "disabled": "Disabled",
-    "when_2fa": "When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.",
-    "continue_setup": "Continue Setup",
-    "enable_2fa": "Enable 2FA"
-  },
   "two_factor": {
     "recovery_codes": "2FA Recovery Codes",
     "recovery_codes_help": "Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.",
@@ -408,18 +379,5 @@
     "type": "Type",
     "medication": "Medication",
     "cost": "Cost"
-  },
-  "buttons": {
-    "save": "Save",
-    "cancel": "Cancel",
-    "edit": "Edit",
-    "delete": "Delete",
-    "create": "Create",
-    "view": "View",
-    "back": "Back",
-    "save_record": "Save Record",
-    "confirm": "Confirm",
-    "continue": "Continue",
-    "close": "Close"
   }
 }
