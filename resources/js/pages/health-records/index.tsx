@@ -1,10 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
-import { Syringe, Bug, Pill, Heart } from 'lucide-react';
-import React from 'react';
+import { Syringe, Bug, Pill, Heart, Plus } from 'lucide-react';
+import React, { useState } from 'react';
+import AddHealthRecordModal from '@/components/add-health-record-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
 import { useTranslation } from '@/hooks/use-translation';
+import AppLayout from '@/layouts/app-layout';
 
 interface HealthRecordsData {
     id: number;
@@ -22,6 +23,12 @@ interface HealthRecordsData {
     notes: string | null;
 }
 
+interface Animal {
+    id: number;
+    ear_number: string;
+    sex: 'M' | 'F';
+}
+
 interface Props {
     healthRecords: {
         data: HealthRecordsData[];
@@ -30,6 +37,7 @@ interface Props {
         current_page: number;
         last_page: number;
     };
+    animals: Animal[];
 }
 
 const getTypeLabels = (t: (key: string) => string): Record<string, { label: string; icon: React.ReactNode }> => ({
@@ -50,9 +58,10 @@ const getBadgeVariant = (type: string): 'default' | 'secondary' | 'destructive' 
     }
 };
 
-export default function HealthRecordsIndex({ healthRecords }: Props) {
+export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
     const { t } = useTranslation();
     const typeLabels = getTypeLabels(t);
+    const [openModal, setOpenModal] = useState(false);
 
     return (
         <AppLayout breadcrumbs={[{ title: t('nav.health_records'), href: '/health-records' }]}>
@@ -61,14 +70,23 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
             <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
                 
                 {/* Header */}
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-4">
                     <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
                         <Heart className="w-8 h-8" />
                         {t('nav.health_records')}
                     </h1>
-                    <Link href="/animals" className="block">
-                        <Button variant="secondary">← {t('health.back_to_animals')}</Button>
-                    </Link>
+                    <div className="flex gap-2">
+                        <Button 
+                            onClick={() => setOpenModal(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus className="w-4 h-4" />
+                            {t('health.add_health_record')}
+                        </Button>
+                        <Link href="/animals" className="block">
+                            <Button variant="secondary">← {t('health.back_to_animals')}</Button>
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Table */}
@@ -153,6 +171,13 @@ export default function HealthRecordsIndex({ healthRecords }: Props) {
                 <div className="text-sm text-muted-foreground">
                     {t('health.showing', { showing: healthRecords.data.length, total: healthRecords.total })}
                 </div>
+
+                {/* Add Health Record Modal */}
+                <AddHealthRecordModal 
+                    open={openModal} 
+                    onOpenChange={setOpenModal}
+                    animals={animals}
+                />
             </div>
         </AppLayout>
     );

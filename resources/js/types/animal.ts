@@ -18,6 +18,16 @@ export interface FeedRecord {
     cost: number;
 }
 
+export interface ReproductiveRecord {
+    id: number;
+    animal_id: number;
+    mating_date: string | null;
+    insemination_date: string | null;
+    calving_date: string | null;
+    status: string;
+    notes: string | null;
+}
+
 export interface Animal {
     id: number;
     ear_number: string;
@@ -36,6 +46,7 @@ export interface Animal {
     total_cost: number;
     health_records?: HealthRecord[];
     feed_records?: FeedRecord[];
+    reproductive_records?: ReproductiveRecord[];
     created_at?: string;
     updated_at?: string;
 }

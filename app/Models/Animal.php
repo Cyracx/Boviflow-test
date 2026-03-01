@@ -44,6 +44,11 @@ class Animal extends Model
         return $this->hasMany(FeedRecord::class);
     }
 
+    public function reproductiveRecords(): HasMany
+    {
+        return $this->hasMany(ReproductiveRecord::class);
+    }
+
     protected function dailyWeightGain(): Attribute
     {
         return Attribute::make(

@@ -141,15 +141,23 @@
     "saving": "Saving...",
     "fill_details_animal": "Fill in the details to add a new animal to your livestock inventory.",
     "and": "and",
-    "more_errors": "more errors"
+    "more_errors": "more errors",
+    "select": "Select",
+    "optional": "Optional",
+    "notes": "Notes"
   },
   "dashboard": {
     "subtitle": "Your farm control center",
     "total_animals": "Total Animals",
+    "active_animals": "Active Animals",
     "heads": "heads",
     "active": "Active",
     "of_total": "of total",
     "total_investment": "Total Investment",
+    "health_costs": "Health Expenses",
+    "feed_costs": "Feed Expenses",
+    "monthly_health_costs": "Health Expenses (Month)",
+    "monthly_feed_costs": "Feed Expenses (Month)",
     "per_animal": "animal",
     "average_weight": "Average Weight",
     "kg_per_animal": "kg per animal",
@@ -185,7 +193,10 @@
     "male": "Male",
     "female": "Female",
     "no_records": "No health records found.",
-    "showing": "Showing {{showing}} of {{total}} records"
+    "showing": "Showing {{showing}} of {{total}} records",
+    "add_health_record": "Add Health Record",
+    "select_animal": "Please select an animal",
+    "select_animal_and_fill_details": "Select an animal and fill in the details of the health record."
   },
   "feed": {
     "back_to_animals": "Back to Animals",
@@ -207,7 +218,9 @@
     "formula": "Formula",
     "feed_type_examples": "e.g., Hay, Grain, Silage",
     "quantity_kg": "Quantity (kg)",
-    "cost_currency": "Cost ($)"
+    "cost_currency": "Cost ($)",
+    "select_animal": "Please select an animal",
+    "select_animal_and_fill_details": "Select an animal and fill in the details of the feed record."
   },
   "analytics": {
     "title": "Analytics & Statistics",
@@ -216,7 +229,16 @@
     "species_distribution": "Species Distribution",
     "weight_growth": "Weight Growth",
     "cost_analysis": "Cost Analysis by Animal",
-    "monthly_expenses": "Monthly Expenses"
+    "monthly_expenses": "Monthly Expenses",
+    "cost": "Cost",
+    "bar": "Bar Chart",
+    "line": "Line Chart",
+    "no_data": "No data available",
+    "birth": "Birth",
+    "weaning": "Weaning",
+    "one_year": "1 Year",
+    "current": "Current",
+    "expenses": "Expenses"
   },
   "reports": {
     "title": "Reports",
@@ -229,6 +251,8 @@
   },
   "reproductive": {
     "title": "Reproductive Control",
+    "add_record": "Add Record",
+    "select_animal_and_fill_details": "Select an animal and fill in the reproductive details",
     "total_animals": "Total Animals",
     "calving_expected": "Calving Expected",
     "inseminated": "Inseminated",

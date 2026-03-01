@@ -47,7 +47,8 @@ class AnimalController extends Controller
     {
         $animal->load([
             'healthRecords' => fn($query) => $query->orderBy('record_date', 'desc'),
-            'feedRecords' => fn($query) => $query->orderBy('record_date', 'desc')
+            'feedRecords' => fn($query) => $query->orderBy('record_date', 'desc'),
+            'reproductiveRecords' => fn($query) => $query->orderBy('created_at', 'desc')
         ]);
 
         return Inertia::render('animals/show', [

@@ -1,9 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import React from 'react';
+import React, { useState } from 'react';
+import AddReproductiveRecordModal from '@/components/add-reproductive-record-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import AppLayout from '@/layouts/app-layout';
 import { useTranslation } from '@/hooks/use-translation';
+import AppLayout from '@/layouts/app-layout';
 
 interface ReproductiveAnimal {
     id: number;
@@ -23,6 +24,7 @@ interface Props {
         current_page: number;
         last_page: number;
     };
+    animals_list?: Array<{id: number; ear_number: string; sex: 'M' | 'F'}>;
 }
 
 const getReproductiveStatus = (animal: ReproductiveAnimal, t: (key: string) => string) => {
@@ -44,8 +46,9 @@ const getReproductiveStatus = (animal: ReproductiveAnimal, t: (key: string) => s
     return { status: t('reproductive.status_no_record'), variant: 'outline' as const };
 };
 
-export default function ReproductiveControlIndex({ animals }: Props) {
+export default function ReproductiveControlIndex({ animals, animals_list }: Props) {
     const { t } = useTranslation();
+    const [showModal, setShowModal] = useState(false);
 
     const calvingExpected = animals.data.filter(a => {
         if (a.calving_date) {
@@ -70,10 +73,24 @@ export default function ReproductiveControlIndex({ animals }: Props) {
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('reproductive.title')}
                     </h1>
-                    <Link href="/animals" className="block">
-                        <Button variant="secondary">{t('reproductive.back_to_animals')}</Button>
-                    </Link>
+                    <div className="flex gap-2">
+                        <Button 
+                            onClick={() => setShowModal(true)}
+                        >
+                            {t('reproductive.add_record')}
+                        </Button>
+                        <Link href="/animals" className="block">
+                            <Button variant="secondary">{t('reproductive.back_to_animals')}</Button>
+                        </Link>
+                    </div>
                 </div>
+
+                {/* Modal */}
+                <AddReproductiveRecordModal 
+                    open={showModal} 
+                    onOpenChange={setShowModal}
+                    animals={animals_list || []}
+                />
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

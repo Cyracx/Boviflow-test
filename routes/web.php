@@ -11,6 +11,7 @@ use App\Models\Animal;
 use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\HealthRecordController;
 use App\Http\Controllers\FeedRecordController;
+use App\Http\Controllers\ReproductiveRecordController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\AnalyticsController;
@@ -106,6 +107,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/animals/{animal}', [AnimalController::class, 'show'])->name('animals.show');
     Route::post('/animals/{animal}/health-records', [HealthRecordController::class, 'store'])->name('health-records.store');
     Route::post('/animals/{animal}/feed-records', [FeedRecordController::class, 'store'])->name('feed-records.store');
+    Route::post('/animals/{animal}/reproductive-records', [ReproductiveRecordController::class, 'store'])->name('reproductive-records.store');
 
     // 4. Health Records Module
     Route::get('/health-records', function () {
@@ -113,8 +115,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->orderBy('record_date', 'desc')
             ->paginate(20);
         
+        $animals = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        
         return Inertia::render('health-records/index', [
-            'healthRecords' => $healthRecords
+            'healthRecords' => $healthRecords,
+            'animals' => $animals
         ]);
     })->name('health-records.index');
 
@@ -124,10 +129,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->orderBy('record_date', 'desc')
             ->paginate(20);
         
+        $animals = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        
         return Inertia::render('feed-records/index', [
-            'feedRecords' => $feedRecords
+            'feedRecords' => $feedRecords,
+            'animals' => $animals
         ]);
     })->name('feed-records.index');
+
+    // 5.5 Reproductive Records Module (Standalone)
+    Route::get('/reproductive-records', function () {
+        $reproductiveRecords = \App\Models\ReproductiveRecord::with('animal')
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+        
+        $animals = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        
+        return Inertia::render('reproductive-records/index', [
+            'reproductiveRecords' => $reproductiveRecords,
+            'animals' => $animals
+        ]);
+    })->name('reproductive-records.index');
 
     // 6. Reproductive Control Module
     Route::get('/reproductive-control', function () {
@@ -139,8 +161,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->orderBy('created_at', 'desc')
         ->paginate(20);
         
+        $animals_list = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        
         return Inertia::render('reproductive-control/index', [
-            'animals' => $animals
+            'animals' => $animals,
+            'animals_list' => $animals_list
         ]);
     })->name('reproductive-control.index');
 
@@ -166,6 +191,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 8. Analytics API Endpoints
     Route::middleware('api.json')->group(function () {
+        Route::get('/api/analytics/all', [AnalyticsController::class, 'getAllAnalytics'])->name('api.analytics.all');
         Route::get('/api/analytics/dashboard-stats', [AnalyticsController::class, 'getDashboardStats'])->name('api.analytics.dashboard-stats');
         Route::get('/api/analytics/species-distribution', [AnalyticsController::class, 'getSpeciesDistribution'])->name('api.analytics.species-distribution');
         Route::get('/api/analytics/weight-growth', [AnalyticsController::class, 'getWeightGrowth'])->name('api.analytics.weight-growth');

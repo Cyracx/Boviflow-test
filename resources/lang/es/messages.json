@@ -6,7 +6,7 @@
     "health_records": "Registros de salud",
     "feed_tracking": "Seguimiento de alimentación",
     "reproductive_control": "Control reproductivo",
-    "analytics": "Analítica",
+    "analytics": "Analíticas",
     "reports": "Reportes",
     "user_management": "Gestión de usuarios",
     "settings": "Configuración",
@@ -132,15 +132,23 @@
     "saving": "Guardando...",
     "fill_details_animal": "Completa los detalles para agregar un nuevo animal a tu inventario de ganado.",
     "and": "y",
-    "more_errors": "errores más"
+    "more_errors": "errores más",
+    "select": "Seleccionar",
+    "optional": "Opcional",
+    "notes": "Notas"
   },
   "dashboard": {
     "subtitle": "Tu centro de control de la granja",
     "total_animals": "Total de animales",
+    "active_animals": "Animales activos",
     "heads": "cabezas",
     "active": "Activos",
     "of_total": "del total",
     "total_investment": "Inversión total",
+    "health_costs": "Gastos de salud",
+    "feed_costs": "Gastos de alimentación",
+    "monthly_health_costs": "Gastos de salud (mes)",
+    "monthly_feed_costs": "Gastos de alimentación (mes)",
     "per_animal": "animal",
     "average_weight": "Peso promedio",
     "kg_per_animal": "kg por animal",
@@ -176,7 +184,10 @@
     "male": "Macho",
     "female": "Hembra",
     "no_records": "No se encontraron registros de salud.",
-    "showing": "Mostrando {{showing}} de {{total}} registros"
+    "showing": "Mostrando {{showing}} de {{total}} registros",
+    "add_health_record": "Agregar registro de salud",
+    "select_animal": "Por favor selecciona un animal",
+    "select_animal_and_fill_details": "Selecciona un animal y completa los detalles del registro de salud."
   },
   "feed": {
     "back_to_animals": "Volver a animales",
@@ -198,7 +209,9 @@
     "formula": "Fórmula",
     "feed_type_examples": "p.ej., Hay, Grano, Ensilaje",
     "quantity_kg": "Cantidad (kg)",
-    "cost_currency": "Costo ($)"
+    "cost_currency": "Costo ($)",
+    "select_animal": "Por favor selecciona un animal",
+    "select_animal_and_fill_details": "Selecciona un animal y completa los detalles del registro de alimentación."
   },
   "analytics": {
     "title": "Analítica y estadísticas",
@@ -207,7 +220,16 @@
     "species_distribution": "Distribución de especies",
     "weight_growth": "Crecimiento de peso",
     "cost_analysis": "Análisis de costos por animal",
-    "monthly_expenses": "Gastos mensuales"
+    "monthly_expenses": "Gastos mensuales",
+    "cost": "Costo",
+    "bar": "Barras",
+    "line": "Líneas",
+    "no_data": "No hay datos disponibles",
+    "birth": "Nacimiento",
+    "weaning": "Destete",
+    "one_year": "1 año",
+    "current": "Actual",
+    "expenses": "Gastos"
   },
   "reports": {
     "title": "Reportes",
@@ -220,6 +242,8 @@
   },
   "reproductive": {
     "title": "Control reproductivo",
+    "add_record": "Agregar registro",
+    "select_animal_and_fill_details": "Selecciona un animal y completa los detalles reproductivos",
     "total_animals": "Total de animales",
     "calving_expected": "Partos esperados",
     "inseminated": "Inseminados",

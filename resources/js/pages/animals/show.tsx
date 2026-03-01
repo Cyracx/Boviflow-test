@@ -1,11 +1,12 @@
 import { Head } from '@inertiajs/react';
 import { Weight, Heart, Baby, TrendingUp, DollarSign, Calendar, Tag } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout'; 
 import type { Animal } from '@/types/animal';
 import FeedRecordForm from './partials/feed-record-form';
 import HealthRecordForm from './partials/health-record-form';
+import ReproductiveRecordForm from './partials/reproductive-record-form';
 
 interface Props {
     animal: Animal;
@@ -13,6 +14,8 @@ interface Props {
 
 export default function Show({ animal }: Props) {
     const { t } = useTranslation();
+    const [showReproductiveModal, setShowReproductiveModal] = useState(false);
+    
     // Calcular edad
     const birthDate = new Date(animal.birth_date);
     const today = new Date();
@@ -94,38 +97,45 @@ export default function Show({ animal }: Props) {
                 </div>
 
                 {/* Reproductive Control */}
-                {(animal.mating_date || animal.insemination_date || animal.calving_date) && (
-                    <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                            <Heart className="w-5 h-5" /> {t('animals_show.reproductive_control')}
+                <div className="rounded-lg border border-border p-6">
+                    <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                            <Baby className="w-5 h-5" /> {t('animals_show.reproductive_control')}
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            {animal.mating_date && (
-                                <div className="p-4 bg-muted rounded-lg">
-                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.last_mating')}</p>
-                                    <p className="text-sm font-semibold text-foreground">{new Date(animal.mating_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-                                </div>
-                            )}
-                            {animal.insemination_date && (
-                                <div className="p-4 bg-muted rounded-lg">
-                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.last_insemination')}</p>
-                                    <p className="text-sm font-semibold text-foreground">{new Date(animal.insemination_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-                                </div>
-                            )}
-                            {animal.calving_date && (
-                                <div className="p-4 bg-muted rounded-lg">
-                                    <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.expected_calving')}</p>
-                                    <p className="text-sm font-semibold text-foreground">{new Date(animal.calving_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-                                </div>
-                            )}
-                        </div>
+                        <button 
+                            onClick={() => setShowReproductiveModal(true)}
+                            className="px-3 py-1 bg-background border border-border text-foreground text-sm rounded hover:bg-muted"
+                        >
+                            {t('buttons.add_record')}
+                        </button>
                     </div>
-                )}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {animal.mating_date && (
+                            <div className="p-4 bg-muted rounded-lg">
+                                <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.last_mating')}</p>
+                                <p className="text-sm font-semibold text-foreground">{new Date(animal.mating_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                            </div>
+                        )}
+                        {animal.insemination_date && (
+                            <div className="p-4 bg-muted rounded-lg">
+                                <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.last_insemination')}</p>
+                                <p className="text-sm font-semibold text-foreground">{new Date(animal.insemination_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                            </div>
+                        )}
+                        {animal.calving_date && (
+                            <div className="p-4 bg-muted rounded-lg">
+                                <p className="text-xs font-medium text-muted-foreground uppercase mb-1">{t('animals_show.expected_calving')}</p>
+                                <p className="text-sm font-semibold text-foreground">{new Date(animal.calving_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
 
                 {/* Forms Section - Compact Layout */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <HealthRecordForm animalId={animal.id} />
                     <FeedRecordForm animalId={animal.id} />
+                    <ReproductiveRecordForm animalId={animal.id} />
                 </div>
 
                 {/* History Tables Section */}

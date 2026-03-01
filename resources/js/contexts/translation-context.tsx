@@ -5,7 +5,7 @@ type TranslationMap = {
 };
 
 interface TranslationContextType {
-    t: (key: string, defaultValue?: string) => string;
+    t: (key: string, params?: Record<string, string | number>, defaultValue?: string) => string;
     locale: string;
     translations: TranslationMap;
 }
@@ -24,7 +24,7 @@ export function TranslationProvider({
     const translations = initialTranslations;
     const locale = initialLocale;
 
-    const t = (key: string, defaultValue?: string): string => {
+    const t = (key: string, params?: Record<string, string | number>, defaultValue?: string): string => {
         const keys = key.split('.');
         let value: TranslationMap | string | number = translations;
 
@@ -36,7 +36,20 @@ export function TranslationProvider({
             }
         }
 
-        return typeof value === 'string' ? value : (defaultValue || key);
+        let result = typeof value === 'string' ? value : (defaultValue || key);
+
+        // Replace {{variable}} with values from params
+        if (params && typeof result === 'string') {
+            Object.keys(params).forEach((paramKey) => {
+                const paramValue = params[paramKey];
+                result = result.replace(
+                    new RegExp(`{{${paramKey}}}`, 'g'),
+                    String(paramValue)
+                );
+            });
+        }
+
+        return result;
     };
 
     return (

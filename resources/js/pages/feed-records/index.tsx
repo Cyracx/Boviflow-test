@@ -1,8 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import React from 'react';
+import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { useTranslation } from '@/hooks/use-translation';
+import AddFeedRecordModal from '@/components/add-feed-record-modal';
 
 interface FeedRecordsData {
     id: number;
@@ -18,6 +20,12 @@ interface FeedRecordsData {
     cost: number;
 }
 
+interface Animal {
+    id: number;
+    ear_number: string;
+    sex: 'M' | 'F';
+}
+
 interface Props {
     feedRecords: {
         data: FeedRecordsData[];
@@ -26,10 +34,12 @@ interface Props {
         current_page: number;
         last_page: number;
     };
+    animals: Animal[];
 }
 
-export default function FeedRecordsIndex({ feedRecords }: Props) {
+export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
     const { t } = useTranslation();
+    const [openModal, setOpenModal] = useState(false);
     const totalCost = feedRecords.data.reduce((sum, record) => sum + Number(record.cost), 0);
     const totalQuantity = feedRecords.data.reduce((sum, record) => sum + Number(record.quantity_kg), 0);
 
@@ -40,13 +50,22 @@ export default function FeedRecordsIndex({ feedRecords }: Props) {
             <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
                 
                 {/* Header */}
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-4">
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('nav.feed_tracking')}
                     </h1>
-                    <Link href="/animals" className="block">
-                        <Button variant="secondary">← {t('feed.back_to_animals')}</Button>
-                    </Link>
+                    <div className="flex gap-2">
+                        <Button 
+                            onClick={() => setOpenModal(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus className="w-4 h-4" />
+                            {t('feed.add_feed_record')}
+                        </Button>
+                        <Link href="/animals" className="block">
+                            <Button variant="secondary">← {t('feed.back_to_animals')}</Button>
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Summary Cards */}
@@ -139,6 +158,13 @@ export default function FeedRecordsIndex({ feedRecords }: Props) {
                 <div className="text-sm text-muted-foreground">
                     {t('feed.showing', { showing: feedRecords.data.length, total: feedRecords.total })}
                 </div>
+
+                {/* Add Feed Record Modal */}
+                <AddFeedRecordModal 
+                    open={openModal} 
+                    onOpenChange={setOpenModal}
+                    animals={animals}
+                />
             </div>
         </AppLayout>
     );
