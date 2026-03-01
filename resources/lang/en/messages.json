@@ -133,11 +133,13 @@
     "warning": "Warning",
     "confirm": "Confirm",
     "close": "Close",
+    "cancel": "Cancel",
     "yes": "Yes",
     "no": "No",
     "add_record": "Add Record",
     "date": "Date",
     "type": "Type",
+    "password": "Password",
     "saving": "Saving...",
     "fill_details_animal": "Fill in the details to add a new animal to your livestock inventory.",
     "and": "and",
@@ -290,6 +292,7 @@
     "offline": "Offline",
     "admin": "Admin",
     "user": "User",
+    "confirm_delete_title": "Confirm deletion",
     "confirm_delete": "Are you sure you want to delete {{name}}?",
     "new_user_form": "Add New User",
     "form_name": "Name",
@@ -386,7 +389,9 @@
     "warning_message": "Please proceed with caution, this cannot be undone.",
     "confirm_title": "Are you sure you want to delete your account?",
     "confirm_message": "Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.",
-    "delete_button": "Delete account"
+    "delete_button": "Delete account",
+    "protected_title": "Protected account",
+    "protected_message": "As the primary system administrator, your account cannot be deleted. Contact another administrator if you need changes to your account."
   },
   "animals_show": {
     "animal_dashboard": "Animal Dashboard - {{ear_number}}",

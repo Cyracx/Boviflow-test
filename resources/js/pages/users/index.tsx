@@ -145,7 +145,17 @@ export default function UsersIndex() {
             onError: (errors: Record<string, string | string[]>) => {
                 let errorMessage = t('common.error');
                 if (errors.error) {
-                    errorMessage = Array.isArray(errors.error) ? errors.error[0] : errors.error;
+                    const error = Array.isArray(errors.error) ? errors.error[0] : errors.error;
+                    // Translate error messages
+                    if (error.includes('users.cannot_delete_own_account') || error.includes('cannot_delete_own_account')) {
+                        errorMessage = t('users.cannot_delete_own_account');
+                    } else if (error.includes('users.user_protected_from_deletion') || error.includes('user_protected_from_deletion')) {
+                        errorMessage = t('users.user_protected_from_deletion');
+                    } else if (error.includes('users.user_deletion_failed') || error.includes('user_deletion_failed')) {
+                        errorMessage = t('users.user_deletion_failed');
+                    } else {
+                        errorMessage = error;
+                    }
                 }
                 addToast({
                     message: errorMessage,

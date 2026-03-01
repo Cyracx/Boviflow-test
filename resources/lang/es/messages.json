@@ -124,11 +124,13 @@
     "warning": "Advertencia",
     "confirm": "Confirmar",
     "close": "Cerrar",
+    "cancel": "Cancelar",
     "yes": "Sí",
     "no": "No",
     "add_record": "Agregar registro",
     "date": "Fecha",
     "type": "Tipo",
+    "password": "Contraseña",
     "saving": "Guardando...",
     "fill_details_animal": "Completa los detalles para agregar un nuevo animal a tu inventario de ganado.",
     "and": "y",
@@ -281,6 +283,7 @@
     "offline": "Desconectado",
     "admin": "Admin",
     "user": "Usuario",
+    "confirm_delete_title": "Confirmar eliminación",
     "confirm_delete": "¿Está seguro de que desea eliminar {{name}}?",
     "new_user_form": "Agregar nuevo usuario",
     "form_name": "Nombre",
@@ -379,7 +382,9 @@
     "warning_message": "Por favor procede con cuidado, esto no se puede deshacer.",
     "confirm_title": "¿Estás seguro de que deseas eliminar tu cuenta?",
     "confirm_message": "Una vez que tu cuenta sea eliminada, todos sus recursos y datos también serán eliminados permanentemente. Por favor ingresa tu contraseña para confirmar que deseas eliminar permanentemente tu cuenta.",
-    "delete_button": "Eliminar cuenta"
+    "delete_button": "Eliminar cuenta",
+    "protected_title": "Cuenta protegida",
+    "protected_message": "Como administrador principal del sistema, tu cuenta no puede ser eliminada. Contacta con otro administrador si deseas cambios en tu cuenta."
   },
   "animals_show": {
     "animal_dashboard": "Panel de animales - {{ear_number}}",
