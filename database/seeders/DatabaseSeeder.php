@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Crear usuario admin
+        // Crear usuario admin principal
         User::create([
             'name' => 'Emiliano',
             'email' => 'ashraahx@gmail.com',
@@ -24,5 +24,15 @@ class DatabaseSeeder extends Seeder
             'current_ip' => '127.0.0.1',
         ]);
 
+        // Crear usuario demo para portafolio
+        User::create([
+            'name' => 'Demo User',
+            'email' => 'demo@boviflow.test',
+            'password' => Hash::make('demo123456'),
+            'role' => 'user',
+            'status' => 'online',
+            'last_activity_at' => now(),
+            'current_ip' => '127.0.0.1',
+        ]);
     }
 }
