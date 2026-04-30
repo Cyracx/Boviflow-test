@@ -14,19 +14,26 @@ use App\Models\InventoryMovement;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class TestDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // Limpiar datos existentes (NO borrar usuarios - ya fueron creados por DatabaseSeeder)
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        Animal::truncate();
-        HealthRecord::truncate();
-        FeedRecord::truncate();
-        // User::truncate(); // NO truncar usuarios - mantener admin user creado por DatabaseSeeder
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        // ADAPTACIÓN PARA SUPABASE (POSTGRESQL)
+        // Desactivamos restricciones genéricamente usando Laravel
+        Schema::disableForeignKeyConstraints();
+        
+        // En PostgreSQL, el Truncate requiere CASCADE si hay llaves foráneas.
+        // También reiniciamos los IDs porque el for loop de abajo asume que los IDs empiezan en 1.
+        DB::statement('TRUNCATE TABLE health_records RESTART IDENTITY CASCADE;');
+        DB::statement('TRUNCATE TABLE feed_records RESTART IDENTITY CASCADE;');
+        DB::statement('TRUNCATE TABLE milk_records RESTART IDENTITY CASCADE;');
+        DB::statement('TRUNCATE TABLE reproductive_records RESTART IDENTITY CASCADE;');
+        DB::statement('TRUNCATE TABLE animals RESTART IDENTITY CASCADE;');
+        
+        // Reactivamos restricciones
+        Schema::enableForeignKeyConstraints();
 
         // Crear 120 animales
         $statuses = ['active', 'sold', 'deceased'];
@@ -150,6 +157,11 @@ class TestDataSeeder extends Seeder
 
         // Crear Food Inventory
         $adminUser = User::where('role', 'admin')->first();
+        if(!$adminUser) {
+            $this->command->error('No se encontró un usuario admin. Corre el DatabaseSeeder primero.');
+            return;
+        }
+
         $foodNames = ['Heno de alfalfa', 'Grano de maíz', 'Ensilaje de maíz', 'Concentrado balanceado', 'Paja', 'Heno de pasto mixto', 'Sorgo forrajero', 'Avena'];
         $foodTypes = ['hay', 'grain', 'silage', 'supplement', 'formula', 'other'];
         $foodSuppliers = ['Granja Del Valle', 'Agrocomercial S.A.', 'Distributora Agrícola', 'Proveedora del Campo', 'La Mejor Cosecha'];
@@ -252,17 +264,16 @@ class TestDataSeeder extends Seeder
         $animalIndex = 0;
 
         foreach ($corrals as $corral) {
-            $animalsPerCorral = rand(8, 20); // Asignar 8-20 animales por corral
+            $animalsPerCorral = rand(8, 20);
             for ($i = 0; $i < $animalsPerCorral && $animalIndex < $allAnimals->count(); $i++) {
                 $animal = $allAnimals[$animalIndex];
                 $animal->update(['current_corral_id' => $corral->id]);
 
-                // Crear movimiento de entrada al corral
                 \App\Models\AnimalPenMovement::create([
                     'animal_id' => $animal->id,
                     'corral_id' => $corral->id,
                     'entry_date' => now()->subDays(rand(5, 90)),
-                    'exit_date' => null, // Actualmente en el corral
+                    'exit_date' => null,
                     'duration_days' => rand(10, 90),
                     'reason' => ['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'][array_rand(['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'])],
                     'status' => 'active',
@@ -272,11 +283,10 @@ class TestDataSeeder extends Seeder
             }
         }
 
-        // Calcular y cachear health_score y costos totales para todos los animales
+        // Calcular y cachear health_score
         $this->command->info('Calculando health scores y costos cacheados...');
         $animals = Animal::all();
         foreach ($animals as $animal) {
-            // Calcular health_score
             $score = 100;
 
             $lastHealthCheck = DB::table('health_records')
@@ -305,6 +315,6 @@ class TestDataSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('Base de datos poblada con 120 animales, registros de salud, alimentación, lechería, medicinas e inventarios.');
+        $this->command->info('Base de datos poblada con éxito en PostgreSQL (Supabase).');
     }
 }

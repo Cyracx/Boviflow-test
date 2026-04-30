@@ -16,12 +16,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Change the role enum to include veterinarian and guest
-            $table->string('role')->change();
-        });
-
-        // Update the enum constraint (se ejecuta vía DB query para SQLite/MySQL compatibility)
-        DB::statement("ALTER TABLE users MODIFY role ENUM('admin', 'user', 'veterinarian', 'guest') DEFAULT 'user'");
+        $table->string('role')->default('user')->change();
+    });
     }
 
     /**
@@ -29,6 +25,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE users MODIFY role ENUM('admin', 'user') DEFAULT 'user'");
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('role')->default('user')->change();
+        });
     }
 };

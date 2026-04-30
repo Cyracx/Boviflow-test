@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('last_name')->nullable()->after('name');
 
             // Role and status (from M5, M9)
-            $table->enum('role', ['admin', 'user'])->default('user')->after('email');
+            $table->string('role')->default('user')->after('email');
             $table->string('status')->default('offline')->after('password');
             $table->timestamp('last_activity_at')->nullable()->after('status');
             $table->string('current_ip')->nullable()->after('last_activity_at');
