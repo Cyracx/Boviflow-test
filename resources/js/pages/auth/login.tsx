@@ -1,5 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
-import { Clipboard, Check } from 'lucide-react'; // Importa iconos para feedback visual
+import { Clipboard, Check } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
