@@ -26,10 +26,10 @@ interface AddFeedRecordModalProps {
     animals: Animal[];
 }
 
-export default function AddFeedRecordModal({ 
-    open, 
-    onOpenChange, 
-    animals 
+export default function AddFeedRecordModal({
+    open,
+    onOpenChange,
+    animals,
 }: AddFeedRecordModalProps) {
     const { t } = useTranslation();
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -46,7 +46,7 @@ export default function AddFeedRecordModal({
             alert(t('feed.select_animal'));
             return;
         }
-        
+
         post(route('feed-records.store', Number(data.animal_id)), {
             preserveScroll: true,
             onSuccess: () => {
@@ -58,10 +58,10 @@ export default function AddFeedRecordModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto max-w-lg">
+            <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <Tag className="w-5 h-5 text-muted-foreground" />
+                        <Tag className="h-5 w-5 text-muted-foreground" />
                         {t('feed.add_feed_record')}
                     </DialogTitle>
                     <DialogDescription>
@@ -72,19 +72,29 @@ export default function AddFeedRecordModal({
                 <form onSubmit={submit} className="space-y-4">
                     {/* Animal Select */}
                     <div className="space-y-2">
-                        <Label htmlFor="animal_select">{t('feed.animal_id')} *</Label>
+                        <Label htmlFor="animal_select">
+                            {t('feed.animal_id')} *
+                        </Label>
                         <select
                             id="animal_select"
-                            className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             value={data.animal_id}
-                            onChange={e => setData('animal_id', e.target.value)}
+                            onChange={(e) =>
+                                setData('animal_id', e.target.value)
+                            }
                             required
                             disabled={processing}
                         >
-                            <option value="">{t('common.select')} {t('feed.animal_id')}</option>
+                            <option value="">
+                                {t('common.select')} {t('feed.animal_id')}
+                            </option>
                             {animals.map((animal) => (
                                 <option key={animal.id} value={animal.id}>
-                                    {animal.ear_number} ({animal.sex === 'M' ? '♂' : '♀'})
+                                    {animal.ear_number} (
+                                    {animal.sex === 'M'
+                                        ? t('health.male')
+                                        : t('health.female')}
+                                    )
                                 </option>
                             ))}
                         </select>
@@ -96,13 +106,17 @@ export default function AddFeedRecordModal({
                     {/* Date and Feed Type */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
-                            <Label htmlFor="record_date">{t('common.date')} *</Label>
+                            <Label htmlFor="record_date">
+                                {t('common.date')} *
+                            </Label>
                             <input
                                 id="record_date"
                                 type="date"
-                                className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                                 value={data.record_date}
-                                onChange={e => setData('record_date', e.target.value)}
+                                onChange={(e) =>
+                                    setData('record_date', e.target.value)
+                                }
                                 required
                                 disabled={processing}
                             />
@@ -112,13 +126,17 @@ export default function AddFeedRecordModal({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="feed_type">{t('feed.feed_type')} *</Label>
+                            <Label htmlFor="feed_type">
+                                {t('feed.feed_type')} *
+                            </Label>
                             <input
                                 id="feed_type"
                                 type="text"
-                                className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                                 value={data.feed_type}
-                                onChange={e => setData('feed_type', e.target.value)}
+                                onChange={(e) =>
+                                    setData('feed_type', e.target.value)
+                                }
                                 placeholder={t('feed.feed_type_examples')}
                                 required
                                 disabled={processing}
@@ -132,14 +150,21 @@ export default function AddFeedRecordModal({
                     {/* Quantity and Cost */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
-                            <Label htmlFor="quantity_kg">{t('feed.quantity_kg')} *</Label>
+                            <Label htmlFor="quantity_kg">
+                                {t('feed.quantity_kg')} *
+                            </Label>
                             <input
                                 id="quantity_kg"
                                 type="number"
                                 step="0.01"
-                                className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                                 value={data.quantity_kg}
-                                onChange={e => setData('quantity_kg', Number(e.target.value))}
+                                onChange={(e) =>
+                                    setData(
+                                        'quantity_kg',
+                                        Number(e.target.value),
+                                    )
+                                }
                                 placeholder="0.00"
                                 required
                                 disabled={processing}
@@ -150,14 +175,18 @@ export default function AddFeedRecordModal({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="feed_cost">{t('feed.cost_currency')} *</Label>
+                            <Label htmlFor="feed_cost">
+                                {t('feed.cost_currency')} *
+                            </Label>
                             <input
                                 id="feed_cost"
                                 type="number"
                                 step="0.01"
-                                className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                                 value={data.cost}
-                                onChange={e => setData('cost', Number(e.target.value))}
+                                onChange={(e) =>
+                                    setData('cost', Number(e.target.value))
+                                }
                                 placeholder="0.00"
                                 required
                                 disabled={processing}
@@ -169,7 +198,7 @@ export default function AddFeedRecordModal({
                     </div>
 
                     {/* Submit Button */}
-                    <div className="flex justify-end gap-2 pt-4 border-t border-border">
+                    <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"
                             variant="outline"
@@ -181,11 +210,11 @@ export default function AddFeedRecordModal({
                         <Button
                             type="submit"
                             disabled={processing}
-                            className="min-w-32 flex items-center justify-center gap-2"
+                            className="flex min-w-32 items-center justify-center gap-2"
                         >
                             {processing ? (
                                 <>
-                                    <Spinner className="w-4 h-4" />
+                                    <Spinner className="h-4 w-4" />
                                     {t('common.saving')}
                                 </>
                             ) : (

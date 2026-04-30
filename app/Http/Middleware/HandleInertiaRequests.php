@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -36,12 +37,19 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $locale = app()->getLocale();
-        $translationsPath = resource_path("lang/{$locale}/messages.json");
-        $translations = [];
-        
-        if (file_exists($translationsPath)) {
-            $translations = json_decode(file_get_contents($translationsPath), true);
-        }
+
+        // Cachea las traducciones por 1 hora
+        $translations = Cache::remember(
+            "translations.{$locale}",
+            3600,
+            function () use ($locale) {
+                $translationsPath = resource_path("lang/{$locale}/messages.json");
+                if (file_exists($translationsPath)) {
+                    return json_decode(file_get_contents($translationsPath), true);
+                }
+                return [];
+            }
+        );
 
         return [
             ...parent::share($request),

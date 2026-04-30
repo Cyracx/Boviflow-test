@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendVerificationCodeJob;
 use App\Models\User;
+use App\Models\VerificationCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +20,7 @@ class UserController extends Controller
     public function index()
     {
         $user = Auth::user();
-        
+
         if (!$user || $user->role !== 'admin') {
             abort(403, 'No autorizado');
         }
@@ -30,6 +32,7 @@ class UserController extends Controller
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
+                    'last_name' => $user->last_name,
                     'email' => $user->email,
                     'role' => $user->role,
                     'status' => $user->status,
@@ -50,7 +53,7 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $currentUser = Auth::user();
-        
+
         if (!$currentUser || ($currentUser->role !== 'admin' && $currentUser->id !== $user->id)) {
             abort(403, 'No autorizado');
         }
@@ -66,7 +69,7 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $currentUser = Auth::user();
-        
+
         if (!$currentUser || ($currentUser->role !== 'admin' && $currentUser->id !== $user->id)) {
             abort(403, 'No autorizado');
         }
@@ -78,7 +81,7 @@ class UserController extends Controller
 
         // Solo admin puede cambiar el rol
         if ($currentUser->role === 'admin') {
-            $rules['role'] = 'sometimes|in:admin,user';
+            $rules['role'] = 'sometimes|in:admin,user,veterinarian';
         }
 
         // Si el usuario proporciona una nueva contraseña
@@ -99,27 +102,39 @@ class UserController extends Controller
 
     /**
      * Guardar un nuevo usuario (solo para admin)
+     * Envía código de verificación por email
      */
     public function store(Request $request)
     {
         $user = Auth::user();
-        
+
         if (!$user || $user->role !== 'admin') {
             abort(403, 'No autorizado');
         }
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => ['required', Password::default()],
-            'role' => 'required|in:admin,user',
+            'role' => 'required|in:admin,user,veterinarian',
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        // Crear usuario sin contraseña (será establecida después)
+        $newUser = User::create([
+            'name' => $validated['name'],
+            'last_name' => $validated['last_name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'password' => Hash::make('temporary_' . uniqid()), // Contraseña temporal que no se usa
+        ]);
 
-        User::create($validated);
+        // Generar código de verificación
+        $verificationCode = VerificationCode::createForEmail($validated['email']);
 
-        return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente.');
+        // Enviar código de verificación por email (pasar email y nombre)
+        SendVerificationCodeJob::dispatch($validated['email'], $validated['name']);
+
+        return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente. Se envió un código de verificación a ' . $validated['email']);
     }
 
     /**
@@ -128,7 +143,7 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         $currentUser = Auth::user();
-        
+
         if (!$currentUser || $currentUser->role !== 'admin') {
             abort(403, 'No autorizado');
         }
@@ -163,7 +178,7 @@ class UserController extends Controller
     public function updateRole(Request $request, User $user)
     {
         $currentUser = Auth::user();
-        
+
         if (!$currentUser || $currentUser->role !== 'admin') {
             abort(403, 'No autorizado');
         }
@@ -174,7 +189,7 @@ class UserController extends Controller
         }
 
         $validated = $request->validate([
-            'role' => 'required|in:admin,user',
+            'role' => 'required|in:admin,user,veterinarian',
         ]);
 
         $user->update($validated);
@@ -188,7 +203,7 @@ class UserController extends Controller
     public function getUsers()
     {
         $currentUser = Auth::user();
-        
+
         if (!$currentUser || $currentUser->role !== 'admin') {
             return response()->json(['error' => 'No autorizado'], 403);
         }
@@ -200,6 +215,7 @@ class UserController extends Controller
                 return [
                     'id' => $user->id,
                     'name' => $user->name,
+                    'last_name' => $user->last_name,
                     'email' => $user->email,
                     'role' => $user->role,
                     'status' => $user->status,
@@ -212,4 +228,3 @@ class UserController extends Controller
         return response()->json($users);
     }
 }
-

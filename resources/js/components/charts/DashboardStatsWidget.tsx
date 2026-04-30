@@ -1,6 +1,7 @@
-import { Beef, TrendingUp, Heart, Utensils, CalendarDays} from 'lucide-react';
+import { Beef, TrendingUp, Heart, Utensils, CalendarDays } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatCurrency, formatNumber } from '@/utils/format-number';
 
 interface DashboardStats {
     total_animals: number;
@@ -18,7 +19,9 @@ interface DashboardStatsWidgetProps {
     preloadedData?: DashboardStats;
 }
 
-export default function DashboardStatsWidget({ preloadedData }: DashboardStatsWidgetProps) {
+export default function DashboardStatsWidget({
+    preloadedData,
+}: DashboardStatsWidgetProps) {
     const { t } = useTranslation();
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [loading, setLoading] = useState(!preloadedData);
@@ -31,17 +34,17 @@ export default function DashboardStatsWidget({ preloadedData }: DashboardStatsWi
             const response = await fetch('/api/analytics/dashboard-stats', {
                 method: 'GET',
                 headers: {
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                     'Content-Type': 'application/json',
                 },
             });
-            
+
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
-            
+
             const result = await response.json();
-            
+
             // Check if we have valid data
             if (result && typeof result === 'object') {
                 setStats(result as DashboardStats);
@@ -89,60 +92,82 @@ export default function DashboardStatsWidget({ preloadedData }: DashboardStatsWi
     }, [preloadedData]);
 
     if (loading) {
-        return <div className="flex items-center justify-center h-32 text-muted-foreground">{t('common.loading')}</div>;
+        return (
+            <div className="flex h-32 items-center justify-center text-muted-foreground">
+                {t('common.loading')}
+            </div>
+        );
     }
 
     if (error) {
-        return <div className="flex items-center justify-center h-32 text-amber-600">Error: {error}</div>;
+        return (
+            <div className="flex h-32 items-center justify-center text-amber-600">
+                Error: {error}
+            </div>
+        );
     }
 
     if (!stats) {
-        return <div className="flex items-center justify-center h-32 text-muted-foreground">{t('common.error')}</div>;
+        return (
+            <div className="flex h-32 items-center justify-center text-muted-foreground">
+                {t('common.error')}
+            </div>
+        );
     }
 
     const statCards = [
         {
             title: t('dashboard.total_animals'),
-            value: stats.total_animals,
+            value: formatNumber(stats.total_animals),
             icon: Beef,
         },
         {
             title: t('dashboard.active_animals'),
-            value: stats.active_animals,
+            value: formatNumber(stats.active_animals),
             icon: TrendingUp,
         },
         {
             title: t('dashboard.total_investment'),
-            value: `$${(stats.total_health_costs + stats.total_feed_costs).toFixed(2)}`,
+            value: formatCurrency(
+                stats.total_health_costs + stats.total_feed_costs,
+                0,
+            ),
             icon: Heart,
         },
         {
             title: t('dashboard.health_costs'),
-            value: `$${stats.total_health_costs.toFixed(2)}`,
+            value: formatCurrency(stats.total_health_costs, 0),
             icon: Heart,
         },
         {
             title: t('dashboard.feed_costs'),
-            value: `$${stats.total_feed_costs.toFixed(2)}`,
+            value: formatCurrency(stats.total_feed_costs, 0),
             icon: Utensils,
         },
         {
             title: t('dashboard.monthly_health_costs'),
-            value: `$${stats.last_month_health_costs.toFixed(2)}`,
+            value: formatCurrency(stats.last_month_health_costs, 0),
             icon: CalendarDays,
         },
     ];
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {statCards.map((card, index) => {
                 const IconComponent = card.icon;
                 return (
-                    <div key={index} className="rounded-lg border border-border p-6 hover:shadow-md transition-shadow">
+                    <div
+                        key={index}
+                        className="rounded-lg border border-border p-6 transition-shadow hover:shadow-md"
+                    >
                         <div className="flex items-start justify-between">
                             <div className="flex-1">
-                                <p className="text-sm font-medium text-muted-foreground">{card.title}</p>
-                                <p className="text-3xl font-bold mt-2 text-foreground">{card.value}</p>
+                                <p className="text-sm font-medium text-muted-foreground">
+                                    {card.title}
+                                </p>
+                                <p className="mt-2 text-3xl font-bold text-foreground">
+                                    {card.value}
+                                </p>
                             </div>
                             <IconComponent className="h-8 w-8 shrink-0 text-muted-foreground opacity-50" />
                         </div>

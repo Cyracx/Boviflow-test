@@ -39,32 +39,43 @@ export default function HealthAlertsWidget() {
         fetchAlerts();
     }, []);
     if (loading || !alerts) {
-        return <div className="flex items-center justify-center h-32">Loading...</div>;
+        return (
+            <div className="flex h-32 items-center justify-center">
+                Loading...
+            </div>
+        );
     }
 
-    const hasAlerts = alerts.animals_without_checkup.length > 0 || alerts.upcoming_births.length > 0;
+    const hasAlerts =
+        alerts.animals_without_checkup.length > 0 ||
+        alerts.upcoming_births.length > 0;
 
     return (
         <div className="space-y-4">
             {/* Alertas de chequeos pendientes */}
             {alerts.animals_without_checkup.length > 0 && (
-                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
-                    <h3 className="text-lg font-semibold text-yellow-800 mb-3">
-                        ⚠️ Animales Sin Chequeo (últimos 3 meses)
+                <div className="rounded border-l-4 border-yellow-400 bg-yellow-50 p-4">
+                    <h3 className="mb-3 text-lg font-semibold text-yellow-800">
+                        Animales Sin Chequeo (últimos 3 meses)
                     </h3>
                     <div className="space-y-2">
                         {alerts.animals_without_checkup.map((animal) => (
                             <div
                                 key={animal.id}
-                                className="flex justify-between items-center bg-white p-3 rounded border border-yellow-200"
+                                className="flex items-center justify-between rounded border border-yellow-200 bg-white p-3"
                             >
                                 <div>
-                                    <p className="font-semibold text-gray-800">{animal.ear_number}</p>
+                                    <p className="font-semibold text-gray-800">
+                                        {animal.ear_number}
+                                    </p>
                                     <p className="text-sm text-gray-600">
-                                        {animal.sex === 'male' ? 'Macho' : 'Hembra'} - {animal.status}
+                                        {animal.sex === 'male'
+                                            ? 'Macho'
+                                            : 'Hembra'}{' '}
+                                        - {animal.status}
                                     </p>
                                 </div>
-                                <span className="px-3 py-1 bg-yellow-200 text-yellow-800 rounded-full text-sm font-medium">
+                                <span className="rounded-full bg-yellow-200 px-3 py-1 text-sm font-medium text-yellow-800">
                                     Pendiente
                                 </span>
                             </div>
@@ -75,30 +86,39 @@ export default function HealthAlertsWidget() {
 
             {/* Alertas de partos próximos */}
             {alerts.upcoming_births.length > 0 && (
-                <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                    <h3 className="text-lg font-semibold text-blue-800 mb-3">
-                        🐄 Partos Próximos (próximos 30 días)
+                <div className="rounded border-l-4 border-blue-400 bg-blue-50 p-4">
+                    <h3 className="mb-3 text-lg font-semibold text-blue-800">
+                        Partos Próximos (próximos 30 días)
                     </h3>
                     <div className="space-y-2">
                         {alerts.upcoming_births.map((birth) => (
                             <div
                                 key={birth.id}
-                                className="flex justify-between items-center bg-white p-3 rounded border border-blue-200"
+                                className="flex items-center justify-between rounded border border-blue-200 bg-white p-3"
                             >
                                 <div>
-                                    <p className="font-semibold text-gray-800">{birth.ear_number}</p>
+                                    <p className="font-semibold text-gray-800">
+                                        {birth.ear_number}
+                                    </p>
                                     <p className="text-sm text-gray-600">
-                                        {birth.sex === 'male' ? 'Macho' : 'Hembra'}
+                                        {birth.sex === 'male'
+                                            ? 'Macho'
+                                            : 'Hembra'}
                                     </p>
                                 </div>
                                 <div className="text-right">
                                     <p className="font-semibold text-blue-800">
-                                        {new Date(birth.calving_date).toLocaleDateString('es-ES')}
+                                        {new Date(
+                                            birth.calving_date,
+                                        ).toLocaleDateString('es-ES')}
                                     </p>
                                     <p className="text-xs text-gray-500">
                                         {Math.ceil(
-                                            (new Date(birth.calving_date).getTime() - new Date().getTime()) /
-                                                (1000 * 60 * 60 * 24)
+                                            (new Date(
+                                                birth.calving_date,
+                                            ).getTime() -
+                                                new Date().getTime()) /
+                                                (1000 * 60 * 60 * 24),
                                         )}{' '}
                                         días
                                     </p>
@@ -110,9 +130,13 @@ export default function HealthAlertsWidget() {
             )}
 
             {!hasAlerts && (
-                <div className="bg-green-50 border-l-4 border-green-400 p-4 rounded">
-                    <p className="text-green-800 font-semibold">✓ Excelente estado de alertas</p>
-                    <p className="text-green-700 text-sm mt-1">No hay alertas pendientes de salud.</p>
+                <div className="rounded border-l-4 border-green-400 bg-green-50 p-4">
+                    <p className="font-semibold text-green-800">
+                        Excelente estado de alertas
+                    </p>
+                    <p className="mt-1 text-sm text-green-700">
+                        No hay alertas pendientes de salud.
+                    </p>
                 </div>
             )}
         </div>

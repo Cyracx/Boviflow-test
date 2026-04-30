@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Carbon\Carbon;
 
 class Alert extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'animal_id',
         'user_id',
@@ -52,11 +54,10 @@ class Alert extends Model
     /**
      * Obtener alertas no leídas del usuario
      */
-    public static function unreadForUser($userId)
+    public function scopeUnreadForUser($query, $userId)
     {
-        return self::where('user_id', $userId)
+        return $query->where('user_id', $userId)
             ->where('read', false)
-            ->orderBy('created_at', 'desc')
-            ->get();
+            ->orderBy('created_at', 'desc');
     }
 }

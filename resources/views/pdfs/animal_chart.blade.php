@@ -1,226 +1,254 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <title>Ficha Individual {{ $animal->ear_number }}</title>
+    <title>Record {{ $animal->ear_number }}</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #111827;
             margin: 0;
             padding: 20px;
-            color: #333;
+            line-height: 1.4;
         }
+
         .header {
-            text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 3px solid #2d5016;
+            width: 100%;
+            border-bottom: 2px solid #111827;
             padding-bottom: 15px;
+            margin-bottom: 30px;
         }
-        .header h1 {
-            margin: 0;
-            color: #2d5016;
-            font-size: 28px;
-        }
-        .header p {
-            margin: 5px 0;
-            color: #666;
-        }
-        .animal-info {
-            margin-bottom: 25px;
-            background: #f5f5f5;
-            padding: 15px;
-            border-left: 4px solid #2d5016;
-        }
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        .info-item {
-            margin-bottom: 10px;
-        }
-        .info-label {
+
+        .report-title {
+            font-size: 20pt;
             font-weight: bold;
-            color: #2d5016;
-            font-size: 12px;
             text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+            color: #000;
         }
-        .info-value {
-            font-size: 14px;
-            margin: 3px 0 0 0;
+
+        .report-subtitle {
+            font-size: 11pt;
+            color: #4b5563;
+            margin: 5px 0 0 0;
         }
-        .section-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #fff;
-            background: #2d5016;
-            padding: 10px;
-            margin-top: 25px;
-            margin-bottom: 15px;
+
+        .layout-table {
+            width: 100%;
+            margin-bottom: 30px;
+            border-collapse: collapse;
         }
-        table {
+
+        .layout-table td {
+            vertical-align: top;
+            width: 50%;
+        }
+
+        .layout-table td:first-child {
+            padding-right: 20px;
+        }
+
+        .kv-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            font-size: 9pt;
         }
-        th {
-            background: #e8f0df;
-            color: #2d5016;
-            padding: 10px;
+
+        .kv-table td {
+            padding: 6px 0;
+            border-bottom: 1px dashed #e5e7eb;
+        }
+
+        .kv-label {
+            font-weight: bold;
+            color: #6b7280;
+            text-transform: uppercase;
+            font-size: 8pt;
+            width: 45%;
+        }
+
+        .kv-value {
+            color: #000;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 10pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            padding-bottom: 5px;
+            margin: 0 0 15px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            font-size: 9pt;
+        }
+
+        .data-table th {
+            border-bottom: 2px solid #111827;
+            padding: 8px 5px;
             text-align: left;
             font-weight: bold;
-            border-bottom: 2px solid #2d5016;
-        }
-        td {
-            padding: 8px;
-            border-bottom: 1px solid #ddd;
-        }
-        tr:nth-child(even) {
-            background: #f9f9f9;
-        }
-        .summary-box {
-            background: #e8f0df;
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 4px;
-            border-left: 4px solid #2d5016;
-        }
-        .summary-item {
-            display: inline-block;
-            margin-right: 30px;
-            margin-bottom: 10px;
-        }
-        .summary-label {
-            font-size: 12px;
-            color: #666;
             text-transform: uppercase;
+            font-size: 8pt;
+            color: #000;
         }
-        .summary-value {
-            font-size: 18px;
+
+        .data-table td {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 8px 5px;
+            vertical-align: top;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 7pt;
             font-weight: bold;
-            color: #2d5016;
+            text-transform: uppercase;
+            border: 1px solid #111827;
         }
+
+        .text-right {
+            text-align: right !important;
+        }
+
         .footer {
-            margin-top: 30px;
-            padding-top: 15px;
-            border-top: 1px solid #ddd;
-            text-align: center;
-            font-size: 11px;
-            color: #999;
-        }
-        .status-active {
-            color: #28a745;
-            font-weight: bold;
-        }
-        .status-inactive {
-            color: #dc3545;
-            font-weight: bold;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 10px;
+            font-size: 8pt;
+            color: #6b7280;
+            text-align: left;
+            margin-top: 40px;
         }
     </style>
 </head>
+
 <body>
     <div class="header">
-        <h1>INDIVIDUAL ANIMAL RECORD</h1>
-        <p>Livestock Control System</p>
+        <h1 class="report-title">Ficha del Animal: {{ $animal->ear_number }}</h1>
+        <p class="report-subtitle">Perfil e Historial Individual</p>
     </div>
 
-    <div class="animal-info">
-        <div class="info-grid">
-            <div class="info-item">
-                <div class="info-label">Ear Number</div>
-                <div class="info-value"><strong>{{ $animal->ear_number }}</strong></div>
-            </div>
-            <div class="info-item">
-                <div class="info-label">Sex</div>
-                <div class="info-value">{{ ucfirst($animal->sex) }}</div>
-            </div>
-            <div class="info-item">
-                <div class="info-label">Birth Date</div>
-                <div class="info-value">{{ $animal->birth_date ? $animal->birth_date->format('d/m/Y') : 'N/A' }}</div>
-            </div>
-            <div class="info-item">
-                <div class="info-label">Status</div>
-                <div class="info-value">
-                    <span class="status-{{ $animal->status === 'active' ? 'active' : 'inactive' }}">
-                        {{ ucfirst($animal->status) }}
-                    </span>
-                </div>
-            </div>
-            @if($animal->mating_date)
-            <div class="info-item">
-                <div class="info-label">Mating Date</div>
-                <div class="info-value">{{ $animal->mating_date->format('d/m/Y') }}</div>
-            </div>
-            @endif
-            @if($animal->insemination_date)
-            <div class="info-item">
-                <div class="info-label">Insemination Date</div>
-                <div class="info-value">{{ $animal->insemination_date->format('d/m/Y') }}</div>
-            </div>
-            @endif
-            @if($animal->calving_date)
-            <div class="info-item">
-                <div class="info-label">Calving Date</div>
-                <div class="info-value">{{ $animal->calving_date->format('d/m/Y') }}</div>
-            </div>
-            @endif
-        </div>
-    </div>
-
-    <div class="section-title">WEIGHT HISTORY</div>
-    <div class="summary-box">
-        <div class="summary-item">
-            <div class="summary-label">Birth Weight</div>
-            <div class="summary-value">{{ $weightHistory['birth'] ?? 'N/A' }} kg</div>
-        </div>
-        <div class="summary-item">
-            <div class="summary-label">Weaning Weight</div>
-            <div class="summary-value">{{ $weightHistory['weaning'] ?? 'N/A' }} kg</div>
-        </div>
-        <div class="summary-item">
-            <div class="summary-label">One Year Weight</div>
-            <div class="summary-value">{{ $weightHistory['one_year'] ?? 'N/A' }} kg</div>
-        </div>
-        <div class="summary-item">
-            <div class="summary-label">Current Weight</div>
-            <div class="summary-value">{{ $weightHistory['current'] ?? 'N/A' }} kg</div>
-        </div>
-        @if($animal->daily_weight_gain)
-        <div class="summary-item">
-            <div class="summary-label">Daily Gain</div>
-            <div class="summary-value">{{ number_format($animal->daily_weight_gain, 2) }} kg/día</div>
-        </div>
-        @endif
-    </div>
+    <table class="layout-table">
+        <tr>
+            <td>
+                <h2 class="section-title">Identidad del Animal</h2>
+                <table class="kv-table">
+                    <tr>
+                        <td class="kv-label">Arete</td>
+                        <td class="kv-value">{{ $animal->ear_number }}</td>
+                    </tr>
+                    <tr>
+                        <td class="kv-label">Raza</td>
+                        <td class="kv-value">{{ $animal->breed ?? '--' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="kv-label">Sexo</td>
+                        <td class="kv-value">{{ $animal->sex === 'M' ? 'Macho' : 'Hembra' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="kv-label">Fecha de Nacimiento</td>
+                        <td class="kv-value">{{ $animal->birth_date ? $animal->birth_date->format('d/m/Y') : '--' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="kv-label">Estado</td>
+                        <td class="kv-value">
+                            <span class="badge">
+                                @php
+                                $statusMap = ['active' => 'Activo', 'sold' => 'Vendido', 'deceased' => 'Fallecido'];
+                                @endphp
+                                {{ $statusMap[$animal->status] ?? $animal->status }}
+                            </span>
+                        </td>
+                    </tr>
+                    @if($animal->entry_date)
+                    <tr>
+                        <td class="kv-label">Entrada a la Granja</td>
+                        <td class="kv-value">{{ $animal->entry_date->format('d/m/Y') }}</td>
+                    </tr>
+                    @endif
+                    @if($animal->mating_date)
+                    <tr>
+                        <td class="kv-label">Fecha de Apareamiento</td>
+                        <td class="kv-value">{{ $animal->mating_date->format('d/m/Y') }}</td>
+                    </tr>
+                    @endif
+                    @if($animal->calving_date)
+                    <tr>
+                        <td class="kv-label">Fecha de Parto</td>
+                        <td class="kv-value">{{ $animal->calving_date->format('d/m/Y') }}</td>
+                    </tr>
+                    @endif
+                </table>
+            </td>
+            <td>
+                <h2 class="section-title">Métricas e Inversión</h2>
+                <table class="kv-table">
+                    <tr>
+                        <td class="kv-label">Peso Actual</td>
+                        <td class="kv-value">{{ $weightHistory['current'] ?? '--' }} kg</td>
+                    </tr>
+                    <tr>
+                        <td class="kv-label">Peso al Nacer</td>
+                        <td class="kv-value">{{ $weightHistory['birth'] ?? '--' }} kg</td>
+                    </tr>
+                    @if($animal->daily_weight_gain)
+                    <tr>
+                        <td class="kv-label">Ganancia Diaria Promedio</td>
+                        <td class="kv-value">{{ number_format($animal->daily_weight_gain, 2) }} kg/día</td>
+                    </tr>
+                    @endif
+                    <tr>
+                        <td class="kv-label">Inversión en Salud</td>
+                        <td class="kv-value">${{ number_format($totalHealthCost, 2) }} MXN</td>
+                    </tr>
+                    <tr>
+                        <td class="kv-label">Inversión en Alimentación</td>
+                        <td class="kv-value">${{ number_format($totalFeedCost, 2) }} MXN</td>
+                    </tr>
+                    <tr>
+                        <td class="kv-label">Inversión Total</td>
+                        <td class="kv-value"><strong>${{ number_format($totalCost, 2) }} MXN</strong></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 
     @if($animal->healthRecords->count() > 0)
-    <div class="section-title">MEDICAL HISTORY</div>
-    <table>
+    <h2 class="section-title">Historial Médico</h2>
+    <table class="data-table">
         <thead>
             <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Medication</th>
-                <th>Next Dose</th>
-                <th>Cost</th>
-                <th>Notes</th>
+                <th>Fecha</th>
+                <th>Protocolo</th>
+                <th>Medicamento</th>
+                <th>Próxima Dosis</th>
+                <th class="text-right">Costo</th>
             </tr>
         </thead>
         <tbody>
             @foreach($animal->healthRecords as $record)
             <tr>
                 <td>{{ $record->record_date->format('d/m/Y') }}</td>
-                <td>{{ ucfirst($record->type) }}</td>
-                <td>{{ $record->medication_name }}</td>
                 <td>
-                    @if($record->next_dose_date)
-                        {{ $record->next_dose_date->format('d/m/Y') }}
-                    @else
-                        -
-                    @endif
+                    @php
+                    $typeMap = ['vaccine' => 'Vacuna', 'vaccination' => 'Vacunación', 'antibiotic' => 'Antibiótico', 'dewormer' => 'Desparasitante', 'treatment' => 'Tratamiento'];
+                    @endphp
+                    {{ $typeMap[$record->type] ?? ucfirst($record->type) }}
                 </td>
-                <td>${{ number_format($record->cost, 2) }}</td>
-                <td>{{ $record->notes ?? '-' }}</td>
+                <td>{{ $record->medication_name }}</td>
+                <td>{{ $record->next_dose_date ? $record->next_dose_date->format('d/m/Y') : '--' }}</td>
+                <td class="text-right">${{ number_format($record->cost, 2) }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -228,14 +256,14 @@
     @endif
 
     @if($animal->feedRecords->count() > 0)
-    <div class="section-title">FEEDING HISTORY</div>
-    <table>
+    <h2 class="section-title">Historial de Alimentación (Últimos 30 Registros)</h2>
+    <table class="data-table">
         <thead>
             <tr>
-                <th>Date</th>
-                <th>Feed Type</th>
-                <th>Quantity (kg)</th>
-                <th>Cost</th>
+                <th>Fecha</th>
+                <th>Tipo de Alimento</th>
+                <th class="text-right">Cantidad (kg)</th>
+                <th class="text-right">Costo</th>
             </tr>
         </thead>
         <tbody>
@@ -243,33 +271,17 @@
             <tr>
                 <td>{{ $record->record_date->format('d/m/Y') }}</td>
                 <td>{{ $record->feed_type }}</td>
-                <td>{{ number_format($record->quantity_kg, 2) }}</td>
-                <td>${{ number_format($record->cost, 2) }}</td>
+                <td class="text-right">{{ number_format($record->quantity_kg, 2) }}</td>
+                <td class="text-right">${{ number_format($record->cost, 2) }} MXN</td>
             </tr>
             @endforeach
         </tbody>
     </table>
     @endif
 
-    <div class="section-title">COST SUMMARY</div>
-    <div class="summary-box">
-        <div class="summary-item">
-            <div class="summary-label">Medical Expenses</div>
-            <div class="summary-value">${{ number_format($totalHealthCost, 2) }}</div>
-        </div>
-        <div class="summary-item">
-            <div class="summary-label">Feed Expenses</div>
-            <div class="summary-value">${{ number_format($totalFeedCost, 2) }}</div>
-        </div>
-        <div class="summary-item">
-            <div class="summary-label">Total Cost</div>
-            <div class="summary-value" style="color: #dc3545;">${{ number_format($totalCost, 2) }}</div>
-        </div>
-    </div>
-
     <div class="footer">
-        <p>Document automatically generated by Livestock Control System</p>
-        <p>{{ now()->format('d/m/Y H:i') }}</p>
+        Generado: {{ now()->format('d/m/Y H:i') }} | Boviflow
     </div>
 </body>
+
 </html>

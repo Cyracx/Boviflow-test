@@ -146,7 +146,7 @@ return [
     'features' => [
         // Features::registration(), // Desactivado: Sistema interno, usuarios creados solo por admin
         Features::resetPasswords(),
-        Features::emailVerification(),
+        // Features::emailVerification(), // Desactivado: Sistema personalizado con código de 6 dígitos
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,

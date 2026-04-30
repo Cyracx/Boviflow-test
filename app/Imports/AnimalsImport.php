@@ -108,7 +108,7 @@ class AnimalsImport
             $cellData = [];
 
             foreach ($row->c as $cell) {
-                $cellData[] = $this->getCellValue($cell, $xml);
+                $cellData[] = $this->getCellValue($cell, $xml, $file->getRealPath());
             }
 
             if ($header === null) {
@@ -127,16 +127,15 @@ class AnimalsImport
     /**
      * Get cell value from Excel XML
      */
-    protected function getCellValue($cell, $xml): string
+    protected function getCellValue($cell, $xml, string $zipPath): string
     {
         $value = (string) $cell->v;
 
-        // Check if it's a shared string reference
         if ((string) $cell['t'] === 's') {
             $stringIndex = (int) $value;
             $sharedStrings = simplexml_load_string(
                 file_get_contents(
-                    'zip://' . $this->zipPath . '#xl/sharedStrings.xml'
+                    'zip://' . $zipPath . '#xl/sharedStrings.xml'
                 )
             );
             $value = (string) $sharedStrings->si[$stringIndex]->t;
@@ -151,28 +150,20 @@ class AnimalsImport
     protected function processRow(array $row, array $header, int $rowNumber): void
     {
         try {
-            // Map headers to data
             $data = array_combine($header, $row);
-
-            // Trim all values
             $data = array_map('trim', $data);
 
-            // Skip empty rows
             if (empty(array_filter($data, fn($val) => $val !== ''))) {
                 return;
             }
 
-            // Validate and prepare data
             $animalData = $this->prepareAnimalData($data);
 
-            // Check if animal already exists by ear_number
             if (isset($animalData['ear_number'])) {
                 $existing = Animal::where('ear_number', $animalData['ear_number'])->first();
                 if ($existing) {
-                    // Update existing animal
                     $existing->update($animalData);
                 } else {
-                    // Create new animal
                     Animal::create($animalData);
                 }
             }
@@ -200,7 +191,6 @@ class AnimalsImport
             'número de oreja' => 'ear_number',
 
             'Sex' => 'sex',
-            'sex' => 'sex',
             'Sexo' => 'sex',
             'sexo' => 'sex',
 
@@ -263,7 +253,7 @@ class AnimalsImport
 
             // Try case-insensitive matching
             $mappedField = $fieldMapping[$header] ?? $fieldMapping[strtolower($header)] ?? null;
-            
+
             // If still not found, try partial matching for common headers
             if (!$mappedField) {
                 $lowerHeader = strtolower($header);

@@ -11,15 +11,17 @@ export default function CircularProgressChart({
     count,
     strokeColor,
 }: CircularProgressChartProps) {
-    // Validar y sanitizar el porcentaje
-    const validPercentage = isNaN(percentage) ? 0 : Math.min(Math.max(percentage, 0), 100);
+    const validPercentage = isNaN(percentage)
+        ? 0
+        : Math.min(Math.max(percentage, 0), 100);
     const circumference = 2 * Math.PI * 15.9155;
-    const strokeDashoffset = circumference - (validPercentage / 100) * circumference;
+    const strokeDashoffset =
+        circumference - (validPercentage / 100) * circumference;
 
     return (
-        <div className="flex flex-col items-center justify-center p-6 rounded-xl border-2 border-border">
+        <div className="flex flex-col items-center justify-center rounded-xl border-2 border-border p-6">
             <svg
-                className="w-24 h-24 md:w-28 md:h-28 transform -rotate-90 mb-4"
+                className="mb-4 h-24 w-24 -rotate-90 transform md:h-28 md:w-28"
                 viewBox="0 0 36 36"
             >
                 {/* Background circle */}
@@ -54,18 +56,16 @@ export default function CircularProgressChart({
                     dy="0.35em"
                     textAnchor="middle"
                     transform="rotate(90 18 18)"
-                    className="text-[11px] font-bold fill-foreground"
+                    className="fill-foreground text-[11px] font-bold"
                 >
                     {validPercentage.toFixed(0)}%
                 </text>
             </svg>
 
-            <p className="text-2xl md:text-3xl font-bold text-foreground mb-1">
+            <p className="mb-1 text-2xl font-bold text-foreground md:text-3xl">
                 {count}
             </p>
-            <p className="text-sm text-muted-foreground text-center">
-                {label}
-            </p>
+            <p className="text-center text-sm text-muted-foreground">{label}</p>
         </div>
     );
 }

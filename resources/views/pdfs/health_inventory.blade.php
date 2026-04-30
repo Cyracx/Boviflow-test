@@ -1,172 +1,173 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <title>Health Inventory</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #111827;
             margin: 0;
             padding: 20px;
-            color: #333;
+            line-height: 1.4;
         }
+
         .header {
-            text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 3px solid #2d5016;
+            width: 100%;
+            border-bottom: 2px solid #111827;
             padding-bottom: 15px;
+            margin-bottom: 30px;
         }
-        .header h1 {
+
+        .report-title {
+            font-size: 20pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             margin: 0;
-            color: #2d5016;
-            font-size: 28px;
+            color: #000;
         }
-        .header p {
-            margin: 5px 0;
-            color: #666;
+
+        .report-subtitle {
+            font-size: 11pt;
+            color: #4b5563;
+            margin: 5px 0 0 0;
         }
+
         .alert-box {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
+            border: 2px solid #000;
             padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 4px;
+            margin-bottom: 30px;
         }
+
         .alert-title {
             font-weight: bold;
-            color: #856404;
-            margin-bottom: 8px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-size: 10pt;
+            color: #000;
+            letter-spacing: 0.5px;
         }
-        .alert-content {
-            color: #856404;
-            font-size: 13px;
+
+        .alert-list {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 9pt;
         }
+
         .section-title {
-            font-size: 16px;
+            font-size: 10pt;
             font-weight: bold;
-            color: #fff;
-            background: #2d5016;
-            padding: 10px;
-            margin-top: 20px;
-            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            padding-bottom: 5px;
+            margin: 0 0 15px 0;
+            letter-spacing: 0.5px;
         }
-        table {
+
+        .data-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
-            font-size: 12px;
+            margin-bottom: 40px;
+            font-size: 9pt;
         }
-        th {
-            background: #e8f0df;
-            color: #2d5016;
-            padding: 10px;
+
+        .data-table th {
+            border-bottom: 2px solid #111827;
+            padding: 8px 5px;
             text-align: left;
             font-weight: bold;
-            border-bottom: 2px solid #2d5016;
+            text-transform: uppercase;
+            font-size: 8pt;
+            color: #000;
         }
-        td {
-            padding: 8px;
-            border-bottom: 1px solid #ddd;
+
+        .data-table td {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 8px 5px;
+            vertical-align: top;
         }
-        tr:nth-child(even) {
-            background: #f9f9f9;
-        }
-        .text-center {
-            text-align: center;
-        }
-        .text-right {
-            text-align: right;
-        }
-        .urgent {
-            background: #ffebee !important;
-            color: #c62828;
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 7pt;
             font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #111827;
         }
-        .status-urgent {
-            background: #d32f2f;
-            color: white;
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 11px;
-            font-weight: bold;
+
+        .badge-urgent {
+            background: #111827;
+            color: #fff;
         }
-        .status-soon {
-            background: #fbc02d;
-            color: #333;
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 11px;
-            font-weight: bold;
+
+        .badge-soon {
+            background: #f3f4f6;
+            color: #111827;
         }
-        .medication-group {
-            background: #f5f5f5;
-            padding: 10px;
-            margin: 10px 0;
-            border-left: 4px solid #2d5016;
+
+        .medication-block {
+            margin-bottom: 20px;
+            font-size: 9pt;
         }
+
         .medication-header {
             font-weight: bold;
-            color: #2d5016;
-            margin-bottom: 8px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #2d5016;
+            border-bottom: 1px dashed #e5e7eb;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
         }
-        .animals-list {
-            font-size: 12px;
-            line-height: 1.6;
-        }
+
         .footer {
-            margin-top: 30px;
-            padding-top: 15px;
-            border-top: 1px solid #ddd;
-            text-align: center;
-            font-size: 11px;
-            color: #999;
-        }
-        .no-data {
-            text-align: center;
-            padding: 20px;
-            color: #999;
-            font-style: italic;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 10px;
+            font-size: 8pt;
+            color: #6b7280;
+            text-align: left;
+            margin-top: 40px;
         }
     </style>
 </head>
+
 <body>
     <div class="header">
-        <h1>HEALTH INVENTORY</h1>
-        <p>Vaccine Control and Pending Boosters</p>
+        <h1 class="report-title">Health Inventory</h1>
+        <p class="report-subtitle">Vaccination Control & Protocols</p>
+        <p style="font-size: 9pt; color: #6b7280; margin-top: 15px;">Generated: {{ $generatedAt->format('d/m/Y H:i') }}</p>
     </div>
 
     @if($urgentVaccines->count() > 0)
     <div class="alert-box">
-        <div class="alert-title">⚠️ CRITICAL ALERTS - Upcoming Vaccines (Next 7 days)</div>
-        <div class="alert-content">
-            <strong>{{ $urgentVaccines->count() }} pending records requiring immediate attention:</strong>
-            <ul style="margin: 8px 0;">
-                @foreach($urgentVaccines as $vaccine)
-                @if($vaccine->next_dose_date)
-                <li>
-                    <strong>{{ $vaccine->animal->ear_number }}</strong> - 
-                    {{ $vaccine->medication_name }} 
-                    ({{ $vaccine->next_dose_date->format('d/m/Y') }})
-                </li>
-                @endif
-                @endforeach
-            </ul>
-        </div>
+        <div class="alert-title">Critical Action Required (7-Day Window)</div>
+        <ul class="alert-list">
+            @foreach($urgentVaccines as $vaccine)
+            @if($vaccine->next_dose_date)
+            <li>
+                <strong>Arete: {{ $vaccine->animal->ear_number }} ({{ $vaccine->animal->breed ?? 'Unknown' }})</strong> —
+                {{ $vaccine->medication_name }}
+                (Scheduled: {{ $vaccine->next_dose_date->format('d/m/Y') }})
+            </li>
+            @endif
+            @endforeach
+        </ul>
     </div>
     @endif
 
-    <div class="section-title">VACCINES AND PENDING BOOSTERS - NEXT 3 MONTHS</div>
-
+    <h2 class="section-title">Pending Boosters (90 Days)</h2>
     @if($pendingVaccines->count() > 0)
-    <table>
+    <table class="data-table">
         <thead>
             <tr>
-                <th>Animal (Ear Number)</th>
-                <th>Medication/Vaccine</th>
-                <th>Record Type</th>
-                <th>Next Dose Date</th>
+                <th>Arete</th>
+                <th>Breed</th>
+                <th>Medication</th>
+                <th>Type</th>
+                <th>Next Dose</th>
                 <th>Days Remaining</th>
                 <th>Status</th>
                 <th>Notes</th>
@@ -175,80 +176,54 @@
         <tbody>
             @foreach($pendingVaccines as $vaccine)
             @if($vaccine->next_dose_date)
-            <tr class="{{ $vaccine->next_dose_date <= $generatedAt->clone()->addDays(7) ? 'urgent' : '' }}">
+            @php $daysRemaining = $vaccine->next_dose_date->diffInDays($generatedAt); @endphp
+            <tr>
                 <td><strong>{{ $vaccine->animal->ear_number }}</strong></td>
+                <td>{{ $vaccine->animal->breed ?? '—' }}</td>
                 <td>{{ $vaccine->medication_name }}</td>
                 <td>{{ ucfirst($vaccine->type) }}</td>
                 <td>{{ $vaccine->next_dose_date->format('d/m/Y') }}</td>
-                <td class="text-right">
-                    @php
-                        $daysRemaining = $vaccine->next_dose_date->diffInDays($generatedAt);
-                    @endphp
-                    {{ $daysRemaining }}
-                </td>
-                <td class="text-center">
+                <td>{{ $daysRemaining }}</td>
+                <td>
                     @if($vaccine->next_dose_date <= $generatedAt->clone()->addDays(7))
-                        <span class="status-urgent">URGENT</span>
-                    @elseif($vaccine->next_dose_date <= $generatedAt->clone()->addDays(30))
-                        <span class="status-soon">NEXT MONTH</span>
-                    @else
-                        Scheduled
-                    @endif
+                        <span class="badge badge-urgent">Urgent</span>
+                        @elseif($vaccine->next_dose_date <= $generatedAt->clone()->addDays(30))
+                            <span class="badge badge-soon">Next Month</span>
+                            @else
+                            Scheduled
+                            @endif
                 </td>
-                <td>{{ $vaccine->notes ?? '-' }}</td>
+                <td>{{ $vaccine->notes ?? '--' }}</td>
             </tr>
             @endif
             @endforeach
         </tbody>
     </table>
     @else
-    <div class="no-data">
-        No vaccines pending for the next 3 months. Excellent sanitary control!
-    </div>
+    <p style="font-size: 9pt; color: #6b7280; font-style: italic; margin-bottom: 40px;">No pending schedules found for the next 90 days.</p>
     @endif
 
     @if($groupedByMedication->count() > 0)
-    <div class="section-title">SUMMARY BY MEDICATION/VACCINE</div>
-    
+    <h2 class="section-title">Aggregated Inventory Requirements</h2>
     @foreach($groupedByMedication as $medication => $data)
-    <div class="medication-group">
+    <div class="medication-block">
         <div class="medication-header">
-            {{ $medication }}
-            <span style="float: right; font-weight: normal;">{{ $data['count'] }} animal{{ $data['count'] != 1 ? 's' : '' }}</span>
+            {{ $medication }} &mdash; Total Target: {{ $data['count'] }} Unit(s)
         </div>
-        <div class="animals-list">
-            <strong>Application Period:</strong> {{ $data['earliest_date']->format('d/m/Y') }} - {{ $data['latest_date']->format('d/m/Y') }}<br>
-            <strong>Animals to Vaccinate:</strong>
+        <div style="padding-left: 10px; color: #374151;">
+            Window: {{ $data['earliest_date']->format('d/m/Y') }} to {{ $data['latest_date']->format('d/m/Y') }}<br>
+            Targets ID:
             @foreach($data['records'] as $record)
-                <br>• {{ $record->animal->ear_number }}  ({{ $record->next_dose_date->format('d/m/Y') }})
+            {{ $record->animal->ear_number }}@if(!$loop->last), @endif
             @endforeach
         </div>
     </div>
     @endforeach
     @endif
 
-    <div class="section-title">RECOMMENDATIONS</div>
-    <div style="background: #f5f5f5; padding: 15px; border-left: 4px solid #2d5016; margin: 15px 0;">
-        <ul style="margin: 0; padding-left: 20px;">
-            <li>Verify availability of medications and vaccines in storage</li>
-            <li>Coordinate with veterinary health personnel to schedule applications</li>
-            <li>Maintain detailed record of each application performed</li>
-            <li>Review this inventory weekly for updates</li>
-            <li>Report any issues with vaccine application to the administrator</li>
-        </ul>
-    </div>
-
-    <div style="margin-top: 20px; padding: 15px; background: #e8f0df; border-radius: 4px;">
-        <p style="margin: 0; font-size: 13px;">
-            <strong>Total Animals in Vaccination Program:</strong> {{ $pendingVaccines->unique('animal_id')->count() }}<br>
-            <strong>Total Pending Doses:</strong> {{ $pendingVaccines->count() }}<br>
-            <strong>Different Medications:</strong> {{ $groupedByMedication->count() }}
-        </p>
-    </div>
-
     <div class="footer">
-        <p>Document generated by Boviflow</p>
-        <p>{{ $generatedAt->format('d/m/Y H:i') }}</p>
+        Confidential Document - Boviflow Systems
     </div>
 </body>
+
 </html>

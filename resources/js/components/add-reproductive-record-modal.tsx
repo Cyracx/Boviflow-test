@@ -26,10 +26,10 @@ interface AddReproductiveRecordModalProps {
     animals: Animal[];
 }
 
-export default function AddReproductiveRecordModal({ 
-    open, 
-    onOpenChange, 
-    animals 
+export default function AddReproductiveRecordModal({
+    open,
+    onOpenChange,
+    animals,
 }: AddReproductiveRecordModalProps) {
     const { t } = useTranslation();
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -46,7 +46,7 @@ export default function AddReproductiveRecordModal({
             alert(t('health.select_animal'));
             return;
         }
-        
+
         post(route('reproductive-records.store', Number(data.animal_id)), {
             preserveScroll: true,
             onSuccess: () => {
@@ -58,10 +58,10 @@ export default function AddReproductiveRecordModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto max-w-lg">
+            <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
-                        <Baby className="w-5 h-5 text-muted-foreground" />
+                        <Baby className="h-5 w-5 text-muted-foreground" />
                         {t('reproductive.add_record')}
                     </DialogTitle>
                     <DialogDescription>
@@ -72,19 +72,29 @@ export default function AddReproductiveRecordModal({
                 <form onSubmit={submit} className="space-y-4">
                     {/* Animal Select */}
                     <div className="space-y-2">
-                        <Label htmlFor="animal_select">{t('health.animal_id')} *</Label>
+                        <Label htmlFor="animal_select">
+                            {t('health.animal_id')} *
+                        </Label>
                         <select
                             id="animal_select"
-                            className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             value={data.animal_id}
-                            onChange={e => setData('animal_id', e.target.value)}
+                            onChange={(e) =>
+                                setData('animal_id', e.target.value)
+                            }
                             required
                             disabled={processing}
                         >
-                            <option value="">{t('common.select')} {t('health.animal_id')}</option>
+                            <option value="">
+                                {t('common.select')} {t('health.animal_id')}
+                            </option>
                             {animals.map((animal) => (
                                 <option key={animal.id} value={animal.id}>
-                                    {animal.ear_number} ({animal.sex === 'M' ? '♂' : '♀'})
+                                    {animal.ear_number} (
+                                    {animal.sex === 'M'
+                                        ? t('health.male')
+                                        : t('health.female')}
+                                    )
                                 </option>
                             ))}
                         </select>
@@ -95,13 +105,17 @@ export default function AddReproductiveRecordModal({
 
                     {/* Mating Date */}
                     <div className="space-y-2">
-                        <Label htmlFor="mating_date">{t('reproductive.table_mating_date')}</Label>
+                        <Label htmlFor="mating_date">
+                            {t('reproductive.table_mating_date')}
+                        </Label>
                         <input
                             id="mating_date"
                             type="date"
-                            className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             value={data.mating_date}
-                            onChange={e => setData('mating_date', e.target.value)}
+                            onChange={(e) =>
+                                setData('mating_date', e.target.value)
+                            }
                             disabled={processing}
                         />
                         {errors.mating_date && (
@@ -111,13 +125,17 @@ export default function AddReproductiveRecordModal({
 
                     {/* Insemination Date */}
                     <div className="space-y-2">
-                        <Label htmlFor="insemination_date">{t('reproductive.table_insemination_date')}</Label>
+                        <Label htmlFor="insemination_date">
+                            {t('reproductive.table_insemination_date')}
+                        </Label>
                         <input
                             id="insemination_date"
                             type="date"
-                            className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             value={data.insemination_date}
-                            onChange={e => setData('insemination_date', e.target.value)}
+                            onChange={(e) =>
+                                setData('insemination_date', e.target.value)
+                            }
                             disabled={processing}
                         />
                         {errors.insemination_date && (
@@ -127,13 +145,17 @@ export default function AddReproductiveRecordModal({
 
                     {/* Calving Date */}
                     <div className="space-y-2">
-                        <Label htmlFor="calving_date">{t('reproductive.table_calving_date')}</Label>
+                        <Label htmlFor="calving_date">
+                            {t('reproductive.table_calving_date')}
+                        </Label>
                         <input
                             id="calving_date"
                             type="date"
-                            className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             value={data.calving_date}
-                            onChange={e => setData('calving_date', e.target.value)}
+                            onChange={(e) =>
+                                setData('calving_date', e.target.value)
+                            }
                             disabled={processing}
                         />
                         {errors.calving_date && (
@@ -146,20 +168,18 @@ export default function AddReproductiveRecordModal({
                         <Label htmlFor="notes">{t('common.notes')}</Label>
                         <textarea
                             id="notes"
-                            className="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 bg-background"
+                            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             value={data.notes}
-                            onChange={e => setData('notes', e.target.value)}
+                            onChange={(e) => setData('notes', e.target.value)}
                             placeholder={t('common.optional')}
                             rows={3}
                             disabled={processing}
                         />
-                        {errors.notes && (
-                            <InputError message={errors.notes} />
-                        )}
+                        {errors.notes && <InputError message={errors.notes} />}
                     </div>
 
                     {/* Submit Button */}
-                    <div className="flex justify-end gap-2 pt-4 border-t border-border">
+                    <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"
                             variant="outline"
@@ -171,11 +191,11 @@ export default function AddReproductiveRecordModal({
                         <Button
                             type="submit"
                             disabled={processing}
-                            className="min-w-32 flex items-center justify-center gap-2"
+                            className="flex min-w-32 items-center justify-center gap-2"
                         >
                             {processing ? (
                                 <>
-                                    <Spinner className="w-4 h-4" />
+                                    <Spinner className="h-4 w-4" />
                                     {t('common.saving')}
                                 </>
                             ) : (

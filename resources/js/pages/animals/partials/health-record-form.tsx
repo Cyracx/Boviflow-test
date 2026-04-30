@@ -1,9 +1,9 @@
 import { useForm } from '@inertiajs/react';
 import { Heart } from 'lucide-react';
 import React from 'react';
-import { useTranslation } from '@/hooks/use-translation';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function HealthRecordForm({ animalId }: { animalId: number }) {
     const { t } = useTranslation();

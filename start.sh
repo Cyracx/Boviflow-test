@@ -1,8 +1,7 @@
 #!/bin/bash
 
-echo "Ejecutando migraciones de la base de datos..."
-# El flag --force es obligatorio en producción para que no pida confirmación interactiva
-php artisan migrate --force
+# Nota: Las migraciones deben ejecutarse desde CI/CD o manualmente
+# NO recomendamos ejecutarlas en el entrypoint del contenedor en producción
 
 echo "Iniciando Apache..."
 apache2-foreground

@@ -1,6 +1,14 @@
 import { Head, Link } from '@inertiajs/react';
-import { Heart, Baby, BarChart3, CheckCircle, DollarSign, Weight, TrendingUp, FileText } from 'lucide-react';
-import { useState } from 'react';
+import {
+    Heart,
+    Baby,
+    BarChart3,
+    CheckCircle,
+    TrendingUp,
+    FileText,
+    Utensils,
+} from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
 import CircularProgressChart from '@/components/circular-progress-chart';
 import CreateAnimalModal from '@/components/create-animal-modal';
 import { Badge } from '@/components/ui/badge';
@@ -8,149 +16,254 @@ import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import type { Animal } from '@/types/animal';
 
+interface AnalyticsData {
+    total_animals: number;
+    active_animals: number;
+    animals_by_status: Record<string, number>;
+    animals_by_sex: Record<string, number>;
+    total_health_costs: number;
+    total_feed_costs: number;
+    last_month_health_costs: number;
+    last_month_feed_costs: number;
+    avg_daily_weight_gain: number;
+}
+
 interface Props {
     animals: Animal[];
 }
 
+// Función para formatear números con comas de miles
+const formatNumber = (value: number | string, decimals = 0): string => {
+    const num = typeof value === 'string' ? parseFloat(value) : value;
+    if (isNaN(num)) return '0';
+    return num.toLocaleString('es-ES', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+    });
+};
+
 export default function Dashboard({ animals }: Props) {
     const { t } = useTranslation();
     const [openCreateModal, setOpenCreateModal] = useState(false);
-    
-    // Global farm calculations
-    const totalInventory = animals.length;
-    const totalFarmInvestment = animals.reduce((sum, animal) => {
-        const cost = Number(animal.total_cost) || 0;
-        return sum + (isNaN(cost) ? 0 : cost);
-    }, 0);
-    const activeAnimals = animals.filter(a => a.status === 'active').length;
-    const maleProportion = animals.filter(a => a.sex === 'M').length;
-    const femaleProportion = animals.filter(a => a.sex === 'F').length;
-    const averageWeight = animals.length > 0 
-        ? (animals.reduce((sum, a) => sum + (Number(a.current_weight) || Number(a.birth_weight) || 0), 0) / animals.length).toFixed(2)
-        : '0.00';
+    const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(
+        null,
+    );
 
-    // Upcoming important dates
-    const upcomingEvents = animals
-        .filter(a => a.insemination_date || a.calving_date)
-        .map(a => ({
-            id: a.id,
-            ear: a.ear_number,
-            type: a.calving_date ? 'calving' : 'insemination',
-            date: new Date(a.calving_date || a.insemination_date || ''),
-        }))
-        .sort((a, b) => a.date.getTime() - b.date.getTime())
-        .slice(0, 3);
+    useEffect(() => {
+        const fetchAnalytics = async () => {
+            try {
+                const response = await fetch('/api/analytics/dashboard-stats');
+                const data = await response.json();
+                setAnalyticsData(data);
+            } catch (error) {
+                console.error('Error fetching analytics:', error);
+            }
+        };
+
+        fetchAnalytics();
+    }, []);
+
+    const {
+        totalInventory,
+        activeAnimals,
+        maleProportion,
+        femaleProportion,
+        upcomingEvents,
+    } = useMemo(() => {
+        const totalInventory = animals.length;
+        const activeAnimals = animals.filter(
+            (a) => a.status === 'active',
+        ).length;
+        const maleProportion = animals.filter((a) => a.sex === 'M').length;
+        const femaleProportion = animals.filter((a) => a.sex === 'F').length;
+
+        // Upcoming important dates
+        const upcomingEvents = animals
+            .filter((a) => a.insemination_date || a.calving_date)
+            .map((a) => ({
+                id: a.id,
+                ear: a.ear_number,
+                type: a.calving_date ? 'calving' : 'insemination',
+                date: new Date(a.calving_date || a.insemination_date || ''),
+            }))
+            .sort((a, b) => a.date.getTime() - b.date.getTime())
+            .slice(0, 3);
+
+        return {
+            totalInventory,
+            activeAnimals,
+            maleProportion,
+            femaleProportion,
+            upcomingEvents,
+        };
+    }, [animals]);
 
     return (
-        <AppLayout breadcrumbs={[{ title: t('nav.dashboard'), href: '/dashboard' }]}>
+        <AppLayout
+            breadcrumbs={[{ title: t('nav.dashboard'), href: '/dashboard' }]}
+        >
             <Head title={t('nav.dashboard')} />
 
-            <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-8">
-                
+            <div className="space-y-8 px-4 py-8 sm:px-6 lg:px-8">
                 {/* Header */}
                 <div>
-                    <h1 className="text-3xl font-bold text-foreground">{t('nav.dashboard')}</h1>
-                    <p className="text-muted-foreground mt-2">{t('dashboard.subtitle')}</p>
+                    <h1 className="text-3xl font-bold text-foreground">
+                        {t('nav.dashboard')}
+                    </h1>
+                    <p className="mt-2 text-muted-foreground">
+                        {t('dashboard.subtitle')}
+                    </p>
                 </div>
 
                 {/* Global Metrics Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                     {/* Total Inventory */}
-                    <div className="rounded-lg border border-border p-6 bg-card">
-                        <div className="flex items-center justify-between mb-4">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('dashboard.total_animals')}</p>
-                            <BarChart3 className="w-5 h-5 text-muted-foreground" />
+                    <div className="rounded-lg border border-border bg-card p-6">
+                        <div className="mb-4 flex items-center justify-between">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">
+                                {t('dashboard.total_animals')}
+                            </p>
+                            <BarChart3 className="h-5 w-5 text-muted-foreground" />
                         </div>
-                        <p className="text-4xl font-bold text-foreground">{totalInventory}</p>
-                        <p className="text-sm text-muted-foreground mt-1">{t('dashboard.heads')}</p>
+                        <p className="text-4xl font-bold text-foreground">
+                            {totalInventory}
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            {t('dashboard.heads')}
+                        </p>
                     </div>
 
                     {/* Active Animals */}
-                    <div className="rounded-lg border border-border p-6 bg-card">
-                        <div className="flex items-center justify-between mb-4">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('dashboard.active')}</p>
-                            <CheckCircle className="w-5 h-5 text-muted-foreground" />
+                    <div className="rounded-lg border border-border bg-card p-6">
+                        <div className="mb-4 flex items-center justify-between">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">
+                                {t('dashboard.active')}
+                            </p>
+                            <CheckCircle className="h-5 w-5 text-muted-foreground" />
                         </div>
-                        <p className="text-4xl font-bold text-foreground">{activeAnimals}</p>
-                        <p className="text-sm text-muted-foreground mt-1">{totalInventory > 0 ? ((activeAnimals / totalInventory) * 100).toFixed(0) : 0}% {t('dashboard.of_total')}</p>
+                        <p className="text-4xl font-bold text-foreground">
+                            {activeAnimals}
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            {totalInventory > 0
+                                ? (
+                                      (activeAnimals / totalInventory) *
+                                      100
+                                  ).toFixed(0)
+                                : 0}
+                            % {t('dashboard.of_total')}
+                        </p>
                     </div>
 
-                    {/* Total Cost */}
-                    <div className="rounded-lg border border-border p-6 bg-card">
-                        <div className="flex items-center justify-between mb-4">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('dashboard.total_investment')}</p>
-                            <DollarSign className="w-5 h-5 text-muted-foreground" />
+                    {/* Health Costs */}
+                    <div className="rounded-lg border border-border bg-card p-6">
+                        <div className="mb-4 flex items-center justify-between">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">
+                                {t('health.vaccine')} & {t('health.treatment')}
+                            </p>
+                            <Heart className="h-5 w-5 text-muted-foreground" />
                         </div>
-                        <p className="text-3xl font-bold text-foreground">${totalFarmInvestment.toFixed(0)}</p>
-                        <p className="text-sm text-muted-foreground mt-1">${totalInventory > 0 ? (totalFarmInvestment / totalInventory).toFixed(2) : 0}/{t('dashboard.per_animal')}</p>
+                        <p className="text-3xl font-bold text-foreground">
+                            $
+                            {formatNumber(
+                                analyticsData?.total_health_costs ?? 0,
+                            )}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            $
+                            {formatNumber(
+                                analyticsData?.last_month_health_costs ?? 0,
+                            )}{' '}
+                            {t('dashboard.this_month')}
+                        </p>
                     </div>
 
-                    {/* Average Weight */}
-                    <div className="rounded-lg border border-border p-6 bg-card">
-                        <div className="flex items-center justify-between mb-4">
-                            <p className="text-xs font-medium text-muted-foreground uppercase">{t('dashboard.average_weight')}</p>
-                            <Weight className="w-5 h-5 text-muted-foreground" />
+                    {/* Feed Costs */}
+                    <div className="rounded-lg border border-border bg-card p-6">
+                        <div className="mb-4 flex items-center justify-between">
+                            <p className="text-xs font-medium text-muted-foreground uppercase">
+                                {t('feed.feed_type')} {t('dashboard.expenses')}
+                            </p>
+                            <Utensils className="h-5 w-5 text-muted-foreground" />
                         </div>
-                        <p className="text-4xl font-bold text-foreground">{averageWeight}</p>
-                        <p className="text-sm text-muted-foreground mt-1">{t('dashboard.kg_per_animal')}</p>
+                        <p className="text-3xl font-bold text-foreground">
+                            $
+                            {formatNumber(analyticsData?.total_feed_costs ?? 0)}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            $
+                            {formatNumber(
+                                analyticsData?.last_month_feed_costs ?? 0,
+                            )}{' '}
+                            {t('dashboard.this_month')}
+                        </p>
                     </div>
                 </div>
 
                 {/* Herd Composition & Quick Actions */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     {/* Gender Distribution */}
-                    <div className="lg:col-span-2 rounded-lg border border-border p-6 bg-card">
-                        <h3 className="text-lg font-bold text-foreground mb-6">{t('dashboard.herd_composition')}</h3>
+                    <div className="rounded-lg border border-border bg-card p-6 lg:col-span-2">
+                        <h3 className="mb-6 text-lg font-bold text-foreground">
+                            {t('dashboard.herd_composition')}
+                        </h3>
                         {totalInventory > 0 ? (
                             <div className="grid grid-cols-2 gap-6">
                                 <CircularProgressChart
-                                    percentage={(maleProportion / totalInventory) * 100}
+                                    percentage={
+                                        (maleProportion / totalInventory) * 100
+                                    }
                                     label={t('dashboard.males')}
                                     count={maleProportion}
                                     strokeColor="#0066cc"
                                 />
                                 <CircularProgressChart
-                                    percentage={(femaleProportion / totalInventory) * 100}
+                                    percentage={
+                                        (femaleProportion / totalInventory) *
+                                        100
+                                    }
                                     label={t('dashboard.females')}
                                     count={femaleProportion}
                                     strokeColor="#8b5cf6"
                                 />
                             </div>
                         ) : (
-                            <div className="text-center text-muted-foreground py-8">
+                            <div className="py-8 text-center text-muted-foreground">
                                 <p>{t('dashboard.no_animals_inventory')}</p>
                             </div>
                         )}
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="rounded-lg border border-border p-6 bg-card">
-                        <h3 className="text-lg font-bold text-foreground mb-4">{t('dashboard.quick_actions')}</h3>
+                    <div className="rounded-lg border border-border bg-card p-6">
+                        <h3 className="mb-4 text-lg font-bold text-foreground">
+                            {t('dashboard.quick_actions')}
+                        </h3>
                         <div className="space-y-3">
                             <button
                                 onClick={() => setOpenCreateModal(true)}
-                                className="w-full px-4 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg transition text-sm"
+                                className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
                             >
                                 {t('animals.add_new')}
                             </button>
-                            <Link 
+                            <Link
                                 href="/animals"
-                                className="block w-full px-4 py-3 border border-border text-foreground hover:bg-muted font-semibold rounded-lg transition text-center text-sm"
+                                className="block w-full rounded-lg border border-border px-4 py-3 text-center text-sm font-semibold text-foreground transition hover:bg-muted"
                             >
                                 {t('dashboard.view_all')}
                             </Link>
-                            <Link 
+                            <Link
                                 href="/analytics"
-                                className="flex w-full px-4 py-3 border border-primary/50 text-primary hover:bg-primary/5 font-semibold rounded-lg transition justify-center gap-2"
+                                className="flex w-full justify-center gap-2 rounded-lg border border-primary/50 px-4 py-3 font-semibold text-primary transition hover:bg-primary/5"
                             >
-                                <TrendingUp className="w-4 h-4" />
+                                <TrendingUp className="h-4 w-4" />
                                 {t('nav.analytics')}
                             </Link>
-                            <Link 
+                            <Link
                                 href="/reports"
-                                className="flex w-full px-4 py-3 border border-border text-foreground hover:bg-muted font-semibold rounded-lg transition justify-center gap-2"
+                                className="flex w-full justify-center gap-2 rounded-lg border border-border px-4 py-3 font-semibold text-foreground transition hover:bg-muted"
                             >
-                                <FileText className="w-4 h-4" />
+                                <FileText className="h-4 w-4" />
                                 {t('nav.reports')}
                             </Link>
                         </div>
@@ -159,24 +272,42 @@ export default function Dashboard({ animals }: Props) {
 
                 {/* Upcoming Events & Alerts */}
                 {upcomingEvents.length > 0 && (
-                    <div className="rounded-lg border border-border p-6 bg-card">
-                        <h3 className="text-lg font-bold text-foreground mb-4">{t('dashboard.upcoming_events')}</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="rounded-lg border border-border bg-card p-6">
+                        <h3 className="mb-4 text-lg font-bold text-foreground">
+                            {t('dashboard.upcoming_events')}
+                        </h3>
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             {upcomingEvents.map((event) => (
-                                <div 
-                                    key={event.id} 
-                                    className="p-4 rounded-lg border border-border hover:border-primary/50 transition"
+                                <div
+                                    key={event.id}
+                                    className="rounded-lg border border-border p-4 transition hover:border-primary/50"
                                 >
-                                    <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                                    <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                                         {event.type === 'calving' ? (
-                                            <><Heart className="w-4 h-4 text-muted-foreground" /> {t('dashboard.calving')}</>
+                                            <>
+                                                <Heart className="h-4 w-4 text-muted-foreground" />{' '}
+                                                {t('dashboard.calving')}
+                                            </>
                                         ) : (
-                                            <><Baby className="w-4 h-4 text-muted-foreground" /> {t('dashboard.insemination')}</>
+                                            <>
+                                                <Baby className="h-4 w-4 text-muted-foreground" />{' '}
+                                                {t('dashboard.insemination')}
+                                            </>
                                         )}
                                     </p>
-                                    <p className="text-lg font-bold text-foreground mt-1">{event.ear}</p>
-                                    <p className="text-xs text-muted-foreground mt-2">
-                                        {event.date.toLocaleDateString(document.documentElement.lang || 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                    <p className="mt-1 text-lg font-bold text-foreground">
+                                        {event.ear}
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        {event.date.toLocaleDateString(
+                                            document.documentElement.lang ||
+                                                'en-US',
+                                            {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric',
+                                            },
+                                        )}
                                     </p>
                                 </div>
                             ))}
@@ -185,64 +316,139 @@ export default function Dashboard({ animals }: Props) {
                 )}
 
                 {/* Recent Animals */}
-                <div className="rounded-lg border border-border p-6 bg-card overflow-hidden">
-                    <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-lg font-bold text-foreground">{t('dashboard.recent_animals')}</h3>
-                        <Link href="/animals" className="text-muted-foreground hover:text-foreground font-medium text-sm">
+                <div className="overflow-hidden rounded-lg border border-border bg-card p-6">
+                    <div className="mb-6 flex items-center justify-between">
+                        <h3 className="text-lg font-bold text-foreground">
+                            {t('dashboard.recent_animals')}
+                        </h3>
+                        <Link
+                            href="/animals"
+                            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+                        >
                             {t('dashboard.view_all')} →
                         </Link>
                     </div>
-                    
+
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="text-left font-semibold border-b-2 border-primary/20 bg-linear-to-r from-primary/5 to-transparent">
-                                    <th className="px-6 py-4 text-foreground">{t('animals.id')}</th>
-                                    <th className="px-6 py-4 text-foreground">{t('animals.sex')}</th>
-                                    <th className="px-6 py-4 text-right text-foreground">{t('dashboard.weight')}</th>
-                                    <th className="px-6 py-4 text-right text-foreground">{t('animals.cost')}</th>
-                                    <th className="px-6 py-4 text-foreground">{t('animals.status')}</th>
-                                    <th className="px-6 py-4 text-center text-foreground">{t('dashboard.details')}</th>
+                                <tr className="border-b-2 border-primary/20 bg-linear-to-r from-primary/5 to-transparent text-left font-semibold">
+                                    <th className="px-6 py-4 text-foreground">
+                                        {t('animals.id')}
+                                    </th>
+                                    <th className="px-6 py-4 text-foreground">
+                                        {t('animals.arete')}
+                                    </th>
+                                    <th className="px-6 py-4 text-foreground">
+                                        Raza
+                                    </th>
+                                    <th className="px-6 py-4 text-foreground">
+                                        {t('animals.sex')}
+                                    </th>
+                                    <th className="px-6 py-4 text-right text-foreground">
+                                        {t('dashboard.weight')}
+                                    </th>
+                                    <th className="px-6 py-4 text-right text-foreground">
+                                        {t('animals.investment')}
+                                    </th>
+                                    <th className="px-6 py-4 text-foreground">
+                                        {t('animals.status')}
+                                    </th>
+                                    <th className="px-6 py-4 text-center text-foreground">
+                                        {t('dashboard.details')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border/50">
                                 {animals.slice(0, 5).length > 0 ? (
                                     animals.slice(0, 5).map((animal) => {
-                                        const currentWeight = Number(animal.current_weight) || 0;
-                                        const birthWeight = Number(animal.birth_weight) || 0;
-                                        const totalCost = Number(animal.total_cost) || 0;
+                                        const currentWeight =
+                                            Number(animal.current_weight) || 0;
+                                        const birthWeight =
+                                            Number(animal.birth_weight) || 0;
+                                        const totalCost =
+                                            Number(animal.cached_total_cost) ||
+                                            0;
                                         return (
-                                        <tr key={animal.id} className="hover:bg-primary/3 transition-colors duration-200 border-b border-border/30">
-                                            <td className="px-6 py-5 whitespace-nowrap font-semibold text-foreground">
-                                                {animal.ear_number}
-                                            </td>
-                                            <td className="px-6 py-5 whitespace-nowrap text-muted-foreground text-lg">
-                                                {animal.sex === 'M' ? '♂' : '♀'}
-                                            </td>
-                                            <td className="px-6 py-5 whitespace-nowrap text-right font-medium text-foreground">
-                                                {currentWeight > 0 ? `${currentWeight.toFixed(0)}` : (birthWeight > 0 ? `${birthWeight.toFixed(0)}` : '—')} <span className="text-xs text-muted-foreground">kg</span>
-                                            </td>
-                                            <td className="px-6 py-5 whitespace-nowrap text-right">
-                                                <span className="inline-block px-3 py-1 rounded-full bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 font-medium text-xs">
-                                                    ${totalCost.toFixed(0)}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-5 whitespace-nowrap">
-                                                {animal.status === 'active' && <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">{t('animals.active')}</Badge>}
-                                                {animal.status === 'sold' && <Badge variant="secondary">{t('animals.sold')}</Badge>}
-                                                {animal.status === 'deceased' && <Badge variant="destructive">{t('animals.deceased')}</Badge>}
-                                            </td>
-                                            <td className="px-6 py-5 whitespace-nowrap text-center">
-                                                <Link href={`/animals/${animal.id}`} className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary hover:text-primary/80 transition-all duration-200">
-                                                    <span className="text-lg">→</span>
-                                                </Link>
-                                            </td>
-                                        </tr>
-                                    );
+                                            <tr
+                                                key={animal.id}
+                                                className="border-b border-border/30 transition-colors duration-200 hover:bg-primary/3"
+                                            >
+                                                <td className="px-6 py-5 font-semibold whitespace-nowrap text-foreground">
+                                                    #{animal.id}
+                                                </td>
+                                                <td className="px-6 py-5 font-semibold whitespace-nowrap text-foreground">
+                                                    {animal.ear_number}
+                                                </td>
+                                                <td className="px-6 py-5 text-sm whitespace-nowrap text-muted-foreground">
+                                                    {animal.breed || '—'}
+                                                </td>
+                                                <td className="px-6 py-5 text-lg whitespace-nowrap text-muted-foreground">
+                                                    {animal.sex === 'M'
+                                                        ? 'M'
+                                                        : 'F'}
+                                                </td>
+                                                <td className="px-6 py-5 text-right font-medium whitespace-nowrap text-foreground">
+                                                    {currentWeight > 0
+                                                        ? `${formatNumber(currentWeight)}`
+                                                        : birthWeight > 0
+                                                          ? `${formatNumber(birthWeight)}`
+                                                          : '—'}{' '}
+                                                    <span className="text-xs text-muted-foreground">
+                                                        kg
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-5 text-right whitespace-nowrap">
+                                                    <span className="inline-block rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-900/20 dark:text-green-400">
+                                                        $
+                                                        {formatNumber(
+                                                            totalCost,
+                                                        )}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-5 whitespace-nowrap">
+                                                    {animal.status ===
+                                                        'active' && (
+                                                        <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                                                            {t(
+                                                                'animals.active',
+                                                            )}
+                                                        </Badge>
+                                                    )}
+                                                    {animal.status ===
+                                                        'sold' && (
+                                                        <Badge variant="secondary">
+                                                            {t('animals.sold')}
+                                                        </Badge>
+                                                    )}
+                                                    {animal.status ===
+                                                        'deceased' && (
+                                                        <Badge variant="destructive">
+                                                            {t(
+                                                                'animals.deceased',
+                                                            )}
+                                                        </Badge>
+                                                    )}
+                                                </td>
+                                                <td className="px-6 py-5 text-center whitespace-nowrap">
+                                                    <Link
+                                                        href={`/animals/${animal.id}`}
+                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all duration-200 hover:bg-primary/20 hover:text-primary/80"
+                                                    >
+                                                        <span className="text-lg">
+                                                            →
+                                                        </span>
+                                                    </Link>
+                                                </td>
+                                            </tr>
+                                        );
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
+                                        <td
+                                            colSpan={6}
+                                            className="px-6 py-12 text-center text-muted-foreground"
+                                        >
                                             {t('dashboard.empty_animals')}
                                         </td>
                                     </tr>
@@ -251,10 +457,12 @@ export default function Dashboard({ animals }: Props) {
                         </table>
                     </div>
                 </div>
-
             </div>
 
-            <CreateAnimalModal open={openCreateModal} onOpenChange={setOpenCreateModal} />
+            <CreateAnimalModal
+                open={openCreateModal}
+                onOpenChange={setOpenCreateModal}
+            />
         </AppLayout>
     );
 }

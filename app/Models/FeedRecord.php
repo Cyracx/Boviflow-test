@@ -4,11 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Traits\AuditableTrait;
 
 class FeedRecord extends Model
 {
+    use AuditableTrait;
+
     protected $fillable = [
-        'animal_id', 'record_date', 'feed_type', 'quantity_kg', 'cost'
+        'animal_id',
+        'record_date',
+        'feed_type',
+        'quantity_kg',
+        'cost',
+        'created_by',
+        'updated_by',
+        'deleted_by'
     ];
 
     protected $casts = [

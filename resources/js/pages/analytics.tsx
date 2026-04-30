@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import CostAnalysisChart from '@/components/charts/CostAnalysisChart';
 import DashboardStatsWidget from '@/components/charts/DashboardStatsWidget';
 
@@ -57,46 +57,56 @@ interface AnalyticsData {
 
 export default function Analytics() {
     const { t } = useTranslation();
-    const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
+    const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(
+        null,
+    );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        const fetchAllAnalytics = async () => {
-            try {
-                setLoading(true);
-                setError(null);
-                const response = await fetch('/api/analytics/all', {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json',
-                    },
-                });
+    const fetchAllAnalytics = useCallback(async () => {
+        try {
+            setLoading(true);
+            setError(null);
+            const response = await fetch('/api/analytics/all', {
+                method: 'GET',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                },
+            });
 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-
-                const data = await response.json();
-                setAnalyticsData(data);
-            } catch (err) {
-                console.error('Error fetching analytics:', err);
-                setError(err instanceof Error ? err.message : 'Unknown error');
-            } finally {
-                setLoading(false);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
             }
-        };
 
-        fetchAllAnalytics();
+            const data = await response.json();
+            setAnalyticsData(data);
+        } catch (err) {
+            console.error('Error fetching analytics:', err);
+            setError(err instanceof Error ? err.message : 'Unknown error');
+        } finally {
+            setLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        fetchAllAnalytics();
+    }, [fetchAllAnalytics]);
+
+    const memoizedAnalyticsData = useMemo(() => analyticsData, [analyticsData]);
 
     if (loading) {
         return (
-            <AppLayout breadcrumbs={[{ title: t('nav.analytics'), href: '/analytics' }]}>
+            <AppLayout
+                breadcrumbs={[
+                    { title: t('nav.analytics'), href: '/analytics' },
+                ]}
+            >
                 <Head title={t('analytics.title')} />
-                <div className="py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center min-h-96">
-                    <p className="text-muted-foreground">{t('common.loading')}</p>
+                <div className="flex min-h-96 items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+                    <p className="text-muted-foreground">
+                        {t('common.loading')}
+                    </p>
                 </div>
             </AppLayout>
         );
@@ -104,9 +114,13 @@ export default function Analytics() {
 
     if (error) {
         return (
-            <AppLayout breadcrumbs={[{ title: t('nav.analytics'), href: '/analytics' }]}>
+            <AppLayout
+                breadcrumbs={[
+                    { title: t('nav.analytics'), href: '/analytics' },
+                ]}
+            >
                 <Head title={t('analytics.title')} />
-                <div className="py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center min-h-96">
+                <div className="flex min-h-96 items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
                     <p className="text-amber-600">Error: {error}</p>
                 </div>
             </AppLayout>
@@ -114,52 +128,92 @@ export default function Analytics() {
     }
 
     return (
-        <AppLayout breadcrumbs={[{ title: t('nav.analytics'), href: '/analytics' }]}>
+        <AppLayout
+            breadcrumbs={[{ title: t('nav.analytics'), href: '/analytics' }]}
+        >
             <Head title={t('analytics.title')} />
 
-            <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-8">
-                
+            <div className="space-y-8 px-4 py-8 sm:px-6 lg:px-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-foreground">{t('analytics.title')}</h1>
-                    <p className="text-muted-foreground mt-2">{t('analytics.description')}</p>
+                    <h1 className="text-3xl font-bold text-foreground">
+                        {t('analytics.title')}
+                    </h1>
+                    <p className="mt-2 text-muted-foreground">
+                        {t('analytics.description')}
+                    </p>
                 </div>
 
                 {/* Main Statistics */}
                 <div>
-                    <h2 className="text-2xl font-bold text-foreground mb-4">{t('analytics.general_statistics')}</h2>
-                    <DashboardStatsWidget preloadedData={analyticsData?.dashboard_stats} />
+                    <h2 className="mb-4 text-2xl font-bold text-foreground">
+                        {t('analytics.general_statistics')}
+                    </h2>
+                    <DashboardStatsWidget
+                        preloadedData={memoizedAnalyticsData?.dashboard_stats}
+                    />
                 </div>
 
                 {/* Charts Row 1 */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     {/* Species Distribution */}
-                    <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-lg font-bold text-foreground mb-4">{t('analytics.species_distribution')}</h3>
-                        <SpeciesChart preloadedData={analyticsData?.species_distribution} />
+                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
+                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
+                            {t('analytics.species_distribution')}
+                        </h3>
+                        <div className="min-w-0 flex-1 overflow-hidden">
+                            <SpeciesChart
+                                preloadedData={
+                                    memoizedAnalyticsData?.species_distribution
+                                }
+                            />
+                        </div>
                     </div>
 
                     {/* Weight Growth */}
-                    <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-lg font-bold text-foreground mb-4">{t('analytics.weight_growth')}</h3>
-                        <WeightGrowthChart preloadedData={analyticsData?.weight_growth} />
+                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
+                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
+                            {t('analytics.weight_growth')}
+                        </h3>
+                        <div className="min-w-0 flex-1 overflow-hidden">
+                            <WeightGrowthChart
+                                preloadedData={
+                                    memoizedAnalyticsData?.weight_growth
+                                }
+                            />
+                        </div>
                     </div>
                 </div>
 
                 {/* Charts Row 2 */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     {/* Cost Analysis */}
-                    <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-lg font-bold text-foreground mb-4">{t('analytics.cost_analysis')}</h3>
-                        <CostAnalysisChart preloadedData={analyticsData?.cost_analysis} />
+                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
+                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
+                            {t('analytics.cost_analysis')}
+                        </h3>
+                        <div className="min-w-0 flex-1 overflow-hidden">
+                            <CostAnalysisChart
+                                preloadedData={
+                                    memoizedAnalyticsData?.cost_analysis
+                                }
+                            />
+                        </div>
                     </div>
 
                     {/* Monthly Expenses */}
-                    <div className="rounded-lg border border-border p-6">
-                        <h3 className="text-lg font-bold text-foreground mb-4">{t('analytics.monthly_expenses')}</h3>
-                        <MonthlyExpensesChart preloadedData={analyticsData?.monthly_expenses} />
+                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
+                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
+                            {t('analytics.monthly_expenses')}
+                        </h3>
+                        <div className="min-w-0 flex-1 overflow-hidden">
+                            <MonthlyExpensesChart
+                                preloadedData={
+                                    memoizedAnalyticsData?.monthly_expenses
+                                }
+                            />
+                        </div>
                     </div>
                 </div>
-
             </div>
         </AppLayout>
     );

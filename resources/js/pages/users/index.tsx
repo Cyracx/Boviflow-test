@@ -22,6 +22,7 @@ import AppLayout from '@/layouts/app-layout';
 interface User {
     id: number;
     name: string;
+    last_name: string | null;
     email: string;
     role: 'admin' | 'user';
     status: 'online' | 'offline' | 'away';
@@ -39,11 +40,15 @@ export default function UsersIndex() {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-    const [userToDelete, setUserToDelete] = useState<{ id: number; name: string } | null>(null);
+    const [userToDelete, setUserToDelete] = useState<{
+        id: number;
+        name: string;
+    } | null>(null);
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [formData, setFormData] = useState({
         name: '',
+        last_name: '',
         email: '',
         password: '',
         role: 'user' as const,
@@ -71,7 +76,13 @@ export default function UsersIndex() {
 
         router.post(route('users.store'), formData, {
             onSuccess: () => {
-                setFormData({ name: '', email: '', password: '', role: 'user' });
+                setFormData({
+                    name: '',
+                    last_name: '',
+                    email: '',
+                    password: '',
+                    role: 'user',
+                });
                 setIsOpen(false);
                 addToast({
                     message: t('common.success'),
@@ -103,7 +114,13 @@ export default function UsersIndex() {
             onSuccess: () => {
                 setEditingUser(null);
                 setIsEditOpen(false);
-                setFormData({ name: '', email: '', password: '', role: 'user' });
+                setFormData({
+                    name: '',
+                    last_name: '',
+                    email: '',
+                    password: '',
+                    role: 'user',
+                });
                 addToast({
                     message: t('common.success'),
                     type: 'success',
@@ -145,13 +162,24 @@ export default function UsersIndex() {
             onError: (errors: Record<string, string | string[]>) => {
                 let errorMessage = t('common.error');
                 if (errors.error) {
-                    const error = Array.isArray(errors.error) ? errors.error[0] : errors.error;
+                    const error = Array.isArray(errors.error)
+                        ? errors.error[0]
+                        : errors.error;
                     // Translate error messages
-                    if (error.includes('users.cannot_delete_own_account') || error.includes('cannot_delete_own_account')) {
+                    if (
+                        error.includes('users.cannot_delete_own_account') ||
+                        error.includes('cannot_delete_own_account')
+                    ) {
                         errorMessage = t('users.cannot_delete_own_account');
-                    } else if (error.includes('users.user_protected_from_deletion') || error.includes('user_protected_from_deletion')) {
+                    } else if (
+                        error.includes('users.user_protected_from_deletion') ||
+                        error.includes('user_protected_from_deletion')
+                    ) {
                         errorMessage = t('users.user_protected_from_deletion');
-                    } else if (error.includes('users.user_deletion_failed') || error.includes('user_deletion_failed')) {
+                    } else if (
+                        error.includes('users.user_deletion_failed') ||
+                        error.includes('user_deletion_failed')
+                    ) {
                         errorMessage = t('users.user_deletion_failed');
                     } else {
                         errorMessage = error;
@@ -175,6 +203,7 @@ export default function UsersIndex() {
         setEditingUser(user);
         setFormData({
             name: user.name,
+            last_name: user.last_name || '',
             email: user.email,
             password: '',
             role: user.role,
@@ -188,7 +217,9 @@ export default function UsersIndex() {
             return (
                 <div className="flex items-center gap-2">
                     <span className="inline-block h-2 w-2 rounded-full bg-green-500"></span>
-                    <Badge className="bg-green-100 text-green-800">{t('users.online')}</Badge>
+                    <Badge className="bg-green-100 text-green-800">
+                        {t('users.online')}
+                    </Badge>
                 </div>
             );
         } else {
@@ -203,7 +234,7 @@ export default function UsersIndex() {
 
     const getLastActivityText = (lastActivityAt: string | null) => {
         if (!lastActivityAt) return t('time.never');
-        
+
         const date = new Date(lastActivityAt);
         const now = new Date();
         const diffMs = now.getTime() - date.getTime();
@@ -221,7 +252,7 @@ export default function UsersIndex() {
         <AppLayout>
             <Head title={t('users.title')} />
 
-            <div className="py-8 px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-3xl font-bold text-foreground">
@@ -237,14 +268,18 @@ export default function UsersIndex() {
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader>
-                                <DialogTitle>{t('users.new_user_form')}</DialogTitle>
+                                <DialogTitle>
+                                    {t('users.new_user_form')}
+                                </DialogTitle>
                                 <DialogDescription>
                                     {t('users.form_description')}
                                 </DialogDescription>
                             </DialogHeader>
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="name">{t('users.form_name')}</Label>
+                                    <Label htmlFor="name">
+                                        {t('users.form_name')}
+                                    </Label>
                                     <Input
                                         id="name"
                                         type="text"
@@ -264,7 +299,33 @@ export default function UsersIndex() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="email">{t('users.form_email')}</Label>
+                                    <Label htmlFor="last_name">
+                                        {t('users.form_last_name')}
+                                    </Label>
+                                    <Input
+                                        id="last_name"
+                                        type="text"
+                                        value={formData.last_name}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                last_name: e.target.value,
+                                            })
+                                        }
+                                        placeholder="Doe"
+                                        disabled={processing}
+                                    />
+                                    {errors.last_name && (
+                                        <InputError
+                                            message={errors.last_name}
+                                        />
+                                    )}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="email">
+                                        {t('users.form_email')}
+                                    </Label>
                                     <Input
                                         id="email"
                                         type="email"
@@ -284,7 +345,9 @@ export default function UsersIndex() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="password">{t('users.form_password')}</Label>
+                                    <Label htmlFor="password">
+                                        {t('users.form_password')}
+                                    </Label>
                                     <Input
                                         id="password"
                                         type="password"
@@ -305,7 +368,7 @@ export default function UsersIndex() {
 
                                 <div className="space-y-2">
                                     <Label>{t('users.form_role')}</Label>
-                                    <div className="flex gap-2">
+                                    <div className="grid grid-cols-3 gap-2">
                                         <Button
                                             type="button"
                                             variant={
@@ -319,10 +382,26 @@ export default function UsersIndex() {
                                                     role: 'user',
                                                 })
                                             }
-                                            className="flex-1"
                                             disabled={processing}
                                         >
                                             {t('users.user')}
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant={
+                                                formData.role === 'veterinarian'
+                                                    ? 'default'
+                                                    : 'outline'
+                                            }
+                                            onClick={() =>
+                                                setFormData({
+                                                    ...formData,
+                                                    role: 'veterinarian',
+                                                })
+                                            }
+                                            disabled={processing}
+                                        >
+                                            {t('users.veterinarian')}
                                         </Button>
                                         <Button
                                             type="button"
@@ -337,7 +416,6 @@ export default function UsersIndex() {
                                                     role: 'admin',
                                                 })
                                             }
-                                            className="flex-1"
                                             disabled={processing}
                                         >
                                             {t('users.admin')}
@@ -356,7 +434,9 @@ export default function UsersIndex() {
                                     {processing ? (
                                         <>
                                             <Spinner />
-                                            <span className="ml-2">{t('common.loading')}</span>
+                                            <span className="ml-2">
+                                                {t('common.loading')}
+                                            </span>
                                         </>
                                     ) : (
                                         t('buttons.create')
@@ -378,7 +458,9 @@ export default function UsersIndex() {
                         </DialogHeader>
                         <form onSubmit={handleEditSubmit} className="space-y-4">
                             <div className="space-y-2">
-                                <Label htmlFor="edit-name">{t('users.form_name')}</Label>
+                                <Label htmlFor="edit-name">
+                                    {t('users.form_name')}
+                                </Label>
                                 <Input
                                     id="edit-name"
                                     type="text"
@@ -398,7 +480,33 @@ export default function UsersIndex() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="edit-email">{t('users.form_email')}</Label>
+                                {' '}
+                                <Label htmlFor="edit-last_name">
+                                    {t('users.form_last_name')}
+                                </Label>
+                                <Input
+                                    id="edit-last_name"
+                                    type="text"
+                                    value={formData.last_name}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            last_name: e.target.value,
+                                        })
+                                    }
+                                    placeholder="Doe"
+                                    disabled={processing}
+                                />
+                                {errors.last_name && (
+                                    <InputError message={errors.last_name} />
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                {' '}
+                                <Label htmlFor="edit-email">
+                                    {t('users.form_email')}
+                                </Label>
                                 <Input
                                     id="edit-email"
                                     type="email"
@@ -418,7 +526,9 @@ export default function UsersIndex() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="edit-password">{t('user_edit.new_password_optional')}</Label>
+                                <Label htmlFor="edit-password">
+                                    {t('user_edit.new_password_optional')}
+                                </Label>
                                 <Input
                                     id="edit-password"
                                     type="password"
@@ -442,7 +552,7 @@ export default function UsersIndex() {
 
                             <div className="space-y-2">
                                 <Label>{t('users.form_role')}</Label>
-                                <div className="flex gap-2">
+                                <div className="grid grid-cols-3 gap-2">
                                     <Button
                                         type="button"
                                         variant={
@@ -456,10 +566,26 @@ export default function UsersIndex() {
                                                 role: 'user',
                                             })
                                         }
-                                        className="flex-1"
                                         disabled={processing}
                                     >
                                         {t('users.user')}
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant={
+                                            formData.role === 'veterinarian'
+                                                ? 'default'
+                                                : 'outline'
+                                        }
+                                        onClick={() =>
+                                            setFormData({
+                                                ...formData,
+                                                role: 'veterinarian',
+                                            })
+                                        }
+                                        disabled={processing}
+                                    >
+                                        {t('users.veterinarian')}
                                     </Button>
                                     <Button
                                         type="button"
@@ -474,7 +600,6 @@ export default function UsersIndex() {
                                                 role: 'admin',
                                             })
                                         }
-                                        className="flex-1"
                                         disabled={processing}
                                     >
                                         {t('users.admin')}
@@ -485,7 +610,7 @@ export default function UsersIndex() {
                                 )}
                             </div>
 
-                            <div className="flex gap-2 justify-end">
+                            <div className="flex justify-end gap-2">
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -494,14 +619,13 @@ export default function UsersIndex() {
                                 >
                                     {t('buttons.cancel')}
                                 </Button>
-                                <Button
-                                    type="submit"
-                                    disabled={processing}
-                                >
+                                <Button type="submit" disabled={processing}>
                                     {processing ? (
                                         <>
                                             <Spinner />
-                                            <span className="ml-2">{t('common.loading')}</span>
+                                            <span className="ml-2">
+                                                {t('common.loading')}
+                                            </span>
                                         </>
                                     ) : (
                                         t('buttons.save')
@@ -544,10 +668,10 @@ export default function UsersIndex() {
                             {users.map((user) => (
                                 <tr
                                     key={user.id}
-                                    className="hover:bg-muted/50 transition-colors"
+                                    className="transition-colors hover:bg-muted/50"
                                 >
                                     <td className="px-6 py-4 text-sm font-medium">
-                                        {user.name}
+                                        {user.name} {user.last_name}
                                     </td>
                                     <td className="px-6 py-4 text-sm text-muted-foreground">
                                         {user.email}
@@ -556,7 +680,9 @@ export default function UsersIndex() {
                                         {getStatusBadge(user)}
                                     </td>
                                     <td className="px-6 py-4 text-sm text-muted-foreground">
-                                        {getLastActivityText(user.last_activity_at)}
+                                        {getLastActivityText(
+                                            user.last_activity_at,
+                                        )}
                                     </td>
                                     <td className="px-6 py-4 text-sm">
                                         <Badge
@@ -573,10 +699,10 @@ export default function UsersIndex() {
                                     </td>
                                     <td className="px-6 py-4 text-sm text-muted-foreground">
                                         {new Date(
-                                            user.created_at
+                                            user.created_at,
                                         ).toLocaleDateString('en-US')}
                                     </td>
-                                    <td className="px-6 py-4 text-right space-x-2">
+                                    <td className="space-x-2 px-6 py-4 text-right">
                                         <Button
                                             variant="outline"
                                             size="sm"
@@ -587,7 +713,9 @@ export default function UsersIndex() {
                                         <Button
                                             variant="destructive"
                                             size="sm"
-                                            onClick={() => handleDelete(user.id, user.name)}
+                                            onClick={() =>
+                                                handleDelete(user.id, user.name)
+                                            }
                                         >
                                             {t('users.delete')}
                                         </Button>
@@ -599,7 +727,7 @@ export default function UsersIndex() {
                 </div>
 
                 {users.length === 0 && (
-                    <div className="rounded-lg border border-border border-dashed p-8 text-center">
+                    <div className="rounded-lg border border-dashed border-border p-8 text-center">
                         <p className="text-muted-foreground">
                             {t('users.no_users')}
                         </p>
@@ -611,12 +739,19 @@ export default function UsersIndex() {
             <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>{t('users.confirm_delete_title') || 'Confirmar eliminación'}</DialogTitle>
+                        <DialogTitle>
+                            {t('users.confirm_delete_title') ||
+                                'Confirmar eliminación'}
+                        </DialogTitle>
                     </DialogHeader>
                     <DialogDescription>
-                        {userToDelete && t('users.confirm_delete').replace('{{name}}', userToDelete.name)}
+                        {userToDelete &&
+                            t('users.confirm_delete').replace(
+                                '{{name}}',
+                                userToDelete.name,
+                            )}
                     </DialogDescription>
-                    <div className="flex gap-3 justify-end">
+                    <div className="flex justify-end gap-3">
                         <Button
                             variant="outline"
                             onClick={() => {
@@ -632,7 +767,9 @@ export default function UsersIndex() {
                             onClick={confirmDelete}
                             disabled={processing}
                         >
-                            {processing ? t('common.loading') : t('users.delete')}
+                            {processing
+                                ? t('common.loading')
+                                : t('users.delete')}
                         </Button>
                     </div>
                 </DialogContent>

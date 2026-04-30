@@ -21,6 +21,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'last_name',
         'email',
         'password',
         'role',
@@ -28,7 +29,10 @@ class User extends Authenticatable
         'protected_from_deletion',
         'locale',
         'last_activity_at',
-        'current_ip',
+        'email_verified_at',
+        'access_token',
+        'can_access',
+        // current_ip NUNCA debe ser mass assignable por seguridad
     ];
 
     /**
@@ -77,9 +81,9 @@ class User extends Authenticatable
      */
     public function isOnline(): bool
     {
-        return $this->status === 'online' && 
-               $this->last_activity_at && 
-               $this->last_activity_at->greaterThan(now()->subMinutes(5));
+        return $this->status === 'online' &&
+            $this->last_activity_at &&
+            $this->last_activity_at->greaterThan(now()->subMinutes(5));
     }
 
     /**

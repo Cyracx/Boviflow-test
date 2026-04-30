@@ -9,8 +9,11 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Auth\Events\Authenticated;
+use Illuminate\Support\Facades\Event;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +33,21 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.env') === 'production') {
             URL::forceScheme('https');
         }
+
+        // Registrar namespace para vistas de email
+        View::addNamespace('mail', resource_path('views/mail'));
+
+        // Validar acceso de usuario al autenticarse
+        Event::listen(Authenticated::class, function (Authenticated $event) {
+            if ($event->user && !$event->user->can_access) {
+                \Illuminate\Support\Facades\Auth::logout();
+                throw new \Symfony\Component\HttpKernel\Exception\HttpException(
+                    403,
+                    'Tu acceso aún no ha sido confirmado. Por favor, confirma el enlace enviado a tu correo electrónico.'
+                );
+            }
+        });
+
         $this->registerPolicies();
         $this->configureDefaults();
     }
@@ -53,14 +71,15 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
+        Password::defaults(
+            fn(): ?Password => app()->isProduction()
+                ? Password::min(12)
                 ->mixedCase()
                 ->letters()
                 ->numbers()
                 ->symbols()
                 ->uncompromised()
-            : null
+                : null
         );
     }
 }

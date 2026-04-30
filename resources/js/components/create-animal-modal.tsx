@@ -20,12 +20,17 @@ interface CreateAnimalModalProps {
     onOpenChange: (open: boolean) => void;
 }
 
-export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalModalProps) {
+export default function CreateAnimalModal({
+    open,
+    onOpenChange,
+}: CreateAnimalModalProps) {
     const { t } = useTranslation();
     const { data, setData, post, processing, errors, reset } = useForm({
         ear_number: '',
         sex: 'M',
+        breed: '',
         birth_date: '',
+        entry_date: '',
         birth_weight: '',
         weaning_weight: '',
         one_year_weight: '',
@@ -62,12 +67,16 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
-                            <Label htmlFor="ear_number">{t('animals.ear_number')}</Label>
+                            <Label htmlFor="ear_number">
+                                {t('animals.ear_number')}
+                            </Label>
                             <Input
                                 id="ear_number"
                                 type="text"
                                 value={data.ear_number}
-                                onChange={e => setData('ear_number', e.target.value)}
+                                onChange={(e) =>
+                                    setData('ear_number', e.target.value)
+                                }
                                 required
                                 placeholder="e.g., B-001"
                                 disabled={processing}
@@ -81,26 +90,45 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                             <Label htmlFor="sex">{t('animals.sex')}</Label>
                             <select
                                 id="sex"
-                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                                 value={data.sex}
-                                onChange={e => setData('sex', e.target.value)}
+                                onChange={(e) => setData('sex', e.target.value)}
                                 disabled={processing}
                             >
-                                <option value="M">♂ {t('health.male')}</option>
-                                <option value="F">♀ {t('health.female')}</option>
+                                <option value="M">{t('health.male')}</option>
+                                <option value="F">{t('health.female')}</option>
                             </select>
-                            {errors.sex && (
-                                <InputError message={errors.sex} />
+                            {errors.sex && <InputError message={errors.sex} />}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="breed">{t('animals.breed')}</Label>
+                            <Input
+                                id="breed"
+                                type="text"
+                                value={data.breed || ''}
+                                onChange={(e) =>
+                                    setData('breed', e.target.value)
+                                }
+                                placeholder="e.g., Angus, Brahman"
+                                disabled={processing}
+                            />
+                            {errors.breed && (
+                                <InputError message={errors.breed} />
                             )}
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="birth_date">{t('animals.birth_date')}</Label>
+                            <Label htmlFor="birth_date">
+                                {t('animals.birth_date')}
+                            </Label>
                             <Input
                                 id="birth_date"
                                 type="date"
                                 value={data.birth_date}
-                                onChange={e => setData('birth_date', e.target.value)}
+                                onChange={(e) =>
+                                    setData('birth_date', e.target.value)
+                                }
                                 required
                                 disabled={processing}
                             />
@@ -108,13 +136,36 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                                 <InputError message={errors.birth_date} />
                             )}
                         </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="entry_date">
+                                {t('animals.entry_date')}
+                            </Label>
+                            <Input
+                                id="entry_date"
+                                type="date"
+                                value={data.entry_date}
+                                onChange={(e) =>
+                                    setData('entry_date', e.target.value)
+                                }
+                                disabled={processing}
+                            />
+                            {errors.entry_date && (
+                                <InputError message={errors.entry_date} />
+                            )}
+                        </div>
                     </div>
 
                     <div>
-                        <Label className="mb-3 block">{t('animals.weight_records')}</Label>
+                        <Label className="mb-3 block">
+                            {t('animals.weight_records')}
+                        </Label>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="birth_weight" className="text-xs">
+                                <Label
+                                    htmlFor="birth_weight"
+                                    className="text-xs"
+                                >
                                     {t('animals.at_birth')}
                                 </Label>
                                 <Input
@@ -122,7 +173,9 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                                     type="number"
                                     step="0.01"
                                     value={data.birth_weight}
-                                    onChange={e => setData('birth_weight', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('birth_weight', e.target.value)
+                                    }
                                     required
                                     placeholder="0.00"
                                     disabled={processing}
@@ -133,7 +186,10 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="weaning_weight" className="text-xs">
+                                <Label
+                                    htmlFor="weaning_weight"
+                                    className="text-xs"
+                                >
                                     {t('animals_extra.at_weaning')}
                                 </Label>
                                 <Input
@@ -141,17 +197,27 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                                     type="number"
                                     step="0.01"
                                     value={data.weaning_weight}
-                                    onChange={e => setData('weaning_weight', e.target.value)}
+                                    onChange={(e) =>
+                                        setData(
+                                            'weaning_weight',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="0.00"
                                     disabled={processing}
                                 />
                                 {errors.weaning_weight && (
-                                    <InputError message={errors.weaning_weight} />
+                                    <InputError
+                                        message={errors.weaning_weight}
+                                    />
                                 )}
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="one_year_weight" className="text-xs">
+                                <Label
+                                    htmlFor="one_year_weight"
+                                    className="text-xs"
+                                >
                                     {t('animals_extra.at_one_year')}
                                 </Label>
                                 <Input
@@ -159,17 +225,27 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                                     type="number"
                                     step="0.01"
                                     value={data.one_year_weight}
-                                    onChange={e => setData('one_year_weight', e.target.value)}
+                                    onChange={(e) =>
+                                        setData(
+                                            'one_year_weight',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="0.00"
                                     disabled={processing}
                                 />
                                 {errors.one_year_weight && (
-                                    <InputError message={errors.one_year_weight} />
+                                    <InputError
+                                        message={errors.one_year_weight}
+                                    />
                                 )}
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="current_weight" className="text-xs">
+                                <Label
+                                    htmlFor="current_weight"
+                                    className="text-xs"
+                                >
                                     {t('animals_extra.current')}
                                 </Label>
                                 <Input
@@ -177,29 +253,43 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                                     type="number"
                                     step="0.01"
                                     value={data.current_weight}
-                                    onChange={e => setData('current_weight', e.target.value)}
+                                    onChange={(e) =>
+                                        setData(
+                                            'current_weight',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="0.00"
                                     disabled={processing}
                                 />
                                 {errors.current_weight && (
-                                    <InputError message={errors.current_weight} />
+                                    <InputError
+                                        message={errors.current_weight}
+                                    />
                                 )}
                             </div>
                         </div>
                     </div>
 
                     <div>
-                        <Label className="mb-3 block">{t('reproductive.title')}</Label>
+                        <Label className="mb-3 block">
+                            {t('reproductive.title')}
+                        </Label>
                         <div className="grid grid-cols-3 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="mating_date" className="text-xs">
+                                <Label
+                                    htmlFor="mating_date"
+                                    className="text-xs"
+                                >
                                     {t('animals.mating')}
                                 </Label>
                                 <Input
                                     id="mating_date"
                                     type="date"
                                     value={data.mating_date}
-                                    onChange={e => setData('mating_date', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('mating_date', e.target.value)
+                                    }
                                     disabled={processing}
                                 />
                                 {errors.mating_date && (
@@ -208,30 +298,45 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="insemination_date" className="text-xs">
+                                <Label
+                                    htmlFor="insemination_date"
+                                    className="text-xs"
+                                >
                                     {t('animals.insemination')}
                                 </Label>
                                 <Input
                                     id="insemination_date"
                                     type="date"
                                     value={data.insemination_date}
-                                    onChange={e => setData('insemination_date', e.target.value)}
+                                    onChange={(e) =>
+                                        setData(
+                                            'insemination_date',
+                                            e.target.value,
+                                        )
+                                    }
                                     disabled={processing}
                                 />
                                 {errors.insemination_date && (
-                                    <InputError message={errors.insemination_date} />
+                                    <InputError
+                                        message={errors.insemination_date}
+                                    />
                                 )}
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="calving_date" className="text-xs">
+                                <Label
+                                    htmlFor="calving_date"
+                                    className="text-xs"
+                                >
                                     {t('animals.calving')}
                                 </Label>
                                 <Input
                                     id="calving_date"
                                     type="date"
                                     value={data.calving_date}
-                                    onChange={e => setData('calving_date', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('calving_date', e.target.value)
+                                    }
                                     disabled={processing}
                                 />
                                 {errors.calving_date && (
@@ -242,17 +347,23 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="status">{t('animals_extra.status')}</Label>
+                        <Label htmlFor="status">
+                            {t('animals_extra.status')}
+                        </Label>
                         <select
                             id="status"
-                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                             value={data.status}
-                            onChange={e => setData('status', e.target.value)}
+                            onChange={(e) => setData('status', e.target.value)}
                             disabled={processing}
                         >
-                            <option value="active">✓ {t('animals.active')}</option>
+                            <option value="active">
+                                {t('animals.active')}
+                            </option>
                             <option value="sold">$ {t('animals.sold')}</option>
-                            <option value="deceased">⨯ {t('animals.deceased')}</option>
+                            <option value="deceased">
+                                ⨯ {t('animals.deceased')}
+                            </option>
                         </select>
                         {errors.status && (
                             <InputError message={errors.status} />
@@ -267,7 +378,9 @@ export default function CreateAnimalModal({ open, onOpenChange }: CreateAnimalMo
                         {processing ? (
                             <>
                                 <Spinner />
-                                <span className="ml-2">{t('common.saving')}</span>
+                                <span className="ml-2">
+                                    {t('common.saving')}
+                                </span>
                             </>
                         ) : (
                             t('buttons.create')

@@ -6,6 +6,7 @@ import '../css/app.css';
 import { initializeTheme } from './hooks/use-appearance';
 import { TranslationProvider } from './contexts/translation-context';
 import { ToastProvider } from './contexts/toast-context';
+import { AlertsContextProvider } from './contexts/alerts-context';
 import './lib/route'; // Initialize route helper
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -27,9 +28,14 @@ createInertiaApp({
 
         root.render(
             <StrictMode>
-                <TranslationProvider initialTranslations={translations} initialLocale={locale}>
+                <TranslationProvider
+                    initialTranslations={translations}
+                    initialLocale={locale}
+                >
                     <ToastProvider>
-                        <App {...props} />
+                        <AlertsContextProvider>
+                            <App {...props} />
+                        </AlertsContextProvider>
                     </ToastProvider>
                 </TranslationProvider>
             </StrictMode>,

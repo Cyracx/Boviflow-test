@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'ycloud' => [
+        'api_key' => env('YCLOUD_API_KEY'),
+        'whatsapp_number' => env('YCLOUD_WHATSAPP_NUMBER'),
+    ],
+
+    'onesignal' => [
+        'api_key' => env('ONESIGNAL_API_KEY'),
+        'app_id' => env('ONESIGNAL_APP_ID'),
+    ],
+
 ];

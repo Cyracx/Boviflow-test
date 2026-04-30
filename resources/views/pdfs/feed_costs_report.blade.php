@@ -1,225 +1,259 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
+
 <head>
     <meta charset="UTF-8">
-    <title>Feed Costs Report</title>
+    <title>Supply Costs Report</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #111827;
             margin: 0;
             padding: 20px;
-            color: #333;
+            line-height: 1.4;
         }
+
         .header {
-            text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 3px solid #2d5016;
+            width: 100%;
+            border-bottom: 2px solid #111827;
             padding-bottom: 15px;
+            margin-bottom: 30px;
         }
-        .header h1 {
-            margin: 0;
-            color: #2d5016;
-            font-size: 28px;
-        }
-        .header p {
-            margin: 5px 0;
-            color: #666;
-        }
-        .period-info {
-            background: #f5f5f5;
-            padding: 10px;
-            margin-bottom: 20px;
-            border-left: 4px solid #2d5016;
-        }
-        .period-info p {
-            margin: 3px 0;
-            font-size: 13px;
-        }
-        .section-title {
-            font-size: 16px;
+
+        .report-title {
+            font-size: 20pt;
             font-weight: bold;
-            color: #fff;
-            background: #2d5016;
-            padding: 10px;
-            margin-top: 20px;
-            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+            color: #000;
         }
-        table {
+
+        .report-subtitle {
+            font-size: 11pt;
+            color: #4b5563;
+            margin: 5px 0 0 0;
+        }
+
+        .meta-table {
+            width: 100%;
+            margin-top: 15px;
+            font-size: 9pt;
+            color: #374151;
+        }
+
+        .meta-table td {
+            padding: 2px 0;
+        }
+
+        .metrics-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
-            font-size: 12px;
+            margin-bottom: 35px;
+            border-top: 1px solid #111827;
+            border-bottom: 1px solid #111827;
         }
-        th {
-            background: #e8f0df;
-            color: #2d5016;
-            padding: 10px;
+
+        .metrics-table td {
+            width: 33.33%;
+            padding: 15px;
+            text-align: center;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .metrics-table td:last-child {
+            border-right: none;
+        }
+
+        .metric-label {
+            font-size: 8pt;
+            text-transform: uppercase;
+            color: #6b7280;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 16pt;
+            color: #000;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 10pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            padding-bottom: 5px;
+            margin: 0 0 15px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+            font-size: 9pt;
+        }
+
+        .data-table th {
+            border-bottom: 2px solid #111827;
+            padding: 8px 5px;
             text-align: left;
             font-weight: bold;
-            border-bottom: 2px solid #2d5016;
-        }
-        td {
-            padding: 8px;
-            border-bottom: 1px solid #ddd;
-        }
-        tr:nth-child(even) {
-            background: #f9f9f9;
-        }
-        .text-right {
-            text-align: right;
-        }
-        .text-center {
-            text-align: center;
-        }
-        .total-row {
-            background: #e8f0df !important;
-            font-weight: bold;
-        }
-        .highlight {
-            color: #2d5016;
-        }
-        .summary-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-            margin: 20px 0;
-        }
-        .summary-box {
-            background: #e8f0df;
-            padding: 15px;
-            border-radius: 4px;
-            border-left: 4px solid #2d5016;
-            text-align: center;
-        }
-        .summary-label {
-            font-size: 12px;
-            color: #666;
             text-transform: uppercase;
+            font-size: 8pt;
+            color: #000;
         }
-        .summary-value {
-            font-size: 22px;
+
+        .data-table td {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 8px 5px;
+            vertical-align: top;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        .total-row td {
             font-weight: bold;
-            color: #2d5016;
-            margin-top: 8px;
+            border-top: 2px solid #111827;
+            border-bottom: 2px solid #111827;
+            color: #000;
+            background-color: #f9fafb;
         }
+
         .footer {
-            margin-top: 30px;
-            padding-top: 15px;
-            border-top: 1px solid #ddd;
-            text-align: center;
-            font-size: 11px;
-            color: #999;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 10px;
+            font-size: 8pt;
+            color: #6b7280;
+            text-align: left;
         }
     </style>
 </head>
+
 <body>
     <div class="header">
-        <h1>SUPPLY COSTS REPORT</h1>
-        <p>Feed Spending Analysis</p>
+        <h1 class="report-title">Supply Costs Report</h1>
+        <p class="report-subtitle">Feed Spending Analysis</p>
+        <table class="meta-table">
+            <tr>
+                <td><strong>Period:</strong> {{ $startDate->format('d/m/Y') }} - {{ $endDate->format('d/m/Y') }}</td>
+                <td class="text-right"><strong>Duration:</strong> {{ $period === 'week' ? '1 Week' : ($period === 'month' ? '1 Month' : ($period === 'quarter' ? '1 Quarter' : '1 Year')) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Generation Date:</strong> {{ now()->format('d/m/Y H:i') }}</td>
+                <td class="text-right"><strong>System:</strong> Boviflow Core</td>
+            </tr>
+        </table>
     </div>
 
-    <div class="period-info">
-        <p><strong>Period:</strong> {{ $startDate->format('d/m/Y') }} - {{ $endDate->format('d/m/Y') }}</p>
-        <p><strong>Duration:</strong> {{ $period === 'week' ? '1 Week' : ($period === 'month' ? '1 Month' : ($period === 'quarter' ? '1 Quarter' : '1 Year')) }}</p>
-        <p><strong>Generation Date:</strong> {{ now()->format('d/m/Y H:i') }}</p>
-    </div>
+    <table class="metrics-table">
+        <tr>
+            <td>
+                <div class="metric-label">Total Cost</div>
+                <div class="metric-value">${{ number_format($totalCost, 2) }} MXN</div>
+            </td>
+            <td>
+                <div class="metric-label">Total Quantity</div>
+                <div class="metric-value">{{ number_format($totalQuantity, 2) }} kg</div>
+            </td>
+            <td>
+                <div class="metric-label">Average Unit Cost</div>
+                <div class="metric-value">${{ number_format($totalCost / max($totalQuantity, 1), 2) }}/kg MXN</div>
+            </td>
+        </tr>
+    </table>
 
-    <div class="summary-grid">
-        <div class="summary-box">
-            <div class="summary-label">Total Cost</div>
-            <div class="summary-value">${{ number_format($totalCost, 2) }}</div>
-        </div>
-        <div class="summary-box">
-            <div class="summary-label">Total Quantity (kg)</div>
-            <div class="summary-value">{{ number_format($totalQuantity, 2) }}</div>
-        </div>
-        <div class="summary-box">
-            <div class="summary-label">Unit Cost</div>
-            <div class="summary-value">${{ number_format($totalCost / max($totalQuantity, 1), 2) }}/kg</div>
-        </div>
-    </div>
-
-    <div class="section-title">COSTS BY ANIMAL</div>
-    <table>
+    <h2 class="section-title">Costs By Animal</h2>
+    <table class="data-table">
         <thead>
             <tr>
-                <th>Animal Ear Number</th>
+                <th>Arete</th>
+                <th>Breed</th>
+                <th>Status / Sex</th>
                 <th class="text-right">Records</th>
                 <th class="text-right">Quantity (kg)</th>
-                <th class="text-right">Total Cost</th>
                 <th class="text-right">Cost/kg</th>
-                <th class="text-right">% of Total</th>
+                <th class="text-right">Total Cost</th>
+                <th class="text-right">% Share</th>
             </tr>
         </thead>
         <tbody>
             @forelse($costsByAnimal as $item)
             <tr>
-                <td>
-                    <strong>{{ $item['animal']->ear_number }}</strong>
-                    <br>
-                    <small style="color: #666;">{{ ucfirst($item['animal']->sex) }} - {{ $item['animal']->status }}</small>
-                </td>
-                <td style="text-align: right;">{{ $item['records_count'] }}</td>
-                <td style="text-align: right;">{{ number_format($item['total_quantity'], 2) }}</td>
-                <td style="text-align: right;"><span class="highlight">${{ number_format($item['total_cost'], 2) }}</span></td>
-                <td style="text-align: right;">${{ number_format($item['average_cost_per_kg'], 2) }}</td>
-                <td style="text-align: right;">{{ number_format(($item['total_cost'] / $totalCost) * 100, 1) }}%</td>
+                <td><strong>{{ $item['animal']->ear_number }}</strong></td>
+                <td>{{ $item['animal']->breed ?? '—' }}</td>
+                <td>{{ ucfirst($item['animal']->sex) }} - {{ $item['animal']->status }}</td>
+                <td class="text-right">{{ $item['records_count'] }}</td>
+                <td class="text-right">{{ number_format($item['total_quantity'], 2) }}</td>
+                <td class="text-right">${{ number_format($item['average_cost_per_kg'], 2) }}/kg MXN</td>
+                <td class="text-right"><strong>${{ number_format($item['total_cost'], 2) }} MXN</strong></td>
+                <td class="text-right">{{ number_format(($item['total_cost'] / $totalCost) * 100, 1) }}%</td>
             </tr>
             @empty
             <tr>
-                <td colspan="6" style="text-align: center;">No feeding records for the selected period</td>
+                <td colspan="8" class="text-center" style="padding: 20px; color: #6b7280;">No feeding records for the selected period</td>
             </tr>
             @endforelse
             @if($costsByAnimal->count() > 0)
             <tr class="total-row">
-                <td><strong>TOTAL</strong></td>
-                <td style="text-align: right;">{{ $costsByAnimal->sum('records_count') }}</td>
-                <td style="text-align: right;"><strong>{{ number_format($totalQuantity, 2) }}</strong></td>
-                <td style="text-align: right;"><strong>${{ number_format($totalCost, 2) }}</strong></td>
-                <td style="text-align: right;"><strong>${{ number_format($totalCost / max($totalQuantity, 1), 2) }}</strong></td>
-                <td style="text-align: right;"><strong>100%</strong></td>
+                <td colspan="2">TOTAL</td>
+                <td class="text-right">{{ $costsByAnimal->sum('records_count') }}</td>
+                <td class="text-right">{{ number_format($totalQuantity, 2) }}</td>
+                <td class="text-right">${{ number_format($totalCost / max($totalQuantity, 1), 2) }} MXN/kg</td>
+                <td class="text-right">${{ number_format($totalCost, 2) }} MXN</td>
+                <td class="text-right">100.0%</td>
             </tr>
             @endif
         </tbody>
     </table>
 
-    <div class="section-title">ANALYSIS BY FEED TYPE</div>
-    <table>
+    <h2 class="section-title">Analysis By Feed Type</h2>
+    <table class="data-table">
         <thead>
             <tr>
                 <th>Feed Type</th>
                 <th class="text-right">Records</th>
-                <th class="text-right">Total Quantity (kg)</th>
-                <th class="text-right">Total Cost</th>
+                <th class="text-right">Quantity (kg)</th>
                 <th class="text-right">Average Cost/kg</th>
+                <th class="text-right">Total Cost</th>
             </tr>
         </thead>
         <tbody>
             @php
-                $feedTypes = \App\Models\FeedRecord::with('animal')
-                    ->where('record_date', '>=', $startDate)
-                    ->get()
-                    ->groupBy('feed_type');
+            $feedTypes = \App\Models\FeedRecord::with('animal')
+            ->where('record_date', '>=', $startDate)
+            ->get()
+            ->groupBy('feed_type');
             @endphp
             @forelse($feedTypes as $feedType => $records)
             <tr>
                 <td><strong>{{ $feedType }}</strong></td>
-                <td style="text-align: right;">{{ $records->count() }}</td>
-                <td style="text-align: right;">{{ number_format($records->sum('quantity_kg'), 2) }}</td>
-                <td style="text-align: right;"><span class="highlight">${{ number_format($records->sum('cost'), 2) }}</span></td>
-                <td style="text-align: right;">${{ number_format($records->sum('cost') / $records->sum('quantity_kg'), 2) }}</td>
+                <td class="text-right">{{ $records->count() }}</td>
+                <td class="text-right">{{ number_format($records->sum('quantity_kg'), 2) }}</td>
+                <td class="text-right">${{ number_format($records->sum('cost') / max($records->sum('quantity_kg'), 1), 2) }} MXN</td>
+                <td class="text-right"><strong>${{ number_format($records->sum('cost'), 2) }} MXN</strong></td>
             </tr>
             @empty
             <tr>
-                <td colspan="5" class="text-center">No records</td>
+                <td colspan="5" class="text-center" style="padding: 20px; color: #6b7280;">No records available</td>
             </tr>
             @endforelse
         </tbody>
     </table>
 
     <div class="footer">
-        <p>Document generated by Boviflow</p>
-        <p>This report contains sensitive operational cost information</p>
+        Confidential Document - Boviflow Systems
     </div>
 </body>
+
 </html>

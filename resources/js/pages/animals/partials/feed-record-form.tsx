@@ -1,9 +1,9 @@
 import { useForm } from '@inertiajs/react';
-import React from 'react';
 import { Tag } from 'lucide-react';
-import { useTranslation } from '@/hooks/use-translation';
+import React from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function FeedRecordForm({ animalId }: { animalId: number }) {
     const { t } = useTranslation();

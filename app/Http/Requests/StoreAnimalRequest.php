@@ -8,7 +8,7 @@ class StoreAnimalRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user() && $this->user()->role === 'admin';
     }
 
     public function rules(): array
@@ -24,7 +24,7 @@ class StoreAnimalRequest extends FormRequest
             'current_weight_date' => ['nullable', 'date', 'before_or_equal:today'],
             'mating_date' => ['nullable', 'date', 'before_or_equal:today'],
             'insemination_date' => ['nullable', 'date', 'before_or_equal:today'],
-            'calving_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'calving_date' => ['nullable', 'date', 'after_or_equal:today'],
             'status' => ['required', 'in:active,sold,deceased'],
         ];
     }

@@ -12,18 +12,25 @@ use Illuminate\Support\Facades\DB;
 class AnalyticsController extends Controller
 {
     /**
-     * Obtener todos los datos de analítica en una sola request
+     * Obtener todos los datos de analítica en una sola request (cacheado)
      */
     public function getAllAnalytics(): JsonResponse
     {
         try {
-            return response()->json([
-                'dashboard_stats' => $this->getDashboardStatsData(),
-                'species_distribution' => $this->getSpeciesDistributionData(),
-                'weight_growth' => $this->getWeightGrowthData(),
-                'cost_analysis' => $this->getCostAnalysisData(),
-                'monthly_expenses' => $this->getMonthlyExpensesData(),
-            ]);
+            $cacheKey = 'analytics.all_data';
+
+            // Cache de 5 minutos
+            $data = cache()->remember($cacheKey, 300, function () {
+                return [
+                    'dashboard_stats' => $this->getDashboardStatsData(),
+                    'species_distribution' => $this->getSpeciesDistributionData(),
+                    'weight_growth' => $this->getWeightGrowthData(),
+                    'cost_analysis' => $this->getCostAnalysisData(),
+                    'monthly_expenses' => $this->getMonthlyExpensesData(),
+                ];
+            });
+
+            return response()->json($data);
         } catch (\Exception $e) {
             Log::error('Error in getAllAnalytics: ' . $e->getMessage() . ' - ' . $e->getFile() . ':' . $e->getLine());
             return response()->json([
@@ -53,41 +60,48 @@ class AnalyticsController extends Controller
     private function getDashboardStatsData(): array
     {
         try {
-            // Total de animales por estado
-            $animalsByStatus = Animal::selectRaw('status, count(*) as count')
-                ->groupBy('status')
-                ->get()
-                ->keyBy('status')
-                ->map(fn($item) => (int)$item->count);
+            $animalStats = DB::table('animals')
+                ->selectRaw('
+                    COUNT(*) as total_animals,
+                    SUM(CASE WHEN status = \'active\' THEN 1 ELSE 0 END) as active_animals,
+                    SUM(CASE WHEN status = \'active\' THEN 1 ELSE 0 END) as active_count,
+                    SUM(CASE WHEN sex = \'M\' THEN 1 ELSE 0 END) as male_count,
+                    SUM(CASE WHEN sex = \'F\' THEN 1 ELSE 0 END) as female_count
+                ')
+                ->first();
 
-            // Distribución por sexo
-            $animalsBySex = Animal::selectRaw('sex, count(*) as count')
-                ->groupBy('sex')
-                ->get()
-                ->keyBy('sex')
-                ->map(fn($item) => (int)$item->count);
+            $costStats = DB::table('health_records')
+                ->selectRaw('
+                    SUM(cost) as total_health_costs,
+                    SUM(CASE WHEN record_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH) THEN cost ELSE 0 END) as last_month_health
+                ')
+                ->first();
 
-            // Total de gastos
-            $totalHealthCosts = (float)(HealthRecord::sum('cost') ?? 0);
-            $totalFeedCosts = (float)(FeedRecord::sum('cost') ?? 0);
+            $feedStats = DB::table('feed_records')
+                ->selectRaw('
+                    SUM(cost) as total_feed_costs,
+                    SUM(CASE WHEN record_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH) THEN cost ELSE 0 END) as last_month_feed
+                ')
+                ->first();
 
-            // Gastos en el último mes
-            $lastMonthHealthCosts = (float)(HealthRecord::where('record_date', '>=', now()->subMonth())->sum('cost') ?? 0);
-            $lastMonthFeedCosts = (float)(FeedRecord::where('record_date', '>=', now()->subMonth())->sum('cost') ?? 0);
-
-            // Total de animales
-            $totalAnimals = Animal::count();
-            $activeAnimals = Animal::where('status', 'active')->count();
+            $animalsByStatus = [];
+            foreach (Animal::distinct('status')->pluck('status') as $status) {
+                $count = DB::table('animals')->where('status', $status)->count();
+                $animalsByStatus[$status] = (int)$count;
+            }
 
             return [
-                'total_animals' => $totalAnimals,
-                'active_animals' => $activeAnimals,
+                'total_animals' => (int)($animalStats->total_animals ?? 0),
+                'active_animals' => (int)($animalStats->active_animals ?? 0),
                 'animals_by_status' => $animalsByStatus,
-                'animals_by_sex' => $animalsBySex,
-                'total_health_costs' => $totalHealthCosts,
-                'total_feed_costs' => $totalFeedCosts,
-                'last_month_health_costs' => $lastMonthHealthCosts,
-                'last_month_feed_costs' => $lastMonthFeedCosts,
+                'animals_by_sex' => [
+                    'M' => (int)($animalStats->male_count ?? 0),
+                    'F' => (int)($animalStats->female_count ?? 0),
+                ],
+                'total_health_costs' => (float)($costStats->total_health_costs ?? 0),
+                'total_feed_costs' => (float)($feedStats->total_feed_costs ?? 0),
+                'last_month_health_costs' => (float)($costStats->last_month_health ?? 0),
+                'last_month_feed_costs' => (float)($feedStats->last_month_feed ?? 0),
                 'avg_daily_weight_gain' => 0,
             ];
         } catch (\Exception $e) {
@@ -109,14 +123,16 @@ class AnalyticsController extends Controller
     private function getSpeciesDistributionData(): array
     {
         try {
-            return Animal::selectRaw('sex as name, count(*) as value')
-                ->groupBy('sex')
-                ->get()
-                ->map(fn($item) => [
-                    'name' => $item->name === 'M' ? 'Males' : 'Females',
-                    'value' => (int)$item->value,
-                ])
-                ->toArray();
+            return cache()->remember('analytics.species_distribution', 600, function () {
+                return Animal::selectRaw('sex as name, count(*) as value')
+                    ->groupBy('sex')
+                    ->get()
+                    ->map(fn($sexDist) => [
+                        'name' => $sexDist->name === 'M' ? 'Males' : 'Females',
+                        'value' => (int)$sexDist->value,
+                    ])
+                    ->toArray();
+            });
         } catch (\Exception $e) {
             Log::error('Error in getSpeciesDistributionData: ' . $e->getMessage());
             return [];
@@ -126,25 +142,31 @@ class AnalyticsController extends Controller
     private function getWeightGrowthData(): array
     {
         try {
-            return Animal::selectRaw('
-                ear_number,
-                birth_weight,
-                weaning_weight,
-                one_year_weight,
-                current_weight,
-                current_weight_date
-            ')
-            ->orderBy('ear_number')
-            ->take(20)
-            ->get()
-            ->map(fn($animal) => [
-                'animal' => $animal->ear_number,
-                'birth' => (float)($animal->birth_weight ?? 0),
-                'weaning' => (float)($animal->weaning_weight ?? 0),
-                'one_year' => (float)($animal->one_year_weight ?? 0),
-                'current' => (float)($animal->current_weight ?? 0),
-            ])
-            ->toArray();
+            return cache()->remember('analytics.weight_growth', 600, function () {
+                return Animal::selectRaw('
+                    ear_number,
+                    birth_date,
+                    birth_weight,
+                    weaning_weight,
+                    one_year_weight,
+                    current_weight,
+                    current_weight_date
+                ')
+                    ->orderBy('ear_number')
+                    ->take(20)
+                    ->get()
+                    ->map(fn($animal) => [
+                        'animal' => $animal->ear_number,
+                        'ear_number' => $animal->ear_number,
+                        'birth' => (float)($animal->birth_weight ?? 0),
+                        'weaning' => (float)($animal->weaning_weight ?? 0),
+                        'one_year' => (float)($animal->one_year_weight ?? 0),
+                        'current' => (float)($animal->current_weight ?? 0),
+                        'birth_date' => $animal->birth_date,
+                        'current_weight_date' => $animal->current_weight_date,
+                    ])
+                    ->toArray();
+            });
         } catch (\Exception $e) {
             Log::error('Error in getWeightGrowthData: ' . $e->getMessage());
             return [];
@@ -154,25 +176,27 @@ class AnalyticsController extends Controller
     private function getCostAnalysisData(): array
     {
         try {
-            return Animal::selectRaw('
-                animals.id,
-                animals.ear_number,
-                COALESCE(SUM(CASE WHEN health_records.id IS NOT NULL THEN health_records.cost ELSE 0 END), 0) as health_costs,
-                COALESCE(SUM(CASE WHEN feed_records.id IS NOT NULL THEN feed_records.cost ELSE 0 END), 0) as feed_costs
-            ')
-            ->leftJoin('health_records', 'animals.id', '=', 'health_records.animal_id')
-            ->leftJoin('feed_records', 'animals.id', '=', 'feed_records.animal_id')
-            ->groupBy('animals.id', 'animals.ear_number')
-            ->orderByRaw('(COALESCE(SUM(CASE WHEN health_records.id IS NOT NULL THEN health_records.cost ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN feed_records.id IS NOT NULL THEN feed_records.cost ELSE 0 END), 0)) DESC')
-            ->limit(15)
-            ->get()
-            ->map(fn($animal) => [
-                'ear_number' => $animal->ear_number,
-                'health_costs' => (float)$animal->health_costs,
-                'feed_costs' => (float)$animal->feed_costs,
-                'total_cost' => (float)($animal->health_costs + $animal->feed_costs),
-            ])
-            ->toArray();
+            return cache()->remember('analytics.cost_analysis', 600, function () {
+                return Animal::selectRaw('
+                    animals.id,
+                    animals.ear_number,
+                    COALESCE(SUM(CASE WHEN health_records.id IS NOT NULL THEN health_records.cost ELSE 0 END), 0) as health_costs,
+                    COALESCE(SUM(CASE WHEN feed_records.id IS NOT NULL THEN feed_records.cost ELSE 0 END), 0) as feed_costs
+                ')
+                    ->leftJoin('health_records', 'animals.id', '=', 'health_records.animal_id')
+                    ->leftJoin('feed_records', 'animals.id', '=', 'feed_records.animal_id')
+                    ->groupBy('animals.id', 'animals.ear_number')
+                    ->orderByRaw('(COALESCE(SUM(CASE WHEN health_records.id IS NOT NULL THEN health_records.cost ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN feed_records.id IS NOT NULL THEN feed_records.cost ELSE 0 END), 0)) DESC')
+                    ->limit(15)
+                    ->get()
+                    ->map(fn($animal) => [
+                        'ear_number' => $animal->ear_number,
+                        'health_costs' => (float)$animal->health_costs,
+                        'feed_costs' => (float)$animal->feed_costs,
+                        'total_cost' => (float)($animal->health_costs + $animal->feed_costs),
+                    ])
+                    ->toArray();
+            });
         } catch (\Exception $e) {
             Log::error('Error in getCostAnalysisData: ' . $e->getMessage());
             return [];
@@ -182,38 +206,40 @@ class AnalyticsController extends Controller
     private function getMonthlyExpensesData(): array
     {
         try {
-            // Obtener últimos 12 meses de datos en una sola query
-            // Usando TO_CHAR para PostgreSQL (Supabase)
-            $healthData = HealthRecord::selectRaw('TO_CHAR(record_date, \'YYYY-MM\') as month, SUM(cost) as total')
-                ->where('record_date', '>=', now()->subMonths(12))
-                ->groupByRaw('TO_CHAR(record_date, \'YYYY-MM\')')
-                ->orderBy('month')
-                ->pluck('total', 'month');
+            return cache()->remember('analytics.monthly_expenses', 3600, function () {
+                // Últimos 12 meses de datos en una sola query
+                // Usando DATE_FORMAT para MySQL
+                $healthData = HealthRecord::selectRaw('DATE_FORMAT(record_date, \'%Y-%m\') as month, SUM(cost) as total')
+                    ->where('record_date', '>=', now()->subMonths(12))
+                    ->groupByRaw('DATE_FORMAT(record_date, \'%Y-%m\')')
+                    ->orderBy('month')
+                    ->pluck('total', 'month');
 
-            $feedData = FeedRecord::selectRaw('TO_CHAR(record_date, \'YYYY-MM\') as month, SUM(cost) as total')
-                ->where('record_date', '>=', now()->subMonths(12))
-                ->groupByRaw('TO_CHAR(record_date, \'YYYY-MM\')')
-                ->orderBy('month')
-                ->pluck('total', 'month');
+                $feedData = FeedRecord::selectRaw('DATE_FORMAT(record_date, \'%Y-%m\') as month, SUM(cost) as total')
+                    ->where('record_date', '>=', now()->subMonths(12))
+                    ->groupByRaw('DATE_FORMAT(record_date, \'%Y-%m\')')
+                    ->orderBy('month')
+                    ->pluck('total', 'month');
 
-            // Generar últimos 12 meses
-            $months = [];
-            $healthExpenses = [];
-            $feedExpenses = [];
+                // Generar últimos 12 meses
+                $months = [];
+                $healthExpenses = [];
+                $feedExpenses = [];
 
-            for ($i = 11; $i >= 0; $i--) {
-                $date = now()->subMonths($i);
-                $monthKey = $date->format('Y-m');
-                $months[] = $date->format('M Y');
-                $healthExpenses[] = (float)($healthData[$monthKey] ?? 0);
-                $feedExpenses[] = (float)($feedData[$monthKey] ?? 0);
-            }
+                for ($i = 11; $i >= 0; $i--) {
+                    $date = now()->subMonths($i);
+                    $monthKey = $date->format('Y-m');
+                    $months[] = $date->format('M Y');
+                    $healthExpenses[] = (int)($healthData[$monthKey] ?? 0);
+                    $feedExpenses[] = (int)($feedData[$monthKey] ?? 0);
+                }
 
-            return [
-                'months' => $months,
-                'health_expenses' => $healthExpenses,
-                'feed_expenses' => $feedExpenses,
-            ];
+                return [
+                    'months' => $months,
+                    'health_expenses' => $healthExpenses,
+                    'feed_expenses' => $feedExpenses,
+                ];
+            });
         } catch (\Exception $e) {
             Log::error('Error in getMonthlyExpensesData: ' . $e->getMessage());
             return [
@@ -230,46 +256,8 @@ class AnalyticsController extends Controller
     public function getDashboardStats(): JsonResponse
     {
         try {
-            // Total de animales por estado
-            $animalsByStatus = Animal::selectRaw('status, count(*) as count')
-                ->groupBy('status')
-                ->get()
-                ->keyBy('status')
-                ->map(fn($item) => (int)$item->count);
-
-            // Distribución por sexo
-            $animalsBySex = Animal::selectRaw('sex, count(*) as count')
-                ->groupBy('sex')
-                ->get()
-                ->keyBy('sex')
-                ->map(fn($item) => (int)$item->count);
-
-            // Total de gastos
-            $totalHealthCosts = (float)(HealthRecord::sum('cost') ?? 0);
-            $totalFeedCosts = (float)(FeedRecord::sum('cost') ?? 0);
-
-            // Gastos en el último mes
-            $lastMonthHealthCosts = (float)(HealthRecord::where('record_date', '>=', now()->subMonth())->sum('cost') ?? 0);
-            $lastMonthFeedCosts = (float)(FeedRecord::where('record_date', '>=', now()->subMonth())->sum('cost') ?? 0);
-
-            // Ganancias de peso promedio
-            $avgDailyWeightGain = (float)(Animal::whereNotNull('daily_weight_gain')->avg('daily_weight_gain') ?? 0);
-
-            // Total de animales
-            $totalAnimals = Animal::count();
-            $activeAnimals = Animal::where('status', 'active')->count();
-
-            return response()->json([
-                'total_animals' => $totalAnimals,
-                'active_animals' => $activeAnimals,
-                'animals_by_status' => $animalsByStatus,
-                'animals_by_sex' => $animalsBySex,
-                'total_health_costs' => $totalHealthCosts,
-                'total_feed_costs' => $totalFeedCosts,
-                'last_month_health_costs' => $lastMonthHealthCosts,
-                'last_month_feed_costs' => $lastMonthFeedCosts,
-                'avg_daily_weight_gain' => $avgDailyWeightGain,
-            ]);
+            $data = $this->getDashboardStatsData();
+            return response()->json($data);
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Error fetching dashboard stats',
@@ -293,25 +281,7 @@ class AnalyticsController extends Controller
     public function getWeightGrowth(): JsonResponse
     {
         try {
-            $data = Animal::selectRaw('
-                ear_number,
-                birth_weight,
-                weaning_weight,
-                one_year_weight,
-                current_weight,
-                current_weight_date
-            ')
-            ->orderBy('ear_number')
-            ->take(20) // Limitar a los primeros 20 para no sobrecargar el gráfico
-            ->get()
-            ->map(fn($animal) => [
-                'animal' => $animal->ear_number,
-                'birth' => (float)($animal->birth_weight ?? 0),
-                'weaning' => (float)($animal->weaning_weight ?? 0),
-                'one_year' => (float)($animal->one_year_weight ?? 0),
-                'current' => (float)($animal->current_weight ?? 0),
-            ]);
-
+            $data = $this->getWeightGrowthData();
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json([], 200);
@@ -324,16 +294,7 @@ class AnalyticsController extends Controller
     public function getSpeciesDistribution(): JsonResponse
     {
         try {
-            // Note: You could add a 'breed' field to the Animal model if needed
-            // For now, using sex as an example of distribution
-            $data = Animal::selectRaw('sex as name, count(*) as value')
-                ->groupBy('sex')
-                ->get()
-                ->map(fn($item) => [
-                    'name' => $item->name === 'M' ? 'Males' : 'Females',
-                    'value' => (int)$item->value,
-                ]);
-
+            $data = $this->getSpeciesDistributionData();
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json([], 200);
@@ -346,26 +307,8 @@ class AnalyticsController extends Controller
     public function getCostAnalysis(): JsonResponse
     {
         try {
-            $animals = Animal::selectRaw('
-                animals.id,
-                animals.ear_number,
-                COALESCE(SUM(CASE WHEN health_records.id IS NOT NULL THEN health_records.cost ELSE 0 END), 0) as health_costs,
-                COALESCE(SUM(CASE WHEN feed_records.id IS NOT NULL THEN feed_records.cost ELSE 0 END), 0) as feed_costs
-            ')
-            ->leftJoin('health_records', 'animals.id', '=', 'health_records.animal_id')
-            ->leftJoin('feed_records', 'animals.id', '=', 'feed_records.animal_id')
-            ->groupBy('animals.id', 'animals.ear_number')
-            ->orderByRaw('(COALESCE(SUM(CASE WHEN health_records.id IS NOT NULL THEN health_records.cost ELSE 0 END), 0) + COALESCE(SUM(CASE WHEN feed_records.id IS NOT NULL THEN feed_records.cost ELSE 0 END), 0)) DESC')
-            ->limit(15)
-            ->get()
-            ->map(fn($animal) => [
-                'ear_number' => $animal->ear_number,
-                'health_costs' => (float)$animal->health_costs,
-                'feed_costs' => (float)$animal->feed_costs,
-                'total_cost' => (float)($animal->health_costs + $animal->feed_costs),
-            ]);
-
-            return response()->json($animals);
+            $data = $this->getCostAnalysisData();
+            return response()->json($data);
         } catch (\Exception $e) {
             return response()->json([], 200);
         }
@@ -377,38 +320,8 @@ class AnalyticsController extends Controller
     public function getMonthlyExpenses(): JsonResponse
     {
         try {
-            // Obtener últimos 12 meses de datos en una sola query
-            // Usando TO_CHAR para PostgreSQL (Supabase)
-            $healthData = HealthRecord::selectRaw('TO_CHAR(record_date, \'YYYY-MM\') as month, SUM(cost) as total')
-                ->where('record_date', '>=', now()->subMonths(12))
-                ->groupByRaw('TO_CHAR(record_date, \'YYYY-MM\')')
-                ->orderBy('month')
-                ->pluck('total', 'month');
-
-            $feedData = FeedRecord::selectRaw('TO_CHAR(record_date, \'YYYY-MM\') as month, SUM(cost) as total')
-                ->where('record_date', '>=', now()->subMonths(12))
-                ->groupByRaw('TO_CHAR(record_date, \'YYYY-MM\')')
-                ->orderBy('month')
-                ->pluck('total', 'month');
-
-            // Generar últimos 12 meses
-            $months = [];
-            $healthExpenses = [];
-            $feedExpenses = [];
-
-            for ($i = 11; $i >= 0; $i--) {
-                $date = now()->subMonths($i);
-                $monthKey = $date->format('Y-m');
-                $months[] = $date->format('M Y');
-                $healthExpenses[] = (float)($healthData[$monthKey] ?? 0);
-                $feedExpenses[] = (float)($feedData[$monthKey] ?? 0);
-            }
-
-            return response()->json([
-                'months' => $months,
-                'health_expenses' => $healthExpenses,
-                'feed_expenses' => $feedExpenses,
-            ]);
+            $data = $this->getMonthlyExpensesData();
+            return response()->json($data);
         } catch (\Exception $e) {
             return response()->json([
                 'months' => [],
@@ -427,9 +340,11 @@ class AnalyticsController extends Controller
             // Animales sin chequeo en más de 3 meses
             $threeMonthsAgo = now()->subMonths(3);
             $animalsWithoutCheckup = Animal::where('status', 'active')
-                ->doesntHave('healthRecords')
-                ->orWhereDoesntHave('healthRecords', function ($query) use ($threeMonthsAgo) {
-                    $query->where('record_date', '>=', $threeMonthsAgo);
+                ->where(function ($q) use ($threeMonthsAgo) {
+                    $q->doesntHave('healthRecords')
+                        ->orWhereDoesntHave('healthRecords', function ($query) use ($threeMonthsAgo) {
+                            $query->where('record_date', '>=', $threeMonthsAgo);
+                        });
                 })
                 ->select('id', 'ear_number', 'sex', 'status')
                 ->get();
