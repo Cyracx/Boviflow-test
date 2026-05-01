@@ -1,4 +1,4 @@
-FROM node:22-alpine as frontend-builder
+FROM node:20-alpine as frontend-builder
 
 WORKDIR /app
 
@@ -6,11 +6,11 @@ RUN apk update && apk upgrade --no-cache
 
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci --legacy-peer-deps
 
 COPY . .
 
-RUN npm run build
+RUN NODE_OPTIONS=--max-old-space-size=2048 npm run build
 
 FROM php:8.3-apache-bookworm
 
