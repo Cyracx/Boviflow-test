@@ -26,8 +26,8 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-         User::updateOrCreate(
-            ['email' => 'demo@boviflow.test'], // Condición de búsqueda
+        User::updateOrCreate(
+            ['email' => 'demo@example.com'], // Condición de búsqueda
             [
                 'name' => 'Demo',
                 'password' => Hash::make('Demo1234'),
@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CorralSeeder::class,
             TestDataSeeder::class,
-            // AnimalPenMovementSeeder::class, // Descomenta si deseas correrlo aquí
+            // AnimalPenMovementSeeder::class, // Comentado: muy lento para desarrollo
         ]);
     }
 }

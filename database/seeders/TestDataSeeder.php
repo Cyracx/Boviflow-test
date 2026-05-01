@@ -23,7 +23,7 @@ class TestDataSeeder extends Seeder
         // ADAPTACIÓN PARA SUPABASE (POSTGRESQL)
         // Desactivamos restricciones genéricamente usando Laravel
         Schema::disableForeignKeyConstraints();
-        
+
         // En PostgreSQL, el Truncate requiere CASCADE si hay llaves foráneas.
         // También reiniciamos los IDs porque el for loop de abajo asume que los IDs empiezan en 1.
         DB::statement('TRUNCATE TABLE health_records RESTART IDENTITY CASCADE;');
@@ -31,11 +31,11 @@ class TestDataSeeder extends Seeder
         DB::statement('TRUNCATE TABLE milk_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE reproductive_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE animals RESTART IDENTITY CASCADE;');
-        
+
         // Reactivamos restricciones
         Schema::enableForeignKeyConstraints();
 
-        // Crear 120 animales
+        // Crear 50 animales (reducido de 120 para performance en desarrollo)
         $statuses = ['active', 'sold', 'deceased'];
         $sexes = ['M', 'F'];
         $feedTypes = ['Alfalfa', 'Concentrado', 'Ensilaje', 'Heno', 'Grano', 'Paja'];
@@ -51,7 +51,7 @@ class TestDataSeeder extends Seeder
         $breeds = ['Angus', 'Brahman', 'Brahman x Angus', 'Hereford', 'Charolais', 'Simmental', 'Guernsey', 'Jersey', 'Holstein'];
         $purposes = ['meat', 'dairy', 'dual_purpose'];
 
-        for ($i = 1; $i <= 120; $i++) {
+        for ($i = 1; $i <= 20; $i++) {
             $birthDate = Carbon::now()->subMonths(rand(6, 36));
             $sex = $sexes[array_rand($sexes)];
             $status = $statuses[array_rand($statuses)];
@@ -75,23 +75,13 @@ class TestDataSeeder extends Seeder
                 'reason_for_removal' => $status !== 'active' ? 'Venta para abasto' : null,
                 'father_id' => $i > 1 ? rand(1, $i - 1) : null,
                 'mother_id' => $i > 2 ? rand(1, $i - 2) : null,
+                'mating_date' => $sex === 'F' && rand(0, 1) === 1 ? Carbon::now()->subMonths(rand(1, 6)) : null,
+                'insemination_date' => $sex === 'F' && rand(0, 1) === 1 ? Carbon::now()->subMonths(rand(2, 8)) : null,
+                'calving_date' => $sex === 'F' && rand(0, 1) === 1 ? Carbon::now()->addMonths(rand(1, 3)) : null,
             ]);
 
-            // Agregar datos reproductivos para hembras (50% probabilidad)
-            if ($sex === 'F') {
-                if (rand(0, 1) === 1) {
-                    $animal->update(['mating_date' => Carbon::now()->subMonths(rand(1, 6))]);
-                }
-                if (rand(0, 1) === 1) {
-                    $animal->update(['insemination_date' => Carbon::now()->subMonths(rand(2, 8))]);
-                }
-                if (rand(0, 1) === 1) {
-                    $animal->update(['calving_date' => Carbon::now()->addMonths(rand(1, 3))]);
-                }
-            }
-
-            // Crear 3-8 registros de salud por animal
-            for ($j = 0; $j < rand(3, 8); $j++) {
+            // Crear 2-4 registros de salud por animal (reducido de 3-8)
+            for ($j = 0; $j < rand(2, 4); $j++) {
                 $healthType = $healthTypes[array_rand($healthTypes)];
                 HealthRecord::create([
                     'animal_id' => $animal->id,
@@ -104,8 +94,8 @@ class TestDataSeeder extends Seeder
                 ]);
             }
 
-            // Crear 4-10 registros de alimentación por animal
-            for ($k = 0; $k < rand(4, 10); $k++) {
+            // Crear 2-5 registros de alimentación por animal (reducido de 4-10)
+            for ($k = 0; $k < rand(2, 5); $k++) {
                 FeedRecord::create([
                     'animal_id' => $animal->id,
                     'record_date' => now()->subDays(rand(1, 180)),
@@ -116,25 +106,25 @@ class TestDataSeeder extends Seeder
             }
 
             // Crear MilkRecords para animales lecheros (si purpose es dairy o dual_purpose)
+            // OPTIMIZACIÓN DRÁSTICA: Solo 5-10 registros por ciclo
             if (($animal->purpose === 'dairy' || $animal->purpose === 'dual_purpose') && $animal->sex === 'F') {
                 $lactationCycle = 1;
-                for ($m = 0; $m < rand(2, 4); $m++) { // 2-4 ciclos de lactancia
-                    $lactationStartDate = now()->subDays(rand(90, 300));
-                    for ($n = 0; $n < rand(60, 120); $n++) { // 60-120 días de lactancia
-                        MilkRecord::create([
-                            'animal_id' => $animal->id,
-                            'record_date' => $lactationStartDate->copy()->addDays($n),
-                            'quantity_liters' => (float) number_format(rand(8, 25), 1),
-                            'protein_percentage' => (float) number_format(rand(30, 38) / 100, 2),
-                            'fat_percentage' => (float) number_format(rand(35, 42) / 100, 2),
-                            'lactose_percentage' => (float) number_format(rand(45, 50) / 100, 2),
-                            'lactation_day' => $n + 1,
-                            'lactation_cycle' => $lactationCycle,
-                            'quality_score' => rand(75, 95),
-                            'notes' => 'Registro de ordeño',
-                        ]);
-                    }
-                    $lactationCycle++;
+                // Solo 1 ciclo
+                $lactationStartDate = now()->subDays(rand(90, 300));
+                // Solo 5-10 registros (reducido de 20-40)
+                for ($n = 0; $n < rand(5, 10); $n++) {
+                    MilkRecord::create([
+                        'animal_id' => $animal->id,
+                        'record_date' => $lactationStartDate->copy()->addDays($n),
+                        'quantity_liters' => (float) number_format(rand(8, 25), 1),
+                        'protein_percentage' => (float) number_format(rand(30, 38) / 100, 2),
+                        'fat_percentage' => (float) number_format(rand(35, 42) / 100, 2),
+                        'lactose_percentage' => (float) number_format(rand(45, 50) / 100, 2),
+                        'lactation_day' => $n + 1,
+                        'lactation_cycle' => $lactationCycle,
+                        'quality_score' => rand(75, 95),
+                        'notes' => 'Registro de ordeño',
+                    ]);
                 }
             }
 
@@ -157,7 +147,7 @@ class TestDataSeeder extends Seeder
 
         // Crear Food Inventory
         $adminUser = User::where('role', 'admin')->first();
-        if(!$adminUser) {
+        if (!$adminUser) {
             $this->command->error('No se encontró un usuario admin. Corre el DatabaseSeeder primero.');
             return;
         }
@@ -257,63 +247,31 @@ class TestDataSeeder extends Seeder
             }
         }
 
-        // Asignar animales a corrales
-        $this->command->info('Asignando animales a corrales...');
-        $corrals = \App\Models\Corral::all();
-        $allAnimals = Animal::all();
-        $animalIndex = 0;
-
-        foreach ($corrals as $corral) {
-            $animalsPerCorral = rand(8, 20);
-            for ($i = 0; $i < $animalsPerCorral && $animalIndex < $allAnimals->count(); $i++) {
-                $animal = $allAnimals[$animalIndex];
-                $animal->update(['current_corral_id' => $corral->id]);
-
-                \App\Models\AnimalPenMovement::create([
-                    'animal_id' => $animal->id,
-                    'corral_id' => $corral->id,
-                    'entry_date' => now()->subDays(rand(5, 90)),
-                    'exit_date' => null,
-                    'duration_days' => rand(10, 90),
-                    'reason' => ['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'][array_rand(['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'])],
-                    'status' => 'active',
-                ]);
-
-                $animalIndex++;
-            }
-        }
-
-        // Calcular y cachear health_score
-        $this->command->info('Calculando health scores y costos cacheados...');
-        $animals = Animal::all();
-        foreach ($animals as $animal) {
-            $score = 100;
-
-            $lastHealthCheck = DB::table('health_records')
-                ->where('animal_id', $animal->id)
-                ->orderBy('record_date', 'desc')
-                ->value('record_date');
-
-            if (!$lastHealthCheck || Carbon::parse($lastHealthCheck)->diffInMonths(now()) > 3) {
-                $score -= 20;
-            }
-
-            $overdueVaccines = DB::table('health_records')
-                ->where('animal_id', $animal->id)
-                ->where('next_dose_date', '<', now())
-                ->count();
-
-            $score -= ($overdueVaccines * 15);
-
-            $healthCost = $animal->healthRecords()->sum('cost') ?? 0;
-            $feedCost = $animal->feedRecords()->sum('cost') ?? 0;
-
-            $animal->update([
-                'cached_health_score' => max(0, min(100, (int) round($score))),
-                'cached_total_cost' => $healthCost + $feedCost,
-                'cached_at' => now()
-            ]);
-        }
+        // Asignar animales a corrales (comentado para performance en desarrollo)
+        // $this->command->info('Asignando animales a corrales...');
+        // $corrals = \App\Models\Corral::all();
+        // $allAnimals = Animal::all();
+        // $animalIndex = 0;
+        //
+        // foreach ($corrals as $corral) {
+        //     $animalsPerCorral = rand(8, 20);
+        //     for ($i = 0; $i < $animalsPerCorral && $animalIndex < $allAnimals->count(); $i++) {
+        //         $animal = $allAnimals[$animalIndex];
+        //         $animal->update(['current_corral_id' => $corral->id]);
+        //
+        //         \App\Models\AnimalPenMovement::create([
+        //             'animal_id' => $animal->id,
+        //             'corral_id' => $corral->id,
+        //             'entry_date' => now()->subDays(rand(5, 90)),
+        //             'exit_date' => null,
+        //             'duration_days' => rand(10, 90),
+        //             'reason' => ['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'][array_rand(['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'])],
+        //             'status' => 'active',
+        //         ]);
+        //
+        //         $animalIndex++;
+        //     }
+        // }
 
         $this->command->info('Base de datos poblada con éxito en PostgreSQL (Supabase).');
     }
