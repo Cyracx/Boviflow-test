@@ -1,16 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-    ResponsiveContainer,
-} from 'recharts';
+import { BarChart } from '@mui/x-charts/BarChart';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatCurrency } from '@/utils/format-number';
+import { useTheme } from '@/hooks/use-theme';
+
+const formatCurrency = (value: number) => {
+    return `$${value.toFixed(2)}`;
+};
 
 interface CostData {
     ear_number: string;
@@ -27,11 +22,12 @@ export default function CostAnalysisChart({
     preloadedData,
 }: CostAnalysisChartProps) {
     const { t } = useTranslation();
-    const [data, setData] = useState<CostData[]>([]);
+    const { isDark, colors } = useTheme();
     const [loading, setLoading] = useState(!preloadedData);
     const [error, setError] = useState<string | null>(null);
+    const [data, setData] = useState<CostData[]>([]);
 
-    const fetchCostData = async () => {
+    const fetchCostData = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
@@ -48,15 +44,15 @@ export default function CostAnalysisChart({
             }
 
             const result = await response.json();
-            setData(Array.isArray(result) ? result : []);
+            setData(Array.isArray(result) ? result.slice(0, 15) : []);
         } catch (error) {
             console.error('Error fetching cost data:', error);
             setError(error instanceof Error ? error.message : 'Unknown error');
-            setData([]);
         } finally {
             setLoading(false);
         }
-    };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (
@@ -64,16 +60,17 @@ export default function CostAnalysisChart({
             Array.isArray(preloadedData) &&
             preloadedData.length > 0
         ) {
-            setData(preloadedData);
+            setData(preloadedData.slice(0, 15));
             setLoading(false);
         } else if (!preloadedData) {
-            fetchCostData();
+            void fetchCostData();
         }
-    }, [preloadedData]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [preloadedData, fetchCostData]);
 
     if (loading) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
                 {t('common.loading')}
             </div>
         );
@@ -81,77 +78,102 @@ export default function CostAnalysisChart({
 
     if (error) {
         return (
-            <div className="flex h-64 items-center justify-center text-red-500">
-                Error: {error}
+            <div className="flex h-80 items-center justify-center text-red-500">
+                {t('common.error')}: {error}
             </div>
         );
     }
 
     if (data.length === 0) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
-                {t('analytics.no_data')}
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
+                {t('common.no_data')}
             </div>
         );
     }
 
-    const formattedData = data.map((item) => ({
-        ...item,
-        health_costs: parseFloat(item.health_costs.toString()),
-        feed_costs: parseFloat(item.feed_costs.toString()),
-        total_cost: parseFloat(item.total_cost.toString()),
+    const chartData = data.map((item) => ({
+        ear_number: item.ear_number,
+        Salud: item.health_costs,
+        Alimentación: item.feed_costs,
     }));
 
+    const chartId = 'cost-analysis-chart';
+
     return (
-        <div className="h-80 w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <div className="w-full">
+            <style>{`
+                #${chartId} text {
+                    fill: ${colors.text} !important;
+                }
+                #${chartId} .MuiChartsAxis-bottom text,
+                #${chartId} .MuiChartsAxis-left text {
+                    fill: ${colors.text} !important;
+                }
+                #${chartId} .MuiChartsLegend-root text {
+                    fill: ${colors.text} !important;
+                }
+            `}</style>
+            <div className="mb-3 flex flex-wrap gap-4 text-xs">
+                <div className="flex items-center gap-2">
+                    <div className="h-2 w-4 bg-red-600" />
+                    <span style={{ color: colors.text }}>
+                        {t('analytics.health_costs')}
+                    </span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="h-2 w-4 bg-green-600" />
+                    <span style={{ color: colors.text }}>
+                        {t('analytics.feed_costs')}
+                    </span>
+                </div>
+            </div>
+            <div id={chartId} style={{ width: '100%', height: '350px' }}>
                 <BarChart
-                    data={formattedData}
-                    margin={{ top: 20, right: 30, left: 60, bottom: 5 }}
-                >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                    <XAxis
-                        dataKey="ear_number"
-                        angle={-45}
-                        textAnchor="end"
-                        height={80}
-                    />
-                    <YAxis
-                        tickFormatter={(value) => formatCurrency(value, 0)}
-                        width={60}
-                    />
-                    <Tooltip
-                        formatter={(value?: string | number) =>
-                            formatCurrency(value ?? 0)
-                        }
-                        labelStyle={{ color: '#000000' }}
-                        wrapperStyle={{
-                            outline: 'none',
-                            border: 'none',
-                            zIndex: 9999,
-                        }}
-                        contentStyle={{
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '8px',
-                            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                        }}
-                    />
-                    <Legend />
-                    <Bar
-                        dataKey="health_costs"
-                        fill="#dc2626"
-                        name={t('dashboard.health_costs')}
-                        radius={[8, 8, 0, 0]}
-                    />
-                    <Bar
-                        dataKey="feed_costs"
-                        fill="#16a34a"
-                        name={t('dashboard.feed_costs')}
-                        radius={[8, 8, 0, 0]}
-                    />
-                </BarChart>
-            </ResponsiveContainer>
+                    series={[
+                        {
+                            dataKey: 'Salud',
+                            label: t('analytics.health_label'),
+                            color: '#dc2626',
+                        },
+                        {
+                            dataKey: 'Alimentación',
+                            label: t('analytics.feed_label'),
+                            color: '#16a34a',
+                        },
+                    ]}
+                    dataset={chartData}
+                    xAxis={[{ scaleType: 'band', dataKey: 'ear_number' }]}
+                    margin={{ top: 20, right: 30, left: 60, bottom: 80 }}
+                    slotProps={{
+                        legend: {},
+                        tooltip: {
+                            contentStyle: {
+                                backgroundColor: colors.background,
+                                border: `1px solid ${colors.gridLines}`,
+                                borderRadius: '4px',
+                            },
+                            formatter: (value: any, context: any) => {
+                                if (
+                                    context.dataIndex === undefined ||
+                                    context.series === undefined
+                                )
+                                    return '';
+                                const seriesName =
+                                    context.series === 'Salud'
+                                        ? 'Salud'
+                                        : 'Alimentación';
+                                return `${seriesName} $${Number(value)
+                                    .toFixed(0)
+                                    .replace(
+                                        /\B(?=(\d{3})+(?!\d))/g,
+                                        ',',
+                                    )} MXN`;
+                            },
+                        },
+                    }}
+                />
+            </div>
         </div>
     );
 }

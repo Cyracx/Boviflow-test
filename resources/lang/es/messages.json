@@ -178,6 +178,7 @@
     "common": {
         "edit": "Editar",
         "loading": "Cargando...",
+        "no_data": "No hay datos disponibles",
         "saved": "Guardado",
         "save": "Guardar",
         "error": "Error",
@@ -249,6 +250,7 @@
         "expenses": "Gastos"
     },
     "health": {
+        "health": "Salud",
         "vaccine": "Vacuna",
         "dewormer": "Desparasitante",
         "vitamin": "Vitamina",
@@ -306,7 +308,6 @@
         "cost": "Costo",
         "bar": "Barras",
         "line": "Líneas",
-        "no_data": "No hay datos disponibles",
         "birth": "Nacimiento",
         "weaning": "Destete",
         "one_year": "1 año",
@@ -316,7 +317,18 @@
         "males": "Machos",
         "females": "Hembras",
         "health_costs": "Costos de salud",
-        "feed_costs": "Costos de alimentación"
+        "feed_costs": "Costos de alimentación",
+        "cost_analysis_subtitle": "Comparación de gastos en salud y alimentación por animal",
+        "weight_growth_subtitle": "Ganancia de peso diaria de los últimos 30 días",
+        "monthly_expenses_subtitle": "Evolución de gastos mensuales en salud y alimentación",
+        "species_distribution_subtitle": "Distribución de machos y hembras en el rebaño",
+        "weight_tracking_subtitle": "Seguimiento de peso de los 15 animales más recientes",
+        "health_label": "Salud $ MXN",
+        "feed_label": "Alimentación $ MXN",
+        "average_weight_evolution": "Evolución del peso promedio",
+        "weight_evolution_recent": "Evolución del peso de los últimos pesajes",
+        "average_weight_evolution_subtitle": "Comparación de peso en diferentes etapas del crecimiento",
+        "total_animals": "Total de animales"
     },
     "reports": {
         "title": "Reportes",

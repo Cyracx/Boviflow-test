@@ -1,14 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import {
-    PieChart,
-    Pie,
-    Cell,
-    ResponsiveContainer,
-    Legend,
-    Tooltip,
-} from 'recharts';
+import { PieChart } from '@mui/x-charts/PieChart';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatNumber } from '@/utils/format-number';
+import { useTheme } from '@/hooks/use-theme';
 
 interface SpeciesData {
     name: string;
@@ -19,32 +12,27 @@ interface SpeciesChartProps {
     preloadedData?: SpeciesData[];
 }
 
-const COLORS = ['#0ea5e9', '#dc2626', '#16a34a', '#ea580c', '#7c3aed'];
-
 export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
     const { t } = useTranslation();
-    const [data, setData] = useState<SpeciesData[]>([]);
+    const { colors } = useTheme();
     const [loading, setLoading] = useState(!preloadedData);
     const [error, setError] = useState<string | null>(null);
+    const [data, setData] = useState<SpeciesData[]>([]);
+    const chartContainerRef = useRef<HTMLDivElement>(null);
 
     const translateSpeciesName = (name: string): string => {
         const translations: Record<string, string> = {
-            female: 'Hembra',
+            female: 'Hembras',
             females: 'Hembras',
-            male: 'Macho',
+            male: 'Machos',
             males: 'Machos',
-            cattle: 'Ganado',
-            sheep: 'Oveja',
-            goat: 'Cabra',
-            pig: 'Cerdo',
-            horse: 'Caballo',
-            chicken: 'Gallina',
-            other: 'Otro',
+            M: 'Machos',
+            F: 'Hembras',
         };
         return translations[name.toLowerCase()] || name;
     };
 
-    const fetchSpeciesData = async () => {
+    const fetchSpeciesData = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
@@ -70,15 +58,16 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
                       name: translateSpeciesName(item.name),
                   }))
                 : [];
+
             setData(translatedData);
         } catch (error) {
             console.error('Error fetching species data:', error);
             setError(error instanceof Error ? error.message : 'Unknown error');
-            setData([]);
         } finally {
             setLoading(false);
         }
-    };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (
@@ -93,13 +82,34 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
             setData(translatedData);
             setLoading(false);
         } else if (!preloadedData) {
-            fetchSpeciesData();
+            void fetchSpeciesData();
         }
-    }, [preloadedData]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [preloadedData, fetchSpeciesData]);
+
+    useEffect(() => {
+        if (chartContainerRef.current) {
+            // Actualizar elementos SVG text
+            const svgTexts = chartContainerRef.current.querySelectorAll('text');
+            svgTexts.forEach((text) => {
+                text.style.fill = colors.text;
+                text.setAttribute('fill', colors.text);
+            });
+
+            // Actualizar spans de la leyenda (MuiChartsLegend-label)
+            const legendSpans = chartContainerRef.current.querySelectorAll(
+                'span.MuiChartsLegend-label',
+            );
+            legendSpans.forEach((span) => {
+                span.style.color = colors.text;
+                span.style.fill = colors.text;
+            });
+        }
+    }, [colors]);
 
     if (loading) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
                 {t('common.loading')}
             </div>
         );
@@ -107,64 +117,88 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
 
     if (error) {
         return (
-            <div className="flex h-64 items-center justify-center text-amber-600">
-                Error: {error}
+            <div className="flex h-80 items-center justify-center text-red-500">
+                {t('common.error')}: {error}
             </div>
         );
     }
 
     if (data.length === 0) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
-                {t('analytics.no_data')}
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
+                {t('common.no_data')}
             </div>
         );
     }
 
+    const chartId = 'species-distribution-chart';
+    const colors_palette = [
+        'rgba(100, 181, 246, 0.7)',
+        'rgba(244, 143, 177, 0.7)',
+    ];
+
     return (
-        <div className="h-80 w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                <PieChart>
-                    <Pie
-                        data={data}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={(entry) =>
-                            `${entry.name}: ${formatNumber(entry.value, 0)}`
-                        }
-                        outerRadius={80}
-                        fill="#8884d8"
-                        dataKey="value"
-                    >
-                        {data.map((entry, index) => (
-                            <Cell
-                                key={`cell-${index}`}
-                                fill={COLORS[index % COLORS.length]}
-                            />
-                        ))}
-                    </Pie>
-                    <Tooltip
-                        formatter={(value) => [
-                            `${formatNumber(value, 0)} ${t('dashboard.heads')}`,
-                            'Total',
-                        ]}
-                        labelStyle={{ color: '#000000' }}
-                        wrapperStyle={{
-                            outline: 'none',
-                            border: 'none',
-                            zIndex: 9999,
-                        }}
-                        contentStyle={{
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '8px',
-                            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                        }}
-                    />
-                    <Legend />
-                </PieChart>
-            </ResponsiveContainer>
+        <div className="w-full">
+            <style>{`
+                #${chartId} text {
+                    fill: ${colors.text} !important;
+                    color: ${colors.text} !important;
+                }
+                #${chartId} span.MuiChartsLegend-label {
+                    color: ${colors.text} !important;
+                    fill: ${colors.text} !important;
+                }
+                /* Tooltip */
+                .MuiTooltip-popper .MuiTooltip-tooltip {
+                    background-color: ${colors.background} !important;
+                    color: #000000 !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                }
+            `}</style>
+            <div
+                ref={chartContainerRef}
+                id={chartId}
+                style={{ width: '100%', height: '350px', color: colors.text }}
+            >
+                <PieChart
+                    series={[
+                        {
+                            data: data.map((item, index) => ({
+                                id: `species-${index}`,
+                                value: item.value,
+                                label: `${item.name} (${item.value})`,
+                            })),
+                            highlightScope: {
+                                faded: 'global',
+                                highlighted: 'item',
+                            },
+                            faded: {
+                                additionalRadius: -30,
+                                color: 'gray',
+                            },
+                            colors: colors_palette,
+                        },
+                    ]}
+                    margin={{ top: 50, right: 50, bottom: 50, left: 50 }}
+                    slotProps={{
+                        legend: {
+                            hidden: false,
+                            direction: 'row',
+                            position: {
+                                vertical: 'bottom',
+                                horizontal: 'middle',
+                            },
+                        },
+                        tooltip: {
+                            contentStyle: {
+                                backgroundColor: colors.background,
+                                border: `1px solid ${colors.gridLines}`,
+                                borderRadius: '4px',
+                            },
+                        },
+                    }}
+                />
+            </div>
         </div>
     );
 }

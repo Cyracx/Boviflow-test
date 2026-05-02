@@ -57,60 +57,7 @@ export default function Login({
                 </div>
             )}
 
-            {/* Sección de Credenciales de Demo integrada */}
-            <div className="mb-8 rounded-2xl bg-blue-50/50 p-6 border border-blue-100 dark:bg-blue-950/20 dark:border-blue-900">
-                <h3 className="text-base font-semibold text-blue-950 dark:text-blue-100 mb-5">
-                    Credenciales de Demo
-                </h3>
-                
-                <div className="space-y-4">
-                    {/* Fila de Email */}
-                    <div className="flex items-center justify-between gap-4">
-                        <div>
-                            <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Email</p>
-                            <p className="text-sm text-blue-800 dark:text-blue-300 font-mono">
-                                {demoCredentials.email}
-                            </p>
-                        </div>
-                        <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => copyToClipboard(demoCredentials.email, 'email')}
-                            className="h-9 gap-2 rounded-lg border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900"
-                        >
-                            {copiedField === 'email' ? (
-                                <Check className="h-4 w-4 text-green-600" />
-                            ) : (
-                                <Clipboard className="h-4 w-4" />
-                            )}
-                            {copiedField === 'email' ? 'Copiado' : 'Copiar'}
-                        </Button>
-                    </div>
-
-                    {/* Fila de Contraseña */}
-                    <div className="flex items-center justify-between gap-4">
-                        <div>
-                            <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Contraseña</p>
-                            <p className="text-sm text-blue-800 dark:text-blue-300 font-mono">
-                                {demoCredentials.password}
-                            </p>
-                        </div>
-                        <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => copyToClipboard(demoCredentials.password, 'password')}
-                            className="h-9 gap-2 rounded-lg border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900"
-                        >
-                             {copiedField === 'password' ? (
-                                <Check className="h-4 w-4 text-green-600" />
-                            ) : (
-                                <Clipboard className="h-4 w-4" />
-                            )}
-                            {copiedField === 'password' ? 'Copiado' : 'Copiar'}
-                        </Button>
-                    </div>
-                </div>
-            </div>
+            
 
             <form onSubmit={submit} className="flex flex-col gap-6">
                 <div className="grid gap-5">
@@ -189,6 +136,61 @@ export default function Login({
                     </Button>
                 </div>
             </form>
+
+            {/* Sección de Credenciales de Demo integrada */}
+            <div className="mb-8 rounded-2xl bg-blue-50/50 p-6 border border-blue-100 dark:bg-blue-950/20 dark:border-blue-900">
+                <h3 className="text-base font-semibold text-blue-950 dark:text-blue-100 mb-5">
+                    Credenciales de Demo
+                </h3>
+                
+                <div className="space-y-4">
+                    {/* Fila de Email */}
+                    <div className="flex items-center justify-between gap-4">
+                        <div>
+                            <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Email</p>
+                            <p className="text-sm text-blue-800 dark:text-blue-300 font-mono">
+                                {demoCredentials.email}
+                            </p>
+                        </div>
+                        <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => copyToClipboard(demoCredentials.email, 'email')}
+                            className="h-9 gap-2 rounded-lg border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900"
+                        >
+                            {copiedField === 'email' ? (
+                                <Check className="h-4 w-4 text-green-600" />
+                            ) : (
+                                <Clipboard className="h-4 w-4" />
+                            )}
+                            {copiedField === 'email' ? 'Copiado' : 'Copiar'}
+                        </Button>
+                    </div>
+
+                    {/* Fila de Contraseña */}
+                    <div className="flex items-center justify-between gap-4">
+                        <div>
+                            <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Contraseña</p>
+                            <p className="text-sm text-blue-800 dark:text-blue-300 font-mono">
+                                {demoCredentials.password}
+                            </p>
+                        </div>
+                        <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => copyToClipboard(demoCredentials.password, 'password')}
+                            className="h-9 gap-2 rounded-lg border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-900"
+                        >
+                             {copiedField === 'password' ? (
+                                <Check className="h-4 w-4 text-green-600" />
+                            ) : (
+                                <Clipboard className="h-4 w-4" />
+                            )}
+                            {copiedField === 'password' ? 'Copiado' : 'Copiar'}
+                        </Button>
+                    </div>
+                </div>
+            </div>
         </AuthLayout>
     );
 }

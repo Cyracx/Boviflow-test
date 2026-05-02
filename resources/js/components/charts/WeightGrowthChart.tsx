@@ -1,16 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import {
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-    ResponsiveContainer,
-} from 'recharts';
+import { BarChart } from '@mui/x-charts/BarChart';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatWeight } from '@/utils/format-number';
+import { useTheme } from '@/hooks/use-theme';
 
 interface WeightData {
     animal?: string;
@@ -24,11 +15,11 @@ interface WeightData {
     current_weight_date?: string;
 }
 
-interface ChartDataPoint {
-    name: string;
-    weight: number;
-    date?: string;
-    animal_id?: string;
+interface StageData {
+    stage: string;
+    avg: number;
+    min: number;
+    max: number;
 }
 
 interface WeightGrowthChartProps {
@@ -39,33 +30,53 @@ export default function WeightGrowthChart({
     preloadedData,
 }: WeightGrowthChartProps) {
     const { t } = useTranslation();
-    const [data, setData] = useState<ChartDataPoint[]>([]);
+    const { colors } = useTheme();
     const [loading, setLoading] = useState(!preloadedData);
     const [error, setError] = useState<string | null>(null);
+    const [data, setData] = useState<StageData[]>([]);
 
-    const transformData = (items: WeightData[]): ChartDataPoint[] => {
-        return items
-            .slice(0, 15)
-            .map((item) => {
-                const date = item.current_weight_date
-                    ? new Date(item.current_weight_date).toLocaleDateString(
-                          'es-ES',
-                      )
-                    : item.birth_date
-                      ? new Date(item.birth_date).toLocaleDateString('es-ES')
-                      : '';
+    const calculateStageStatistics = (items: WeightData[]): StageData[] => {
+        const stages = [
+            { key: 'birth', label: t('analytics.birth') },
+            { key: 'weaning', label: t('analytics.weaning') },
+            { key: 'one_year', label: t('analytics.one_year') },
+            { key: 'current', label: t('analytics.current') },
+        ];
+
+        return stages
+            .map((stage) => {
+                const values = items
+                    .map((item) => {
+                        const key = stage.key as keyof WeightData;
+                        const weight = Number(item[key] || 0);
+                        return weight > 0 ? weight : null;
+                    })
+                    .filter((v): v is number => v !== null);
+
+                if (values.length === 0)
+                    return {
+                        stage: stage.label,
+                        avg: 0,
+                        min: 0,
+                        max: 0,
+                    };
+
+                const sorted = values.sort((a, b) => a - b);
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                const min = sorted[0];
+                const max = sorted[sorted.length - 1];
+
                 return {
-                    name: item.animal || item.ear_number || 'Unknown',
-                    weight:
-                        Number(item.current || item.current_weight || 0) || 0,
-                    date,
-                    animal_id: item.ear_number,
+                    stage: stage.label,
+                    avg: Math.round(avg * 10) / 10,
+                    min: Math.round(min * 10) / 10,
+                    max: Math.round(max * 10) / 10,
                 };
             })
-            .filter((item) => item.weight > 0);
+            .filter((s) => s.avg > 0);
     };
 
-    const fetchWeightData = async () => {
+    const fetchWeightData = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
@@ -82,18 +93,18 @@ export default function WeightGrowthChart({
             }
 
             const result = await response.json();
-            const transformed = transformData(
+            const statistics = calculateStageStatistics(
                 Array.isArray(result) ? result : [],
             );
-            setData(transformed);
+            setData(statistics);
         } catch (error) {
             console.error('Error fetching weight data:', error);
             setError(error instanceof Error ? error.message : 'Unknown error');
-            setData([]);
         } finally {
             setLoading(false);
         }
-    };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (
@@ -101,17 +112,18 @@ export default function WeightGrowthChart({
             Array.isArray(preloadedData) &&
             preloadedData.length > 0
         ) {
-            const transformed = transformData(preloadedData);
-            setData(transformed);
+            const statistics = calculateStageStatistics(preloadedData);
+            setData(statistics);
             setLoading(false);
         } else if (!preloadedData) {
-            fetchWeightData();
+            void fetchWeightData();
         }
-    }, [preloadedData]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [preloadedData, fetchWeightData]);
 
     if (loading) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
                 {t('common.loading')}
             </div>
         );
@@ -119,70 +131,80 @@ export default function WeightGrowthChart({
 
     if (error) {
         return (
-            <div className="flex h-64 items-center justify-center text-amber-600">
-                Error: {error}
+            <div className="flex h-80 items-center justify-center text-red-500">
+                {t('common.error')}: {error}
             </div>
         );
     }
 
     if (data.length === 0) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
-                {t('analytics.no_data')}
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
+                {t('common.no_data')}
             </div>
         );
     }
 
+    const chartId = 'weight-growth-chart';
+    const categories = data.map((d) => d.stage);
+    const avgValues = data.map((d) => d.avg);
+
     return (
-        <div className="h-80 w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <div className="w-full space-y-6">
+            <style>{`
+                #${chartId} text {
+                    fill: ${colors.text} !important;
+                }
+                #${chartId} .MuiChartsAxis-bottom text,
+                #${chartId} .MuiChartsAxis-left text {
+                    fill: ${colors.text} !important;
+                }
+            `}</style>
+
+            {/* Gráfico limpio */}
+            <div id={chartId} style={{ width: '100%', height: '280px' }}>
                 <BarChart
-                    data={data}
-                    margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
-                >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                    <XAxis
-                        dataKey="name"
-                        angle={-45}
-                        textAnchor="end"
-                        height={80}
-                        tick={{ fontSize: 11 }}
-                    />
-                    <YAxis width={60} />
-                    <Tooltip
-                        formatter={(value?: string | number) =>
-                            formatWeight(value ?? 0)
-                        }
-                        labelFormatter={(label, payload) => {
-                            if (payload && payload.length > 0) {
-                                const data = payload[0]
-                                    .payload as ChartDataPoint;
-                                return `${data.name}${data.date ? ` (${data.date})` : ''}`;
-                            }
-                            return String(label);
-                        }}
-                        labelStyle={{ color: '#000000' }}
-                        wrapperStyle={{
-                            outline: 'none',
-                            border: 'none',
-                            zIndex: 9999,
-                        }}
-                        contentStyle={{
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #e5e7eb',
-                            borderRadius: '8px',
-                            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                        }}
-                    />
-                    <Legend />
-                    <Bar
-                        dataKey="weight"
-                        fill="#0ea5e9"
-                        name={t('analytics.current_weight')}
-                        radius={[8, 8, 0, 0]}
-                    />
-                </BarChart>
-            </ResponsiveContainer>
+                    series={[
+                        {
+                            data: avgValues,
+                            label: 'Peso (kg)',
+                            color: '#2962FF',
+                        },
+                    ]}
+                    xAxis={[{ scaleType: 'band', data: categories }]}
+                    margin={{ top: 10, right: 20, left: 50, bottom: 50 }}
+                    slotProps={{
+                        legend: { hidden: true },
+                        tooltip: {
+                            contentStyle: {
+                                backgroundColor: colors.background,
+                                border: `1px solid ${colors.gridLines}`,
+                                borderRadius: '4px',
+                                color: colors.text,
+                            },
+                        },
+                    }}
+                />
+            </div>
+
+            {/* Números grandes - Quick View - Responsivo */}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+                {data.map((stage, idx) => (
+                    <div
+                        key={idx}
+                        className="rounded-lg p-2 sm:p-3"
+                        style={{ backgroundColor: colors.background }}
+                    >
+                        <div className="truncate text-xs font-medium text-muted-foreground">
+                            {stage.stage}
+                        </div>
+                        <div className="mt-2 text-xl font-bold text-blue-600 sm:text-2xl">
+                            {stage.avg.toFixed(0)}
+                        </div>
+                        <div className="text-xs text-muted-foreground">kg</div>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }

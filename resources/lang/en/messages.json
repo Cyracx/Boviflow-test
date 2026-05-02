@@ -187,6 +187,7 @@
     "common": {
         "edit": "Edit",
         "loading": "Loading...",
+        "no_data": "No data available",
         "saved": "Saved",
         "save": "Save",
         "error": "Error",
@@ -258,6 +259,7 @@
         "expenses": "Expenses"
     },
     "health": {
+        "health": "Health",
         "vaccine": "Vaccine",
         "dewormer": "Dewormer",
         "vitamin": "Vitamin",
@@ -315,7 +317,6 @@
         "cost": "Cost",
         "bar": "Bar Chart",
         "line": "Line Chart",
-        "no_data": "No data available",
         "birth": "Birth",
         "weaning": "Weaning",
         "one_year": "1 Year",
@@ -325,7 +326,18 @@
         "males": "Males",
         "females": "Females",
         "health_costs": "Health Costs",
-        "feed_costs": "Feed Costs"
+        "feed_costs": "Feed Costs",
+        "cost_analysis_subtitle": "Comparison of health and feed costs by animal",
+        "weight_growth_subtitle": "Daily weight gain from the last 30 days",
+        "monthly_expenses_subtitle": "Evolution of monthly expenses in health and feed",
+        "species_distribution_subtitle": "Distribution of males and females in the herd",
+        "weight_tracking_subtitle": "Weight tracking of the 15 most recent animals",
+        "health_label": "Health $ MXN",
+        "feed_label": "Feed $ MXN",
+        "average_weight_evolution": "Average Weight Evolution",
+        "weight_evolution_recent": "Evolution of recent weight measurements",
+        "average_weight_evolution_subtitle": "Comparison of weight at different growth stages",
+        "total_animals": "Total Animals"
     },
     "reports": {
         "title": "Reports",

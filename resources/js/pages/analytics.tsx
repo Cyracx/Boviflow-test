@@ -6,6 +6,7 @@ import DashboardStatsWidget from '@/components/charts/DashboardStatsWidget';
 import MonthlyExpensesChart from '@/components/charts/MonthlyExpensesChart';
 import SpeciesChart from '@/components/charts/SpeciesChart';
 import WeightGrowthChart from '@/components/charts/WeightGrowthChart';
+import WeightTrackingChart from '@/components/charts/WeightTrackingChart';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 
@@ -27,11 +28,14 @@ interface SpeciesData {
 }
 
 interface WeightData {
-    animal: string;
-    birth: number;
-    weaning: number;
-    one_year: number;
-    current: number;
+    ear_number: string;
+    current_weight: number;
+    current_weight_date: string;
+    days_since_weigh: number | null;
+    daily_weight_gain: number;
+    estimated_monthly_gain: number;
+    birth_date: string;
+    age_days: number | null;
 }
 
 interface CostData {
@@ -153,64 +157,103 @@ export default function Analytics() {
                     />
                 </div>
 
-                {/* Charts Row 1 */}
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    {/* Species Distribution */}
-                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
-                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
-                            {t('analytics.species_distribution')}
-                        </h3>
-                        <div className="min-w-0 flex-1 overflow-hidden">
-                            <SpeciesChart
-                                preloadedData={
-                                    memoizedAnalyticsData?.species_distribution
-                                }
-                            />
+                {/* Charts Section */}
+                <div>
+                    <h2 className="mb-4 text-2xl font-bold text-foreground">
+                        {t('analytics.cost_analysis')} &{' '}
+                        {t('analytics.weight_growth')}
+                    </h2>
+
+                    {/* Charts Row 1 - Two columns */}
+                    <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        {/* Species Distribution */}
+                        <div className="flex flex-col overflow-hidden rounded-lg border border-border p-6">
+                            <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
+                                {t('analytics.species_distribution')}
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                                {t('analytics.species_distribution_subtitle')}
+                            </p>
+                            <div className="mt-5 min-w-0 flex-1 overflow-hidden">
+                                <SpeciesChart
+                                    preloadedData={
+                                        memoizedAnalyticsData?.species_distribution
+                                    }
+                                />
+                            </div>
+                        </div>
+
+                        {/* Cost Analysis */}
+                        <div className="flex flex-col overflow-hidden rounded-lg border border-border p-6">
+                            <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
+                                {t('analytics.cost_analysis')}
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                                {t('analytics.cost_analysis_subtitle')}
+                            </p>
+                            <div className="mt-5 min-w-0 flex-1 overflow-hidden">
+                                <CostAnalysisChart
+                                    preloadedData={
+                                        memoizedAnalyticsData?.cost_analysis
+                                    }
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    {/* Weight Growth */}
-                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
-                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
-                            {t('analytics.weight_growth')}
-                        </h3>
-                        <div className="min-w-0 flex-1 overflow-hidden">
+                    {/* Charts Row 2 - Weight Growth (Graph) + Tracking (Table) Side by Side */}
+                    <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        {/* Weight Evolution Chart */}
+                        <div className="rounded-lg border border-border p-6">
+                            <h3 className="mb-4 text-lg font-bold text-foreground">
+                                {t('analytics.average_weight_evolution')}
+                            </h3>
+                            <p className="mb-4 text-sm text-muted-foreground">
+                                {t(
+                                    'analytics.average_weight_evolution_subtitle',
+                                )}
+                            </p>
                             <WeightGrowthChart
                                 preloadedData={
-                                    memoizedAnalyticsData?.weight_growth
+                                    memoizedAnalyticsData?.weight_evolution
                                 }
                             />
                         </div>
-                    </div>
-                </div>
 
-                {/* Charts Row 2 */}
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    {/* Cost Analysis */}
-                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
-                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
-                            {t('analytics.cost_analysis')}
-                        </h3>
-                        <div className="min-w-0 flex-1 overflow-hidden">
-                            <CostAnalysisChart
-                                preloadedData={
-                                    memoizedAnalyticsData?.cost_analysis
-                                }
-                            />
+                        {/* Weight Tracking Table */}
+                        <div className="rounded-lg border border-border p-6">
+                            <h3 className="mb-4 text-lg font-bold text-foreground">
+                                {t('analytics.weight_growth')}
+                            </h3>
+                            <p className="mb-4 text-sm text-muted-foreground">
+                                {t('analytics.weight_tracking_subtitle')}
+                            </p>
+                            <div className="max-h-96 overflow-auto">
+                                <WeightTrackingChart
+                                    preloadedData={
+                                        memoizedAnalyticsData?.weight_growth
+                                    }
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    {/* Monthly Expenses */}
-                    <div className="flex h-96 flex-col overflow-hidden rounded-lg border border-border p-6">
-                        <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
+                    {/* Charts Row 3 - Monthly Expenses */}
+                    <div className="rounded-lg border border-border p-6">
+                        <h3 className="mb-4 text-lg font-bold text-foreground">
                             {t('analytics.monthly_expenses')}
                         </h3>
-                        <div className="min-w-0 flex-1 overflow-hidden">
-                            <MonthlyExpensesChart
-                                preloadedData={
-                                    memoizedAnalyticsData?.monthly_expenses
-                                }
-                            />
+                        <p className="mb-4 text-sm text-muted-foreground">
+                            {t('analytics.monthly_expenses_subtitle')}
+                        </p>
+                        <div className="flex flex-col overflow-hidden">
+                            <div className="min-w-0 flex-1 overflow-hidden">
+                                <MonthlyExpensesChart
+                                    preloadedData={
+                                        memoizedAnalyticsData?.monthly_expenses
+                                    }
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>

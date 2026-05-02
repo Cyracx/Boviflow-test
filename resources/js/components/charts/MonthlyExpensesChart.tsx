@@ -1,23 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import {
-    LineChart,
-    Line,
-    BarChart,
-    Bar,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
-    Legend,
-    ResponsiveContainer,
-} from 'recharts';
+import { BarChart } from '@mui/x-charts/BarChart';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatCurrency } from '@/utils/format-number';
+import { useTheme } from '@/hooks/use-theme';
+
+const formatCurrency = (value: number) => {
+    return `$${value.toFixed(2)}`;
+};
 
 interface MonthlyData {
-    month: string;
-    health_expenses: number;
-    feed_expenses: number;
+    time: string;
+    health: number;
+    feed: number;
 }
 
 interface MonthlyExpensesChartProps {
@@ -32,12 +25,12 @@ export default function MonthlyExpensesChart({
     preloadedData,
 }: MonthlyExpensesChartProps) {
     const { t } = useTranslation();
-    const [data, setData] = useState<MonthlyData[]>([]);
+    const { isDark, colors } = useTheme();
     const [loading, setLoading] = useState(!preloadedData);
     const [error, setError] = useState<string | null>(null);
-    const [chartType, setChartType] = useState<'bar' | 'line'>('bar');
+    const [data, setData] = useState<MonthlyData[]>([]);
 
-    const fetchMonthlyData = async () => {
+    const fetchMonthlyData = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
@@ -54,12 +47,11 @@ export default function MonthlyExpensesChart({
             }
 
             const result = await response.json();
-
             const formattedData = result.months.map(
                 (month: string, index: number) => ({
-                    month,
-                    health_expenses: result.health_expenses[index],
-                    feed_expenses: result.feed_expenses[index],
+                    time: month,
+                    health: result.health_expenses[index],
+                    feed: result.feed_expenses[index],
                 }),
             );
 
@@ -67,11 +59,11 @@ export default function MonthlyExpensesChart({
         } catch (error) {
             console.error('Error fetching monthly data:', error);
             setError(error instanceof Error ? error.message : 'Unknown error');
-            setData([]);
         } finally {
             setLoading(false);
         }
-    };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (
@@ -82,21 +74,22 @@ export default function MonthlyExpensesChart({
         ) {
             const formattedData = preloadedData.months.map(
                 (month: string, index: number) => ({
-                    month,
-                    health_expenses: preloadedData.health_expenses[index],
-                    feed_expenses: preloadedData.feed_expenses[index],
+                    time: month,
+                    health: preloadedData.health_expenses[index],
+                    feed: preloadedData.feed_expenses[index],
                 }),
             );
             setData(formattedData);
             setLoading(false);
         } else if (!preloadedData) {
-            fetchMonthlyData();
+            void fetchMonthlyData();
         }
-    }, [preloadedData]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [preloadedData, fetchMonthlyData]);
 
     if (loading) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
                 {t('common.loading')}
             </div>
         );
@@ -104,159 +97,95 @@ export default function MonthlyExpensesChart({
 
     if (error) {
         return (
-            <div className="flex h-64 items-center justify-center text-amber-600">
-                Error: {error}
+            <div className="flex h-80 items-center justify-center text-red-500">
+                {t('common.error')}: {error}
             </div>
         );
     }
 
     if (data.length === 0) {
         return (
-            <div className="flex h-64 items-center justify-center text-muted-foreground">
-                {t('analytics.no_data')}
+            <div className="flex h-80 items-center justify-center text-muted-foreground">
+                {t('common.no_data')}
             </div>
         );
     }
 
+    const chartId = 'monthly-expenses-chart';
+    const monthCategories = data.map((d) => d.time);
+    const healthData = data.map((d) => d.health);
+    const feedData = data.map((d) => d.feed);
+    const totalHealth = healthData.reduce((a, b) => a + b, 0);
+    const totalFeed = feedData.reduce((a, b) => a + b, 0);
+    const totalExpenses = totalHealth + totalFeed;
+
     return (
-        <div className="h-80 w-full min-w-0">
-            <div className="mb-4 flex justify-end gap-2">
-                <button
-                    onClick={() => setChartType('bar')}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                        chartType === 'bar'
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                    }`}
-                >
-                    {t('analytics.bar')}
-                </button>
-                <button
-                    onClick={() => setChartType('line')}
-                    className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                        chartType === 'line'
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                    }`}
-                >
-                    {t('analytics.line')}
-                </button>
+        <div className="w-full space-y-6">
+            <style>{`
+                #${chartId} text {
+                    fill: ${colors.text} !important;
+                }
+                #${chartId} .MuiChartsAxis-bottom text,
+                #${chartId} .MuiChartsAxis-left text {
+                    fill: ${colors.text} !important;
+                }
+            `}</style>
+
+            {/* Números grandes - Quick View */}
+            <div className="grid grid-cols-3 gap-3">
+                <div className="text-center">
+                    <div className="text-sm text-muted-foreground">Salud</div>
+                    <div className="mt-2 text-3xl font-bold text-red-600">
+                        ${(totalHealth / 1000).toFixed(1)}k
+                    </div>
+                </div>
+                <div className="text-center">
+                    <div className="text-sm text-muted-foreground">
+                        Alimentación
+                    </div>
+                    <div className="mt-2 text-3xl font-bold text-green-600">
+                        ${(totalFeed / 1000).toFixed(1)}k
+                    </div>
+                </div>
+                <div className="text-center">
+                    <div className="text-sm text-muted-foreground">Total</div>
+                    <div className="mt-2 text-3xl font-bold text-blue-600">
+                        ${(totalExpenses / 1000).toFixed(1)}k
+                    </div>
+                </div>
             </div>
 
-            <div className="h-64 w-full min-w-0">
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                    {chartType === 'bar' ? (
-                        <BarChart
-                            data={data}
-                            margin={{
-                                top: 20,
-                                right: 30,
-                                left: 60,
-                                bottom: 50,
-                            }}
-                        >
-                            <CartesianGrid
-                                strokeDasharray="3 3"
-                                stroke="#e5e7eb"
-                            />
-                            <XAxis dataKey="month" />
-                            <YAxis
-                                tickFormatter={(value) =>
-                                    `$${value.toLocaleString()}`
-                                }
-                            />
-                            <Tooltip
-                                formatter={(value?: string | number) =>
-                                    `$${(value ?? 0).toLocaleString()}`
-                                }
-                                labelStyle={{ color: '#000000' }}
-                                wrapperStyle={{
-                                    outline: 'none',
-                                    border: 'none',
-                                    zIndex: 9999,
-                                }}
-                                contentStyle={{
-                                    backgroundColor: '#ffffff',
-                                    border: '1px solid #e5e7eb',
-                                    borderRadius: '8px',
-                                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                                }}
-                            />
-                            <Legend />
-                            <Bar
-                                dataKey="health_expenses"
-                                fill="#dc2626"
-                                name={t('dashboard.health_costs')}
-                                radius={[8, 8, 0, 0]}
-                                isAnimationActive={true}
-                            />
-                            <Bar
-                                dataKey="feed_expenses"
-                                fill="#16a34a"
-                                name={t('dashboard.feed_costs')}
-                                radius={[8, 8, 0, 0]}
-                                isAnimationActive={true}
-                            />
-                        </BarChart>
-                    ) : (
-                        <LineChart
-                            data={data}
-                            margin={{
-                                top: 20,
-                                right: 30,
-                                left: 60,
-                                bottom: 50,
-                            }}
-                        >
-                            <CartesianGrid
-                                strokeDasharray="3 3"
-                                stroke="#e5e7eb"
-                            />
-                            <XAxis dataKey="month" />
-                            <YAxis
-                                tickFormatter={(value) =>
-                                    `$${value.toLocaleString()}`
-                                }
-                            />
-                            <Tooltip
-                                formatter={(value?: string | number) =>
-                                    formatCurrency(value ?? 0)
-                                }
-                                labelStyle={{ color: '#000000' }}
-                                wrapperStyle={{
-                                    outline: 'none',
-                                    border: 'none',
-                                    zIndex: 9999,
-                                }}
-                                contentStyle={{
-                                    backgroundColor: '#ffffff',
-                                    border: '1px solid #e5e7eb',
-                                    borderRadius: '8px',
-                                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                                }}
-                            />
-                            <Legend />
-                            <Line
-                                type="monotone"
-                                dataKey="health_expenses"
-                                stroke="#dc2626"
-                                name={t('dashboard.health_costs')}
-                                strokeWidth={2.5}
-                                dot={{ r: 4 }}
-                                activeDot={{ r: 6 }}
-                            />
-                            <Line
-                                type="monotone"
-                                dataKey="feed_expenses"
-                                stroke="#16a34a"
-                                name={t('dashboard.feed_costs')}
-                                strokeWidth={2.5}
-                                dot={{ r: 4 }}
-                                activeDot={{ r: 6 }}
-                            />
-                        </LineChart>
-                    )}
-                </ResponsiveContainer>
+            {/* Gráfico limpio */}
+            <div id={chartId} style={{ width: '100%', height: '280px' }}>
+                <BarChart
+                    series={[
+                        {
+                            data: healthData,
+                            label: 'Salud',
+                            color: '#dc2626',
+                            stack: 'total',
+                        },
+                        {
+                            data: feedData,
+                            label: 'Alimentación',
+                            color: '#16a34a',
+                            stack: 'total',
+                        },
+                    ]}
+                    xAxis={[{ scaleType: 'band', data: monthCategories }]}
+                    margin={{ top: 10, right: 20, left: 50, bottom: 50 }}
+                    slotProps={{
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            contentStyle: {
+                                backgroundColor: colors.background,
+                                border: `1px solid ${colors.gridLines}`,
+                                borderRadius: '4px',
+                                color: colors.text,
+                            },
+                        },
+                    }}
+                />
             </div>
         </div>
     );

@@ -25,6 +25,7 @@ class AnalyticsController extends Controller
                     'dashboard_stats' => $this->getDashboardStatsData(),
                     'species_distribution' => $this->getSpeciesDistributionData(),
                     'weight_growth' => $this->getWeightGrowthData(),
+                    'weight_evolution' => $this->getWeightEvolutionData(),
                     'cost_analysis' => $this->getCostAnalysisData(),
                     'monthly_expenses' => $this->getMonthlyExpensesData(),
                 ];
@@ -73,14 +74,14 @@ class AnalyticsController extends Controller
             $costStats = DB::table('health_records')
                 ->selectRaw('
                     SUM(cost) as total_health_costs,
-                    SUM(CASE WHEN record_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH) THEN cost ELSE 0 END) as last_month_health
+                    SUM(CASE WHEN record_date >= NOW() - INTERVAL \'1 month\' THEN cost ELSE 0 END) as last_month_health
                 ')
                 ->first();
 
             $feedStats = DB::table('feed_records')
                 ->selectRaw('
                     SUM(cost) as total_feed_costs,
-                    SUM(CASE WHEN record_date >= DATE_SUB(NOW(), INTERVAL 1 MONTH) THEN cost ELSE 0 END) as last_month_feed
+                    SUM(CASE WHEN record_date >= NOW() - INTERVAL \'1 month\' THEN cost ELSE 0 END) as last_month_feed
                 ')
                 ->first();
 
@@ -143,32 +144,80 @@ class AnalyticsController extends Controller
     {
         try {
             return cache()->remember('analytics.weight_growth', 600, function () {
-                return Animal::selectRaw('
-                    ear_number,
-                    birth_date,
-                    birth_weight,
-                    weaning_weight,
-                    one_year_weight,
-                    current_weight,
-                    current_weight_date
-                ')
-                    ->orderBy('ear_number')
-                    ->take(20)
+                /**
+                 * Trackeamiento de pesos en los últimos 30 días
+                 * Muestra los 15 animales con pesajes más recientes
+                 * Incluye: peso actual, fecha de medición, ganancia diaria estimada
+                 */
+                $thirtyDaysAgo = now()->subDays(30);
+
+                return Animal::select(
+                    'id',
+                    'ear_number',
+                    'birth_date',
+                    'current_weight',
+                    'current_weight_date',
+                    'birth_weight',
+                    'daily_weight_gain'
+                )
+                    ->where('status', 'active')
+                    ->where('current_weight_date', '>=', $thirtyDaysAgo)
+                    ->orderBy('current_weight_date', 'desc')
+                    ->take(15)
                     ->get()
                     ->map(fn($animal) => [
-                        'animal' => $animal->ear_number,
                         'ear_number' => $animal->ear_number,
-                        'birth' => (float)($animal->birth_weight ?? 0),
-                        'weaning' => (float)($animal->weaning_weight ?? 0),
-                        'one_year' => (float)($animal->one_year_weight ?? 0),
-                        'current' => (float)($animal->current_weight ?? 0),
-                        'birth_date' => $animal->birth_date,
-                        'current_weight_date' => $animal->current_weight_date,
+                        'current_weight' => (float)($animal->current_weight ?? 0),
+                        'current_weight_date' => $animal->current_weight_date
+                            ? $animal->current_weight_date->format('Y-m-d')
+                            : null,
+                        'days_since_weigh' => $animal->current_weight_date
+                            ? (int)abs(now()->diffInDays($animal->current_weight_date))
+                            : null,
+                        'daily_weight_gain' => (float)($animal->daily_weight_gain ?? 0),
+                        'estimated_monthly_gain' => (float)(($animal->daily_weight_gain ?? 0) * 30),
+                        'birth_date' => $animal->birth_date
+                            ? $animal->birth_date->format('Y-m-d')
+                            : null,
+                        'age_days' => $animal->birth_date
+                            ? (int)abs(now()->diffInDays($animal->birth_date))
+                            : null,
                     ])
                     ->toArray();
             });
         } catch (\Exception $e) {
             Log::error('Error in getWeightGrowthData: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    private function getWeightEvolutionData(): array
+    {
+        try {
+            return cache()->remember('analytics.weight_evolution', 600, function () {
+                /**
+                 * Agregación de pesos por etapa de crecimiento
+                 * Retorna array con pesos en cada etapa para que el componente
+                 * WeightGrowthChart calcule promedios
+                 */
+                return Animal::where('status', 'active')
+                    ->select(
+                        'birth_weight',
+                        'weaning_weight',
+                        'one_year_weight',
+                        'current_weight'
+                    )
+                    ->get()
+                    ->map(fn($animal) => [
+                        'birth' => (float)($animal->birth_weight ?? 0),
+                        'weaning' => (float)($animal->weaning_weight ?? 0),
+                        'one_year' => (float)($animal->one_year_weight ?? 0),
+                        'current' => (float)($animal->current_weight ?? 0),
+                    ])
+                    ->toArray();
+            });
+        } catch (\Exception $e) {
+            Log::error('Error in getWeightEvolutionData: ' . $e->getMessage());
             return [];
         }
     }
@@ -208,16 +257,16 @@ class AnalyticsController extends Controller
         try {
             return cache()->remember('analytics.monthly_expenses', 3600, function () {
                 // Últimos 12 meses de datos en una sola query
-                // Usando DATE_FORMAT para MySQL
-                $healthData = HealthRecord::selectRaw('DATE_FORMAT(record_date, \'%Y-%m\') as month, SUM(cost) as total')
+                // Usando date_trunc para PostgreSQL
+                $healthData = HealthRecord::selectRaw("DATE_TRUNC('month', record_date)::date as month, SUM(cost) as total")
                     ->where('record_date', '>=', now()->subMonths(12))
-                    ->groupByRaw('DATE_FORMAT(record_date, \'%Y-%m\')')
+                    ->groupByRaw("DATE_TRUNC('month', record_date)")
                     ->orderBy('month')
                     ->pluck('total', 'month');
 
-                $feedData = FeedRecord::selectRaw('DATE_FORMAT(record_date, \'%Y-%m\') as month, SUM(cost) as total')
+                $feedData = FeedRecord::selectRaw("DATE_TRUNC('month', record_date)::date as month, SUM(cost) as total")
                     ->where('record_date', '>=', now()->subMonths(12))
-                    ->groupByRaw('DATE_FORMAT(record_date, \'%Y-%m\')')
+                    ->groupByRaw("DATE_TRUNC('month', record_date)")
                     ->orderBy('month')
                     ->pluck('total', 'month');
 
@@ -228,10 +277,10 @@ class AnalyticsController extends Controller
 
                 for ($i = 11; $i >= 0; $i--) {
                     $date = now()->subMonths($i);
-                    $monthKey = $date->format('Y-m');
-                    $months[] = $date->format('M Y');
-                    $healthExpenses[] = (int)($healthData[$monthKey] ?? 0);
-                    $feedExpenses[] = (int)($feedData[$monthKey] ?? 0);
+                    $monthKey = $date->format('Y-m-01'); // Primero del mes
+                    $months[] = $date->format('M y');
+                    $healthExpenses[] = (float)($healthData[$monthKey] ?? 0);
+                    $feedExpenses[] = (float)($feedData[$monthKey] ?? 0);
                 }
 
                 return [

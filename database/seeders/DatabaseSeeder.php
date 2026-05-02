@@ -2,49 +2,50 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Ejecuta los seeders en fases para mejor performance
+     * 
+     * Fase 1: Usuarios
+     * Fase 2: Corrales
+     * Fase 3: Animales (primera parte - 10)
+     * Fase 4: Animales (segunda parte - 10)
+     * Fase 5: Animales (tercera parte - 10)
+     * Fase 6: Inventarios
+     */
     public function run(): void
     {
-        // Crear usuario admin (super admin - siempre verificado)
-        User::updateOrCreate(
-            ['email' => 'elfudanshi5@gmail.com'], // Condición de búsqueda
-            [
-                'name' => 'Emiliano',
-                'password' => Hash::make('SAM250304'),
-                'role' => 'admin',
-                'status' => 'online',
-                'last_activity_at' => now(),
-                'current_ip' => '127.0.0.1',
-                'email_verified_at' => now(),
-                'can_access' => true,
-                'access_token' => null,
-            ]
-        );
+        // FASE 1: Usuarios
+        $this->command->info('===== FASE 1: Creando usuarios =====');
+        $this->call(UserSeeder::class);
 
-        User::updateOrCreate(
-            ['email' => 'demo@example.com'], // Condición de búsqueda
-            [
-                'name' => 'Demo',
-                'password' => Hash::make('Demo1234'),
-                'role' => 'admin',
-                'status' => 'online',
-                'last_activity_at' => now(),
-                'current_ip' => '127.0.0.1',
-                'email_verified_at' => now(),
-                'can_access' => true,
-                'access_token' => null,
-            ]
-        );
+        // FASE 2: Corrales
+        $this->command->info('===== FASE 2: Creando corrales =====');
+        $this->call(CorralSeeder::class);
 
-        $this->call([
-            CorralSeeder::class,
-            TestDataSeeder::class,
-            // AnimalPenMovementSeeder::class, // Comentado: muy lento para desarrollo
-        ]);
+        // FASE 3: Animales (primeros 10)
+        $this->command->info('===== FASE 3: Creando animales (lote 1 de 3) =====');
+        $this->call(AnimalsPhase1Seeder::class);
+
+        // FASE 4: Animales (siguientes 10)
+        $this->command->info('===== FASE 4: Creando animales (lote 2 de 3) =====');
+        $this->call(AnimalsPhase2Seeder::class);
+
+        // FASE 5: Animales (últimos 10)
+        $this->command->info('===== FASE 5: Creando animales (lote 3 de 3) =====');
+        $this->call(AnimalsPhase3Seeder::class);
+
+        // FASE 6: Inventarios
+        $this->command->info('===== FASE 6: Creando inventarios =====');
+        $this->call(InventorySeeder::class);
+
+        // Opcional: AnimalPenMovementSeeder comentado por ser muy lento
+        // $this->command->info('===== FASE 7: Creando movimientos de corrales =====');
+        // $this->call(AnimalPenMovementSeeder::class);
+
+        $this->command->info('✓ ¡Todos los seeders completados exitosamente!');
     }
 }

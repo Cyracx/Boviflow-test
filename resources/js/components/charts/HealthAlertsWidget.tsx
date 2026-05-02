@@ -35,8 +35,8 @@ export default function HealthAlertsWidget() {
         }
     };
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        fetchAlerts();
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void fetchAlerts();
     }, []);
     if (loading || !alerts) {
         return (
