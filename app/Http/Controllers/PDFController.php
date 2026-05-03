@@ -74,7 +74,7 @@ class PDFController extends Controller
                 ->setOption('dpi', 96)
                 ->setOption('defaultFont', 'Helvetica');
 
-            $filename = 'animal_' . sanitize_filename($animal->ear_number) . '.pdf';
+            $filename = 'animal_' . str_replace(['/', '\\', ' '], '_', $animal->ear_number) . '.pdf';
             $output = $pdf->output();
 
             // Validar que se generó el PDF

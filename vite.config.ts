@@ -5,7 +5,6 @@ import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 import { execSync } from 'child_process';
 
-// Verificar si PHP está disponible
 const phpAvailable = (() => {
     try {
         execSync('php -v', { stdio: 'pipe' });

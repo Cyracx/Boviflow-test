@@ -554,7 +554,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('reproductive-control.index');
 
     // 7. PDF Reports Module
-    Route::get('/animals/{animal}/pdf', [PDFController::class, 'animalChart'])->name('animals.pdf');
+    Route::get('/animals/{animal}/pdf', [PDFController::class, 'animalChart'])->where('animal', '[a-f0-9\-]+')->name('animals.pdf');
     Route::get('/reports/feed-costs', [PDFController::class, 'feedCostsReport'])->name('reports.feed-costs');
     Route::get('/reports/health-inventory', [PDFController::class, 'healthInventory'])->name('reports.health-inventory');
 

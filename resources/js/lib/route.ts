@@ -99,6 +99,13 @@ export function route(
         'api.analytics.monthly-expenses': () =>
             '/api/analytics/monthly-expenses',
         'api.analytics.health-alerts': () => '/api/analytics/health-alerts',
+
+        // Deleted Records
+        'deleted-records.index': () => '/deleted-records',
+        'deleted-records.restore': () => '/deleted-records/restore',
+        'deleted-records.restore-multiple': () =>
+            '/deleted-records/restore-multiple',
+        'deleted-records.force-delete': () => '/deleted-records/force-delete',
     };
 
     if (routes[name]) {
