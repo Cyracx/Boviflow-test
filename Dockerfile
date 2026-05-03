@@ -1,23 +1,9 @@
-FROM node:20-slim AS node-builder
+FROM php:8.4-cli-bookworm AS builder
 
-WORKDIR /app
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 make g++ curl git \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY package*.json ./
-
-RUN npm install --prefer-offline --no-audit
-
-COPY . .
-
-RUN NODE_OPTIONS="--max-old-space-size=1024 --no-warnings" npm run build
-
-FROM php:8.4-cli-bookworm AS php-builder
-
+# Install build dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev libzip-dev zip unzip curl git \
+    python3 make g++ nodejs npm \
     && docker-php-ext-install pdo pdo_pgsql zip \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -25,14 +11,22 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
+# Copy code
 COPY . .
 
+# Install PHP dependencies
 RUN composer install --no-interaction --no-dev --optimize-autoloader
 
-COPY --from=node-builder /app/public/build ./public/build
-
+# Generate wayfinder routes
 RUN php artisan wayfinder:generate --with-form
 
+# Install Node dependencies
+RUN npm install --prefer-offline --no-audit
+
+# Build frontend
+RUN NODE_OPTIONS="--max-old-space-size=1024 --no-warnings" npm run build
+
+# Production image
 FROM php:8.4-apache-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -46,7 +40,8 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-COPY --from=php-builder /app .
+# Copy everything from builder
+COPY --from=builder /app .
 
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
