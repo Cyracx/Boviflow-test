@@ -4,6 +4,7 @@ import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn, toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
@@ -12,33 +13,47 @@ import { edit } from '@/routes/profile';
 import { show } from '@/routes/two-factor';
 import { edit as editPassword } from '@/routes/user-password';
 
-const getSidebarNavItems = (t: (key: string) => string): NavItem[] => [
-    {
-        title: t('settings.profile'),
-        href: edit(),
-        icon: null,
-    },
-    {
-        title: t('settings.password'),
-        href: editPassword(),
-        icon: null,
-    },
-    {
-        title: t('settings.two_factor'),
-        href: show(),
-        icon: null,
-    },
-    {
-        title: t('settings.accessibility'),
-        href: editAccessibility(),
-        icon: null,
-    },
-];
+const getSidebarNavItems = (
+    t: (key: string) => string,
+    isAdmin: boolean,
+): NavItem[] => {
+    const items: NavItem[] = [];
+
+    if (isAdmin) {
+        items.push({
+            title: t('settings.profile'),
+            href: edit(),
+            icon: null,
+        });
+    }
+
+    items.push(
+        {
+            title: t('settings.password'),
+            href: editPassword(),
+            icon: null,
+        },
+        {
+            title: t('settings.two_factor'),
+            href: show(),
+            icon: null,
+        },
+        {
+            title: t('settings.accessibility'),
+            href: editAccessibility(),
+            icon: null,
+        },
+    );
+
+    return items;
+};
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentUrl } = useCurrentUrl();
     const { t } = useTranslation();
-    const sidebarNavItems = getSidebarNavItems(t);
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
+    const sidebarNavItems = getSidebarNavItems(t, isAdmin);
 
     // When server-side rendering, we only render the layout on the client...
     if (typeof window === 'undefined') {

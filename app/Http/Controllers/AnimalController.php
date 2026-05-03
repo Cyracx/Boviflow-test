@@ -450,4 +450,29 @@ class AnimalController extends Controller
 
         return back()->with('success', 'Reproductive dates updated successfully.');
     }
+
+    public function destroy(Animal $animal): JsonResponse
+    {
+        // Solo admins pueden eliminar animales
+        if (auth()->user()->role !== 'admin') {
+            return response()->json(
+                ['message' => 'No tienes permiso para eliminar animales.'],
+                403
+            );
+        }
+
+        try {
+            $animal->delete();
+            return response()->json(
+                ['message' => 'Animal eliminado exitosamente.'],
+                200
+            );
+        } catch (\Exception $e) {
+            Log::error('Error deleting animal: ' . $e->getMessage());
+            return response()->json(
+                ['message' => 'Error al eliminar el animal.'],
+                500
+            );
+        }
+    }
 }

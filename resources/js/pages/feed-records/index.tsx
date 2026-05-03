@@ -20,6 +20,7 @@ import {
     DialogDescription,
     DialogFooter,
 } from '@/components/ui/dialog';
+import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from '@/hooks/use-translation';
 import { useToast } from '@/hooks/use-toast';
 import AppLayout from '@/layouts/app-layout';
@@ -69,6 +70,8 @@ const formatNumber = (value: number | string, decimals = 0): string => {
 export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
     const { t } = useTranslation();
     const { toast } = useToast();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const [openModal, setOpenModal] = useState(false);
     const [openEditModal, setOpenEditModal] = useState(false);
     const [selectedRecord, setSelectedRecord] =
@@ -396,6 +399,20 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                                                             )}
                                                         </Button>
                                                     </Link>
+                                                    {isAdmin && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                setDeleteId(
+                                                                    record.id,
+                                                                )
+                                                            }
+                                                            className="text-red-600 hover:text-red-700"
+                                                        >
+                                                            <Trash2 className="h-3 w-3" />
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>

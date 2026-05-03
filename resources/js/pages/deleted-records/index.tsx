@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +21,7 @@ interface DeletedRecord {
     species_id?: number;
     deleted_at: string;
     deleted_by?: number;
+    deletedByUser?: { id: number; name: string };
     status?: string;
     animal_id?: number;
     animal?: { id: number; ear_number: string };
@@ -37,7 +38,6 @@ interface Stats {
     health_records: number;
     feed_records: number;
     reproductive_records: number;
-    milk_records: number;
 }
 
 interface Props {
@@ -91,14 +91,13 @@ export default function DeletedRecordsIndex({
                     message: t('deleted_records.restored_success'),
                     type: 'success',
                 });
+                setTimeout(() => router.reload(), 300);
             })
             .catch(() => {
                 addToast({
                     message: t('common.error'),
                     type: 'error',
                 });
-            })
-            .finally(() => {
                 setProcessing(false);
             });
     };
@@ -128,14 +127,13 @@ export default function DeletedRecordsIndex({
                 });
                 setShowConfirmDelete(false);
                 setRecordToDelete(null);
+                setTimeout(() => router.reload(), 300);
             })
             .catch(() => {
                 addToast({
                     message: t('common.error'),
                     type: 'error',
                 });
-            })
-            .finally(() => {
                 setProcessing(false);
             });
     };
@@ -173,14 +171,13 @@ export default function DeletedRecordsIndex({
                     type: 'success',
                 });
                 setSelectedIds([]);
+                setTimeout(() => router.reload(), 300);
             })
             .catch(() => {
                 addToast({
                     message: t('common.error'),
                     type: 'error',
                 });
-            })
-            .finally(() => {
                 setProcessing(false);
             });
     };
@@ -244,14 +241,6 @@ export default function DeletedRecordsIndex({
                         </p>
                         <p className="text-2xl font-bold">
                             {stats.reproductive_records}
-                        </p>
-                    </div>
-                    <div className="rounded-lg border border-border bg-card p-4">
-                        <p className="text-sm text-muted-foreground">
-                            {t('deleted_records.milk_records')}
-                        </p>
-                        <p className="text-2xl font-bold">
-                            {stats.milk_records}
                         </p>
                     </div>
                 </div>
@@ -357,7 +346,7 @@ export default function DeletedRecordsIndex({
                                     </>
                                 )}
                                 <th className="px-6 py-3 text-left text-sm font-semibold">
-                                    {t('deleted_records.deleted')}
+                                    {t('deleted_records.deleted_by')}
                                 </th>
                                 <th className="px-6 py-3 text-right text-sm font-semibold">
                                     {t('common.actions')}
@@ -425,10 +414,22 @@ export default function DeletedRecordsIndex({
                                             </td>
                                         </>
                                     )}
-                                    <td className="px-6 py-4 text-sm text-muted-foreground">
-                                        {new Date(
-                                            record.deleted_at,
-                                        ).toLocaleDateString()}
+                                    <td className="px-6 py-4 text-sm">
+                                        <div className="font-medium">
+                                            {record.deletedByUser?.name ||
+                                                t('common.unknown')}
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            {new Date(
+                                                record.deleted_at,
+                                            ).toLocaleDateString('es-ES', {
+                                                year: 'numeric',
+                                                month: 'short',
+                                                day: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            })}
+                                        </div>
                                     </td>
                                     <td className="space-x-2 px-6 py-4 text-right">
                                         <Button

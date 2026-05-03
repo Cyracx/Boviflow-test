@@ -27,12 +27,13 @@
         "export": "Exportar",
         "import": "Importar",
         "search": "Buscar por arete, sexo o estado...",
-        "id": "Arete",
+        "id": "ID",
         "identification": "Identificación",
         "animal": "Animal",
         "edit_title": "Editar animal",
         "sex": "Sexo",
         "breed": "Raza",
+        "species": "Especie",
         "birth_date": "Fecha de nacimiento",
         "entry_date": "Entrada a la granja",
         "birth_wt": "Peso al nacer",
@@ -92,6 +93,8 @@
         "details": "Detalles",
         "download_qr": "Descargar QR",
         "view_details": "Ver detalles",
+        "delete_success": "Animal eliminado exitosamente",
+        "delete_error": "Error al eliminar el animal",
         "male": "Macho",
         "female": "Hembra",
         "pregnancy": "Preñez",
@@ -221,7 +224,8 @@
         "delete_success": "Registro eliminado correctamente",
         "delete_error": "No se pudo eliminar el registro",
         "showing": "Mostrando",
-        "animal": "Animal"
+        "animal": "Animal",
+        "unknown": "Desconocido"
     },
     "dashboard": {
         "subtitle": "Tu centro de control de la granja",
@@ -799,6 +803,7 @@
         "confirm_message": "¿Estás seguro de que deseas eliminar permanentemente \"{{name}}\"? Esta acción no se puede deshacer.",
         "delete_permanently": "Eliminar permanentemente",
         "health_record": "Registro de salud",
-        "feed_record": "Alimento"
+        "feed_record": "Alimento",
+        "deleted_by": "Eliminado por"
     }
 }

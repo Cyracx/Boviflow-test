@@ -24,28 +24,48 @@ class DeletedRecordsController extends Controller
             'health_records' => HealthRecord::onlyTrashed()->count(),
             'feed_records' => FeedRecord::onlyTrashed()->count(),
             'reproductive_records' => ReproductiveRecord::onlyTrashed()->count(),
-            'milk_records' => MilkRecord::onlyTrashed()->count(),
         ];
 
         $deletedAnimals = Animal::onlyTrashed()
             ->select('id', 'uuid', 'ear_number', 'species_id', 'deleted_at', 'deleted_by', 'status')
             ->with('species')
+            ->with('deletedByUser')
             ->orderBy('deleted_at', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($animal) {
+                return [
+                    ...$animal->toArray(),
+                    'deletedByUser' => $animal->deletedByUser ? ['id' => $animal->deletedByUser->id, 'name' => $animal->deletedByUser->name] : null,
+                ];
+            });
 
         $deletedHealthRecords = HealthRecord::onlyTrashed()
-            ->select('id', 'animal_id', 'type', 'record_date', 'deleted_at', 'deleted_by', 'cost')
-            ->with(['animal' => fn($q) => $q->select('id', 'ear_number')])
+            ->select('id', 'animal_id', 'type', 'record_date', 'deleted_at', 'deleted_by', 'cost', 'medication_name')
+            ->with('animal')
+            ->with('deletedByUser')
             ->orderBy('deleted_at', 'desc')
             ->limit(100)
-            ->get();
+            ->get()
+            ->map(function ($record) {
+                return [
+                    ...$record->toArray(),
+                    'deletedByUser' => $record->deletedByUser ? ['id' => $record->deletedByUser->id, 'name' => $record->deletedByUser->name] : null,
+                ];
+            });
 
         $deletedFeedRecords = FeedRecord::onlyTrashed()
             ->select('id', 'animal_id', 'feed_type', 'quantity_kg', 'deleted_at', 'deleted_by', 'cost')
-            ->with(['animal' => fn($q) => $q->select('id', 'ear_number')])
+            ->with('animal')
+            ->with('deletedByUser')
             ->orderBy('deleted_at', 'desc')
             ->limit(100)
-            ->get();
+            ->get()
+            ->map(function ($record) {
+                return [
+                    ...$record->toArray(),
+                    'deletedByUser' => $record->deletedByUser ? ['id' => $record->deletedByUser->id, 'name' => $record->deletedByUser->name] : null,
+                ];
+            });
 
         return Inertia::render('deleted-records/index', [
             'stats' => $stats,

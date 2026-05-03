@@ -148,30 +148,37 @@ export default function SpeciesSelector({
                     </p>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                            <span className="font-medium">Peso al nacer:</span>{' '}
+                            <span className="font-medium">
+                                {t('animals.birth_weight')}:
+                            </span>{' '}
                             {selectedSpecies.parameters.birth_weight_min} -{' '}
                             {selectedSpecies.parameters.birth_weight_max} kg
                         </div>
                         <div>
-                            <span className="font-medium">Gestación:</span>{' '}
+                            <span className="font-medium">
+                                {t('reproductive.calving')}:
+                            </span>{' '}
                             {selectedSpecies.parameters.gestation_days_min} -{' '}
-                            {selectedSpecies.parameters.gestation_days_max} días
+                            {selectedSpecies.parameters.gestation_days_max}{' '}
+                            {t('common.days')}
                         </div>
                         <div>
                             <span className="font-medium">
-                                Ganancia diaria:
+                                {t('animals.daily_gain')}
                             </span>{' '}
                             {selectedSpecies.parameters
                                 .expected_daily_weight_gain_min -
                                 selectedSpecies.parameters
                                     .expected_daily_weight_gain_max}
-                            kg/día
+                            kg/{t('common.days')}
                         </div>
                         <div>
-                            <span className="font-medium">Ordeño:</span>{' '}
+                            <span className="font-medium">
+                                {t('animals.mating')}:
+                            </span>{' '}
                             {selectedSpecies.parameters.supports_milking
-                                ? 'Sí'
-                                : 'No'}
+                                ? t('common.yes')
+                                : t('common.no')}
                         </div>
                     </div>
                     {selectedSpecies.description && (

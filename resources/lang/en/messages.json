@@ -32,6 +32,7 @@
         "edit_title": "Edit Animal",
         "sex": "Sex",
         "breed": "Breed",
+        "species": "Species",
         "birth_date": "Birth Date",
         "entry_date": "Farm Entry Date",
         "birth_wt": "Birth Wt",
@@ -91,6 +92,8 @@
         "details": "Details",
         "download_qr": "Download QR",
         "view_details": "View Details",
+        "delete_success": "Animal deleted successfully",
+        "delete_error": "Error deleting animal",
         "male": "Male",
         "female": "Female",
         "pregnancy": "Pregnancy",
@@ -229,7 +232,8 @@
         "delete_success": "Record deleted successfully",
         "delete_error": "Failed to delete record",
         "showing": "Showing",
-        "animal": "Animal"
+        "animal": "Animal",
+        "unknown": "Unknown"
     },
     "dashboard": {
         "subtitle": "Your farm control center",
@@ -789,6 +793,7 @@
         "confirm_message": "Are you sure you want to permanently delete \"{{name}}\"? This action cannot be undone.",
         "delete_permanently": "Delete permanently",
         "health_record": "Health Record",
-        "feed_record": "Feed"
+        "feed_record": "Feed",
+        "deleted_by": "Deleted by"
     }
 }

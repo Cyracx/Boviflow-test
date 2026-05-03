@@ -25,6 +25,7 @@ import {
     DialogDescription,
     DialogFooter,
 } from '@/components/ui/dialog';
+import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
@@ -107,6 +108,8 @@ const formatNumber = (value: number | string, decimals = 0): string => {
 export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
     const { t } = useTranslation();
     const { toast } = useToast();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
     const typeLabels = getTypeLabels(t);
     const [openModal, setOpenModal] = useState(false);
     const [openEditModal, setOpenEditModal] = useState(false);
@@ -176,6 +179,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                     description: 'Registro de salud eliminado correctamente',
                 });
                 setDeleteId(null);
+                setTimeout(() => router.reload(), 300);
             },
             onError: (error) => {
                 toast({
@@ -184,8 +188,8 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                         error.error || 'No se pudo eliminar el registro',
                     variant: 'destructive',
                 });
+                setIsDeleting(false);
             },
-            onFinish: () => setIsDeleting(false),
         });
     };
 
@@ -422,18 +426,20 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                                                             )}
                                                         </Button>
                                                     </Link>
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        onClick={() =>
-                                                            setDeleteId(
-                                                                record.id,
-                                                            )
-                                                        }
-                                                        className="text-red-600 hover:text-red-700"
-                                                    >
-                                                        <Trash2 className="h-3 w-3" />
-                                                    </Button>
+                                                    {isAdmin && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                setDeleteId(
+                                                                    record.id,
+                                                                )
+                                                            }
+                                                            className="text-red-600 hover:text-red-700"
+                                                        >
+                                                            <Trash2 className="h-3 w-3" />
+                                                        </Button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>

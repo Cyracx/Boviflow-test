@@ -9,6 +9,7 @@ import {
     Search,
     X,
     Edit2,
+    Trash2,
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import AnimalImportDialog from '@/components/animal-import-dialog';
@@ -16,6 +17,15 @@ import CreateAnimalModal from '@/components/create-animal-modal';
 import EditAnimalModal from '@/components/edit-animal-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+} from '@/components/ui/dialog';
+import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
@@ -54,6 +64,10 @@ export default function Index({ animals }: Props) {
     const [selectedAnimal, setSelectedAnimal] = useState<Animal | null>(null);
     const [downloadingExcel, setDownloadingExcel] = useState(false);
     const [downloadingQR, setDownloadingQR] = useState<number | null>(null);
+    const [deletingId, setDeletingId] = useState<string | null>(null);
+    const [deleteAnimalId, setDeleteAnimalId] = useState<string | null>(null);
+    const [deleteAnimalName, setDeleteAnimalName] = useState<string>('');
+    const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | 'alpha'>('asc');
     const [sexFilter, setSexFilter] = useState<'all' | 'M' | 'F'>('all');
@@ -61,6 +75,8 @@ export default function Index({ animals }: Props) {
     const itemsPerPage = 12;
     const { t } = useTranslation();
     const { addToast } = useToast();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'admin';
 
     const filteredAnimals = useMemo(() => {
         let result = animals.data;
@@ -156,6 +172,56 @@ export default function Index({ animals }: Props) {
             });
         } finally {
             setDownloadingQR(null);
+        }
+    };
+
+    const openDeleteConfirm = (animalUuid: string, earNumber: string) => {
+        setDeleteAnimalId(animalUuid);
+        setDeleteAnimalName(earNumber);
+    };
+
+    const handleDelete = async () => {
+        if (!deleteAnimalId) return;
+
+        setIsConfirmingDelete(true);
+        setDeletingId(deleteAnimalId);
+        try {
+            const response = await fetch(`/animals/${deleteAnimalId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token':
+                        document
+                            .querySelector('meta[name="csrf-token"]')
+                            ?.getAttribute('content') || '',
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error('Delete failed');
+            }
+
+            addToast({
+                message:
+                    t('animals.delete_success') ||
+                    'Animal eliminado exitosamente',
+                type: 'success',
+            });
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 300);
+        } catch (error) {
+            console.error('Delete error:', error);
+            addToast({
+                message:
+                    t('animals.delete_error') || 'Error al eliminar el animal',
+                type: 'error',
+            });
+        } finally {
+            setDeletingId(null);
+            setDeleteAnimalId(null);
+            setIsConfirmingDelete(false);
         }
     };
 
@@ -511,6 +577,26 @@ export default function Index({ animals }: Props) {
                                                     >
                                                         <QrCode className="h-3 w-3" />
                                                     </button>
+                                                    {isAdmin && (
+                                                        <button
+                                                            onClick={() =>
+                                                                openDeleteConfirm(
+                                                                    animal.uuid!,
+                                                                    animal.ear_number,
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                deletingId ===
+                                                                animal.uuid
+                                                            }
+                                                            className="inline-flex items-center gap-1 rounded border border-destructive bg-destructive/10 px-2 py-1 text-xs text-destructive hover:bg-destructive/20 disabled:opacity-50"
+                                                            title={t(
+                                                                'common.delete',
+                                                            )}
+                                                        >
+                                                            <Trash2 className="h-3 w-3" />
+                                                        </button>
+                                                    )}
                                                     <Link
                                                         href={`/animals/${animal.uuid}`}
                                                     >
@@ -631,6 +717,48 @@ export default function Index({ animals }: Props) {
                 onClose={() => setOpenImportDialog(false)}
                 onSuccess={() => window.location.reload()}
             />
+
+            {/* Delete Confirmation Dialog */}
+            <Dialog
+                open={deleteAnimalId !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeleteAnimalId(null);
+                        setDeleteAnimalName('');
+                    }
+                }}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>{t('common.confirm_delete')}</DialogTitle>
+                        <DialogDescription>
+                            ¿Estás seguro de que deseas eliminar el animal
+                            <strong className="ml-1">{deleteAnimalName}</strong>
+                            ? Esta acción no se puede deshacer.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                setDeleteAnimalId(null);
+                                setDeleteAnimalName('');
+                            }}
+                        >
+                            {t('buttons.cancel')}
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={handleDelete}
+                            disabled={isConfirmingDelete}
+                        >
+                            {isConfirmingDelete
+                                ? t('common.deleting')
+                                : t('common.delete')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }

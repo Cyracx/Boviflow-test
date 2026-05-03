@@ -133,9 +133,26 @@ export default function Reports() {
             return;
         }
 
+        // Asegurar que selectedAnimal es un UUID válido (contiene guiones)
+        if (!selectedAnimal.includes('-')) {
+            addToast({
+                message: 'Por favor selecciona un animal válido',
+                type: 'error',
+            });
+            return;
+        }
+
         const animal = animals.find((a) => a.uuid === selectedAnimal);
-        const href = `/animals/${selectedAnimal}/pdf`;
-        const filename = `animal_${animal?.ear_number}.pdf`;
+        if (!animal) {
+            addToast({
+                message: 'No se encontró el animal seleccionado',
+                type: 'error',
+            });
+            return;
+        }
+
+        const href = `/animals/${animal.uuid}/pdf`;
+        const filename = `animal_${animal.ear_number}.pdf`;
 
         setShowAnimalModal(false);
         handleDownload('animal-chart', href, filename);

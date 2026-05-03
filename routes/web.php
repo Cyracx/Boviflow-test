@@ -405,6 +405,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/animals/create', [AnimalController::class, 'create'])->name('animals.create');
     Route::post('/animals', [AnimalController::class, 'store'])->name('animals.store');
     Route::put('/animals/{animal}', [AnimalController::class, 'update'])->name('animals.update');
+    Route::delete('/animals/{animal}', [AnimalController::class, 'destroy'])->name('animals.destroy');
 
     // 3. Módulo de control individual (Ver detalles y agregar registros)
     Route::get('/animals/{animal}', [AnimalController::class, 'show'])->name('animals.show');
@@ -554,7 +555,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('reproductive-control.index');
 
     // 7. PDF Reports Module
-    Route::get('/animals/{animal}/pdf', [PDFController::class, 'animalChart'])->where('animal', '[a-f0-9\-]+')->name('animals.pdf');
+    Route::get('/animals/{animal}/pdf', [PDFController::class, 'animalChart'])->name('animals.pdf');
     Route::get('/reports/feed-costs', [PDFController::class, 'feedCostsReport'])->name('reports.feed-costs');
     Route::get('/reports/health-inventory', [PDFController::class, 'healthInventory'])->name('reports.health-inventory');
 
@@ -585,7 +586,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::get('/api/animals/list', function () {
-        return Animal::orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex', 'status']);
+        return Animal::withoutTrashed()->orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex', 'status']);
     })->name('api.animals.list');
 
     // Admin routes (only admin role)
