@@ -54,7 +54,7 @@ export default function EditReproductiveAnimalModal({
         e.preventDefault();
         if (!animal) return;
 
-        put(route('animals.update-reproductive-dates', animal.id), {
+        put(route('animals.update-reproductive-dates', animal.uuid), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();

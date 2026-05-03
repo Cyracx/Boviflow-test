@@ -173,7 +173,7 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
                         paginatedAnimals.map((animal) => (
                             <Link
                                 key={animal.id}
-                                href={`/genealogy/${animal.id}`}
+                                href={`/genealogy/${animal.uuid}`}
                                 className="block"
                             >
                                 <div className="cursor-pointer rounded-lg border border-border p-4 transition-colors hover:bg-muted">

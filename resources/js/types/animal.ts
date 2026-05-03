@@ -38,9 +38,42 @@ export interface Corral {
     occupancy_percentage?: number;
 }
 
+export interface SpeciesParameters {
+    birth_weight_min: number;
+    birth_weight_max: number;
+    weaning_weight_min: number;
+    weaning_weight_max: number;
+    weaning_age_min: number;
+    weaning_age_max: number;
+    one_year_weight_min: number;
+    one_year_weight_max: number;
+    expected_daily_weight_gain_min: number;
+    expected_daily_weight_gain_max: number;
+    gestation_days_min: number;
+    gestation_days_avg: number;
+    gestation_days_max: number;
+    supports_milking: boolean;
+    expected_wool_production_kg: number | null;
+    lactation_cycle_days: number | null;
+}
+
+export interface Species {
+    id: number;
+    name: string;
+    display_name: string;
+    scientific_name?: string;
+    description?: string;
+    active?: boolean;
+    parameters?: SpeciesParameters;
+}
+
 export interface Animal {
     id: number;
+    uuid?: string;
+    species_id?: number;
+    species?: Species;
     ear_number: string;
+    breed?: string;
     sex?: 'M' | 'F';
     birth_date: string;
     birth_weight: number;

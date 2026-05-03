@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
 
 import InputError from '@/components/input-error';
@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import SpeciesSelector from '@/components/species-selector';
 
 interface CreateAnimalModalProps {
     open: boolean;
@@ -25,7 +26,9 @@ export default function CreateAnimalModal({
     onOpenChange,
 }: CreateAnimalModalProps) {
     const { t } = useTranslation();
+    const [selectedSpeciesInfo, setSelectedSpeciesInfo] = useState<any>(null);
     const { data, setData, post, processing, errors, reset } = useForm({
+        species_id: '',
         ear_number: '',
         sex: 'M',
         breed: '',
@@ -65,6 +68,19 @@ export default function CreateAnimalModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
+                    <div className="space-y-2">
+                        <SpeciesSelector
+                            value={data.species_id}
+                            onChange={(value, species) => {
+                                setData('species_id', String(value));
+                                setSelectedSpeciesInfo(species);
+                            }}
+                            error={errors.species_id as string}
+                            disabled={processing}
+                            required
+                        />
+                    </div>
+
                     <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="ear_number">

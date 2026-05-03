@@ -7,6 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 
 interface Animal {
     id: number;
+    uuid: string;
     ear_number: string;
     sex: string;
     status: string;
@@ -17,7 +18,7 @@ export default function Reports() {
     const { addToast } = useToast();
     const [loading, setLoading] = useState<string | null>(null);
     const [showAnimalModal, setShowAnimalModal] = useState(false);
-    const [selectedAnimal, setSelectedAnimal] = useState<number | null>(null);
+    const [selectedAnimal, setSelectedAnimal] = useState<string | null>(null);
     const [animals, setAnimals] = useState<Animal[]>([]);
     const [animalsLoading, setAnimalsLoading] = useState(false);
 
@@ -132,7 +133,7 @@ export default function Reports() {
             return;
         }
 
-        const animal = animals.find((a) => a.id === selectedAnimal);
+        const animal = animals.find((a) => a.uuid === selectedAnimal);
         const href = `/animals/${selectedAnimal}/pdf`;
         const filename = `animal_${animal?.ear_number}.pdf`;
 
@@ -237,9 +238,7 @@ export default function Reports() {
                                     value={selectedAnimal || ''}
                                     onChange={(e) => {
                                         const val = e.target.value;
-                                        setSelectedAnimal(
-                                            val ? Number(val) : null,
-                                        );
+                                        setSelectedAnimal(val ? val : null);
                                     }}
                                     disabled={animalsLoading}
                                     className="w-full rounded-lg border border-input bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -251,7 +250,7 @@ export default function Reports() {
                                         animals.map((animal) => (
                                             <option
                                                 key={animal.id}
-                                                value={animal.id.toString()}
+                                                value={animal.uuid}
                                             >
                                                 {formatAnimalId(animal.id)} -{' '}
                                                 {animal.ear_number} (

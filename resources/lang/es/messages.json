@@ -18,7 +18,8 @@
         "navigation_menu": "Menú de navegación",
         "inventory": "Inventarios",
         "food_inventory": "Inventario de alimentos",
-        "medicine_inventory": "Inventario de medicamentos"
+        "medicine_inventory": "Inventario de medicamentos",
+        "deleted_records": "Registros eliminados"
     },
     "animals": {
         "title": "Inventario de ganado",
@@ -27,6 +28,8 @@
         "import": "Importar",
         "search": "Buscar por arete, sexo o estado...",
         "id": "Arete",
+        "identification": "Identificación",
+        "animal": "Animal",
         "edit_title": "Editar animal",
         "sex": "Sexo",
         "breed": "Raza",
@@ -192,6 +195,8 @@
         "add_record": "Agregar registro",
         "date": "Fecha",
         "type": "Tipo",
+        "status": "Estado",
+        "actions": "Acciones",
         "password": "Contraseña",
         "saving": "Guardando...",
         "fill_details_animal": "Completa los detalles para agregar un nuevo animal a tu inventario de ganado.",
@@ -301,6 +306,7 @@
         "title": "Analítica y estadísticas",
         "description": "Análisis detallado del desempeño y costos de la granja",
         "general_statistics": "Estadísticas generales",
+        "production_metrics": "Costos y Peso",
         "species_distribution": "Distribución de especies",
         "weight_growth": "Crecimiento de peso",
         "cost_analysis": "Análisis de costos por animal",
@@ -766,5 +772,33 @@
         "unique": "Este valor ya existe",
         "confirmed": "Las contraseñas no coinciden"
     },
-    "auth.failed": "Las credenciales no coinciden con nuestros registros."
+    "auth.failed": "Las credenciales no coinciden con nuestros registros.",
+    "deleted_records": {
+        "title": "Recuperación de datos",
+        "description": "Restaura o elimina permanentemente registros eliminados",
+        "animals": "Animales",
+        "health_records": "Registros de salud",
+        "feed_records": "Registros de alimento",
+        "reproductive_records": "Registros reproductivos",
+        "milk_records": "Registros de leche",
+        "health": "Salud",
+        "food": "Alimento",
+        "restore": "Restaurar",
+        "restore_selected": "Restaurar seleccionados",
+        "restore_multiple": "Restaurar múltiples",
+        "medication": "Medicamento",
+        "food_type": "Tipo de alimento",
+        "quantity_kg": "Cantidad (kg)",
+        "deleted": "Eliminado",
+        "no_records": "No hay registros eliminados en esta categoría",
+        "selected": "{{count}} registros seleccionados",
+        "restored_success": "Registro restaurado exitosamente",
+        "permanently_deleted": "Registro eliminado permanentemente",
+        "multiple_restored": "{{count}} registros restaurados exitosamente",
+        "confirm_title": "Confirmar eliminación permanente",
+        "confirm_message": "¿Estás seguro de que deseas eliminar permanentemente \"{{name}}\"? Esta acción no se puede deshacer.",
+        "delete_permanently": "Eliminar permanentemente",
+        "health_record": "Registro de salud",
+        "feed_record": "Alimento"
+    }
 }

@@ -23,6 +23,9 @@ use App\Http\Controllers\FoodInventoryController;
 use App\Http\Controllers\MedicineInventoryController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\SpeciesController;
+use App\Http\Controllers\SpeciesReportController;
+use App\Http\Controllers\DeletedRecordsController;
 
 // --- Home Route ---
 Route::get('/', function () {
@@ -286,16 +289,52 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 1. Dashboard (Centro de Comando de la Granja)
     Route::get('dashboard', function () {
-        // Cache de 5 minutos
         $animals = cache()->remember('dashboard.animals', 300, function () {
-            return Animal::select(['id', 'ear_number', 'sex', 'breed', 'birth_date', 'current_weight', 'birth_weight', 'status', 'calving_date', 'insemination_date', 'cached_total_cost'])
+            return Animal::select([
+                'id',
+                'ear_number',
+                'sex',
+                'breed',
+                'species_id',
+                'birth_date',
+                'birth_weight',
+                'current_weight',
+                'status',
+                'purpose',
+                'cached_health_score'
+            ])
+                ->with('species')
+                ->withSum('healthRecords', 'cost')
+                ->withSum('feedRecords', 'cost')
                 ->orderBy('created_at', 'desc')
-                ->get();
+                ->get()
+                ->map(function ($animal) {
+                    $totalCost = ($animal->health_records_sum_cost ?? 0) +
+                        ($animal->feed_records_sum_cost ?? 0);
+                    return [
+                        'id' => $animal->id,
+                        'uuid' => $animal->uuid,
+                        'ear_number' => $animal->ear_number,
+                        'sex' => $animal->sex,
+                        'breed' => $animal->breed,
+                        'species_id' => $animal->species_id,
+                        'species' => $animal->species ? [
+                            'id' => $animal->species->id,
+                            'name' => $animal->species->name,
+                        ] : null,
+                        'birth_date' => $animal->birth_date?->format('Y-m-d'),
+                        'birth_weight' => $animal->birth_weight,
+                        'current_weight' => $animal->current_weight,
+                        'status' => $animal->status,
+                        'purpose' => $animal->purpose,
+                        'total_cost' => $totalCost,
+                        'total_cost_formatted' => '$' . number_format($totalCost, 2, ',', '.') . ' MXN',
+                        'cached_health_score' => $animal->cached_health_score,
+                    ];
+                });
         });
 
-        return Inertia::render('dashboard', [
-            'animals' => $animals
-        ]);
+        return Inertia::render('dashboard', ['animals' => $animals]);
     })->name('dashboard');
 
     // 1.5 Analytics Module (Gráficos y Estadísticas)
@@ -403,13 +442,35 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('food-inventory', FoodInventoryController::class);
     Route::resource('medicine-inventory', MedicineInventoryController::class);
 
+    // Species Management - API Routes
+    Route::prefix('api')->group(function () {
+        Route::get('/species', [SpeciesController::class, 'index'])->name('api.species.index');
+        Route::get('/species/{species}', [SpeciesController::class, 'show'])->name('api.species.show');
+        Route::get('/species/selector/list', [SpeciesController::class, 'selectorList'])->name('api.species.selector');
+
+        // Species Reports - API Routes
+        Route::get('/animal/{animal}/compare', [SpeciesReportController::class, 'compareAnimal'])->name('api.animal.compare');
+        Route::get('/animal/{animal}/ranking', [SpeciesReportController::class, 'ranking'])->name('api.animal.ranking');
+        Route::get('/animal/{animal}/predict', [SpeciesReportController::class, 'predictPerformance'])->name('api.animal.predict');
+        Route::get('/animal/{animal}/comparable', [SpeciesReportController::class, 'comparableAnimals'])->name('api.animal.comparable');
+        Route::get('/species/{species}/cost-analysis', [SpeciesReportController::class, 'costAnalysis'])->name('api.species.cost-analysis');
+    });
+
+    // Species Reports Routes
+    Route::prefix('species-reports')->group(function () {
+        Route::get('/', [SpeciesReportController::class, 'index'])->name('species-reports.index');
+        Route::get('/{species}', [SpeciesReportController::class, 'show'])->where('species', '[0-9]+')->name('species-reports.show');
+    });
+
     // 4. Health Records Module
     Route::get('/health-records', function () {
-        $healthRecords = \App\Models\HealthRecord::with('animal')
+        $healthRecords = \App\Models\HealthRecord::with(['animal' => function ($q) {
+            $q->select('id', 'uuid', 'ear_number', 'sex');
+        }])
             ->orderBy('record_date', 'desc')
             ->get();
 
-        $animals = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        $animals = Animal::orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex']);
 
         return Inertia::render('health-records/index', [
             'healthRecords' => [
@@ -425,11 +486,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 5. Feed Records Module
     Route::get('/feed-records', function () {
-        $feedRecords = \App\Models\FeedRecord::with('animal')
+        $feedRecords = \App\Models\FeedRecord::with(['animal' => function ($q) {
+            $q->select('id', 'uuid', 'ear_number', 'sex');
+        }])
             ->orderBy('record_date', 'desc')
             ->get();
 
-        $animals = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        $animals = Animal::orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex']);
 
         return Inertia::render('feed-records/index', [
             'feedRecords' => [
@@ -445,11 +508,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 5.5 Reproductive Records Module (Standalone)
     Route::get('/reproductive-records', function () {
-        $reproductiveRecords = \App\Models\ReproductiveRecord::with('animal')
+        $reproductiveRecords = \App\Models\ReproductiveRecord::with(['animal' => function ($q) {
+            $q->select('id', 'uuid', 'ear_number', 'sex');
+        }])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $animals = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        $animals = Animal::orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex']);
 
         return Inertia::render('reproductive-records/index', [
             'reproductiveRecords' => [
@@ -470,10 +535,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->orWhereNotNull('insemination_date')
                 ->orWhereNotNull('calving_date');
         })
+            ->select('id', 'uuid', 'ear_number', 'sex', 'mating_date', 'insemination_date', 'calving_date', 'status')
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $animals_list = Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex']);
+        $animals_list = Animal::orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex']);
 
         return Inertia::render('reproductive-control/index', [
             'animals' => [
@@ -519,18 +585,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::get('/api/animals/list', function () {
-        return Animal::orderBy('ear_number')->get(['id', 'ear_number', 'sex', 'status']);
+        return Animal::orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex', 'status']);
     })->name('api.animals.list');
 
-    // 9. User Management Module (Admin only)
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
-    Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.updateRole');
-    Route::get('/api/users', [UserController::class, 'getUsers'])->name('api.users');
+    // Admin routes (only admin role)
+    Route::middleware('admin')->group(function () {
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.updateRole');
+        Route::get('/api/users', [UserController::class, 'getUsers'])->name('api.users');
+
+        Route::get('/deleted-records', [DeletedRecordsController::class, 'index'])->name('deleted-records.index');
+        Route::post('/deleted-records/restore', [DeletedRecordsController::class, 'restore'])->name('deleted-records.restore');
+        Route::post('/deleted-records/restore-multiple', [DeletedRecordsController::class, 'restoreMultiple'])->name('deleted-records.restore-multiple');
+        Route::post('/deleted-records/force-delete', [DeletedRecordsController::class, 'forceDelete'])->name('deleted-records.force-delete');
+    });
 });
 
-// --- Configuraciones adicionales (Perfil, contraseñas, etc.) ---
 require __DIR__ . '/settings.php';

@@ -134,14 +134,14 @@
 
 <body>
     <div class="header">
-        <h1 class="report-title">Ficha del Animal: {{ $animal->ear_number }}</h1>
-        <p class="report-subtitle">Perfil e Historial Individual</p>
+        <h1 class="report-title">Ficha del animal: {{ $animal->ear_number }}</h1>
+        <p class="report-subtitle">Perfil e historial individual</p>
     </div>
 
     <table class="layout-table">
         <tr>
             <td>
-                <h2 class="section-title">Identidad del Animal</h2>
+                <h2 class="section-title">Identidad del animal</h2>
                 <table class="kv-table">
                     <tr>
                         <td class="kv-label">Arete</td>
@@ -191,7 +191,7 @@
                 </table>
             </td>
             <td>
-                <h2 class="section-title">Métricas e Inversión</h2>
+                <h2 class="section-title">Métricas e inversión</h2>
                 <table class="kv-table">
                     <tr>
                         <td class="kv-label">Peso Actual</td>
@@ -208,15 +208,15 @@
                     </tr>
                     @endif
                     <tr>
-                        <td class="kv-label">Inversión en Salud</td>
+                        <td class="kv-label">Inversión en salud</td>
                         <td class="kv-value">${{ number_format($totalHealthCost, 2) }} MXN</td>
                     </tr>
                     <tr>
-                        <td class="kv-label">Inversión en Alimentación</td>
+                        <td class="kv-label">Inversión en alimentación</td>
                         <td class="kv-value">${{ number_format($totalFeedCost, 2) }} MXN</td>
                     </tr>
                     <tr>
-                        <td class="kv-label">Inversión Total</td>
+                        <td class="kv-label">Inversión total</td>
                         <td class="kv-value"><strong>${{ number_format($totalCost, 2) }} MXN</strong></td>
                     </tr>
                 </table>
@@ -225,7 +225,7 @@
     </table>
 
     @if($animal->healthRecords->count() > 0)
-    <h2 class="section-title">Historial Médico</h2>
+    <h2 class="section-title">Historial médico</h2>
     <table class="data-table">
         <thead>
             <tr>
@@ -256,7 +256,7 @@
     @endif
 
     @if($animal->feedRecords->count() > 0)
-    <h2 class="section-title">Historial de Alimentación (Últimos 30 Registros)</h2>
+    <h2 class="section-title">Historial de alimentación (Últimos 30 registros)</h2>
     <table class="data-table">
         <thead>
             <tr>

@@ -22,6 +22,10 @@ class DatabaseSeeder extends Seeder
         $this->command->info('===== FASE 1: Creando usuarios =====');
         $this->call(UserSeeder::class);
 
+        // FASE 1B: Especies (debe ser antes de animales)
+        $this->command->info('===== FASE 1B: Creando especies =====');
+        $this->call(SpeciesSeeder::class);
+
         // FASE 2: Corrales
         $this->command->info('===== FASE 2: Creando corrales =====');
         $this->call(CorralSeeder::class);

@@ -14,6 +14,7 @@ import {
     Pill,
     BarChart3,
     Settings,
+    AlertTriangle,
 } from 'lucide-react';
 
 function CowIcon({ className }: { className?: string }) {
@@ -37,10 +38,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useTranslation } from '@/hooks/use-translation';
 import { dashboard } from '@/routes';
 import type { NavGroup } from '@/types';
 import AppLogo from './app-logo';
-import { useTranslation } from '@/hooks/use-translation';
 
 const getNavGroups = (
     isAdmin: boolean,
@@ -133,6 +134,11 @@ const getNavGroups = (
                     title: t('nav.user_management'),
                     href: '/users',
                     icon: Users,
+                },
+                {
+                    title: t('nav.deleted_records'),
+                    href: '/deleted-records',
+                    icon: AlertTriangle,
                 },
             ],
         });

@@ -73,7 +73,7 @@ export default function AnimalHistory({ animal, movements }: Props) {
                 { title: 'Animales', href: route('animals.index') },
                 {
                     title: animal.ear_number,
-                    href: route('animals.show', animal.id),
+                    href: route('animals.show', animal.uuid),
                 },
                 { title: 'Historial de Movimientos', href: '#' },
             ]}
@@ -82,7 +82,7 @@ export default function AnimalHistory({ animal, movements }: Props) {
 
             <div className="py-8">
                 <div className="mb-8 flex items-center gap-4">
-                    <Link href={route('animals.show', animal.id)}>
+                    <Link href={route('animals.show', animal.uuid)}>
                         <Button variant="outline" size="icon">
                             <ChevronLeft className="h-4 w-4" />
                         </Button>

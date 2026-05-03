@@ -367,8 +367,7 @@ export default function Dashboard({ animals }: Props) {
                                         const birthWeight =
                                             Number(animal.birth_weight) || 0;
                                         const totalCost =
-                                            Number(animal.cached_total_cost) ||
-                                            0;
+                                            Number(animal.total_cost) || 0;
                                         return (
                                             <tr
                                                 key={animal.id}
@@ -432,7 +431,7 @@ export default function Dashboard({ animals }: Props) {
                                                 </td>
                                                 <td className="px-6 py-5 text-center whitespace-nowrap">
                                                     <Link
-                                                        href={`/animals/${animal.id}`}
+                                                        href={`/animals/${animal.uuid}`}
                                                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all duration-200 hover:bg-primary/20 hover:text-primary/80"
                                                     >
                                                         <span className="text-lg">

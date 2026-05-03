@@ -34,6 +34,7 @@ interface HealthRecordsData {
     animal_id: number;
     animal: {
         id: number;
+        uuid: string;
         ear_number: string;
         sex: 'M' | 'F';
     };
@@ -47,6 +48,7 @@ interface HealthRecordsData {
 
 interface Animal {
     id: number;
+    uuid: string;
     ear_number: string;
     sex: 'M' | 'F';
 }
@@ -409,7 +411,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                                                         {t('buttons.edit')}
                                                     </Button>
                                                     <Link
-                                                        href={`/animals/${record.animal_id}`}
+                                                        href={`/animals/${record.animal.uuid}`}
                                                     >
                                                         <Button
                                                             variant="secondary"

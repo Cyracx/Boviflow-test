@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { Edit2 } from 'lucide-react';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +13,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from '@/hooks/use-translation';
+import SpeciesSelector from '@/components/species-selector';
 import type { Animal } from '@/types/animal';
 
 interface EditAnimalModalProps {
@@ -27,7 +28,9 @@ export default function EditAnimalModal({
     animal,
 }: EditAnimalModalProps) {
     const { t } = useTranslation();
+    const [selectedSpeciesInfo, setSelectedSpeciesInfo] = useState<any>(null);
     const { data, setData, put, processing, errors, reset } = useForm({
+        species_id: '',
         ear_number: '',
         sex: 'M' as 'M' | 'F',
         birth_date: '',
@@ -42,6 +45,7 @@ export default function EditAnimalModal({
     useEffect(() => {
         if (animal) {
             setData({
+                species_id: animal.species_id?.toString() || '',
                 ear_number: animal.ear_number,
                 sex: animal.sex || 'M',
                 birth_date: animal.birth_date,
@@ -54,6 +58,9 @@ export default function EditAnimalModal({
                     (animal.status as 'active' | 'sold' | 'deceased') ||
                     'active',
             });
+            if (animal.species) {
+                setSelectedSpeciesInfo(animal.species);
+            }
         }
     }, [animal, open]);
 
@@ -61,7 +68,7 @@ export default function EditAnimalModal({
         e.preventDefault();
         if (!animal) return;
 
-        put(route('animals.update', animal.id), {
+        put(route('animals.update', animal.uuid), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();
@@ -85,6 +92,20 @@ export default function EditAnimalModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
+                    <div className="space-y-2">
+                        <SpeciesSelector
+                            value={data.species_id}
+                            onChange={(value, species) => {
+                                // No permitir cambiar la especie en edición
+                                // setData('species_id', String(value));
+                            }}
+                            error={errors.species_id as string}
+                            disabled={true}
+                            required={false}
+                            label={t('animals.species') || 'Especie'}
+                        />
+                    </div>
+
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <Label htmlFor="ear_number">

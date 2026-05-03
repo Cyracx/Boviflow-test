@@ -13,7 +13,7 @@ export default function QRCodeSection({ animal }: QRCodeSectionProps) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const qrUrl = `/animals/${animal.id}/qrcode`;
+    const qrUrl = `/animals/${animal.uuid}/qrcode`;
 
     const handleDownload = async () => {
         try {

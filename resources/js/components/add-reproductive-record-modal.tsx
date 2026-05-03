@@ -16,6 +16,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 interface Animal {
     id: number;
+    uuid: string;
     ear_number: string;
     sex: 'M' | 'F';
 }
@@ -47,7 +48,7 @@ export default function AddReproductiveRecordModal({
             return;
         }
 
-        post(route('reproductive-records.store', Number(data.animal_id)), {
+        post(route('reproductive-records.store', data.animal_id), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();
@@ -89,7 +90,7 @@ export default function AddReproductiveRecordModal({
                                 {t('common.select')} {t('health.animal_id')}
                             </option>
                             {animals.map((animal) => (
-                                <option key={animal.id} value={animal.id}>
+                                <option key={animal.id} value={animal.uuid}>
                                     {animal.ear_number} (
                                     {animal.sex === 'M'
                                         ? t('health.male')

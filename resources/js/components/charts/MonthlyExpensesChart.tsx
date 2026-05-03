@@ -1,11 +1,7 @@
 import { BarChart } from '@mui/x-charts/BarChart';
 import React, { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from '@/hooks/use-translation';
 import { useTheme } from '@/hooks/use-theme';
-
-const formatCurrency = (value: number) => {
-    return `$${value.toFixed(2)}`;
-};
+import { useTranslation } from '@/hooks/use-translation';
 
 interface MonthlyData {
     time: string;
@@ -25,7 +21,7 @@ export default function MonthlyExpensesChart({
     preloadedData,
 }: MonthlyExpensesChartProps) {
     const { t } = useTranslation();
-    const { isDark, colors } = useTheme();
+    const { colors } = useTheme();
     const [loading, setLoading] = useState(!preloadedData);
     const [error, setError] = useState<string | null>(null);
     const [data, setData] = useState<MonthlyData[]>([]);
@@ -62,7 +58,6 @@ export default function MonthlyExpensesChart({
         } finally {
             setLoading(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -84,7 +79,6 @@ export default function MonthlyExpensesChart({
         } else if (!preloadedData) {
             void fetchMonthlyData();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [preloadedData, fetchMonthlyData]);
 
     if (loading) {
@@ -122,11 +116,39 @@ export default function MonthlyExpensesChart({
     return (
         <div className="w-full space-y-6">
             <style>{`
+                /* Tooltips globales */
+                .MuiChartsTooltip-paper {
+                    background-color: ${colors.background} !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                    border-radius: 4px !important;
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper * {
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper text {
+                    fill: white !important;
+                }
+                .MuiChartsTooltip-paper tspan {
+                    fill: white !important;
+                }
+                /* Asegurarse de que los estilos en línea no sobrescriban */
+                .MuiChartsTooltip-paper [style] {
+                    color: white !important;
+                    fill: white !important;
+                }
+                
+                /* Leyendas del gráfico */
                 #${chartId} text {
                     fill: ${colors.text} !important;
                 }
                 #${chartId} .MuiChartsAxis-bottom text,
                 #${chartId} .MuiChartsAxis-left text {
+                    fill: ${colors.text} !important;
+                }
+                #${chartId} .MuiChartsLabel-root,
+                #${chartId} .MuiChartsLegend-label {
+                    color: ${colors.text} !important;
                     fill: ${colors.text} !important;
                 }
             `}</style>
@@ -175,16 +197,9 @@ export default function MonthlyExpensesChart({
                     xAxis={[{ scaleType: 'band', data: monthCategories }]}
                     margin={{ top: 10, right: 20, left: 50, bottom: 50 }}
                     slotProps={{
-                        legend: { position: 'bottom' },
-                        tooltip: {
-                            contentStyle: {
-                                backgroundColor: colors.background,
-                                border: `1px solid ${colors.gridLines}`,
-                                borderRadius: '4px',
-                                color: colors.text,
-                            },
-                        },
+                        legend: {},
                     }}
+                    sx={{}}
                 />
             </div>
         </div>

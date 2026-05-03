@@ -1,11 +1,7 @@
 import { BarChart } from '@mui/x-charts/BarChart';
 import React, { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from '@/hooks/use-translation';
 import { useTheme } from '@/hooks/use-theme';
-
-const formatCurrency = (value: number) => {
-    return `$${value.toFixed(2)}`;
-};
+import { useTranslation } from '@/hooks/use-translation';
 
 interface CostData {
     ear_number: string;
@@ -22,7 +18,7 @@ export default function CostAnalysisChart({
     preloadedData,
 }: CostAnalysisChartProps) {
     const { t } = useTranslation();
-    const { isDark, colors } = useTheme();
+    const { colors } = useTheme();
     const [loading, setLoading] = useState(!preloadedData);
     const [error, setError] = useState<string | null>(null);
     const [data, setData] = useState<CostData[]>([]);
@@ -51,7 +47,6 @@ export default function CostAnalysisChart({
         } finally {
             setLoading(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -65,7 +60,6 @@ export default function CostAnalysisChart({
         } else if (!preloadedData) {
             void fetchCostData();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [preloadedData, fetchCostData]);
 
     if (loading) {
@@ -103,6 +97,29 @@ export default function CostAnalysisChart({
     return (
         <div className="w-full">
             <style>{`
+                /* Tooltips globales */
+                .MuiChartsTooltip-paper {
+                    background-color: ${colors.background} !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                    border-radius: 4px !important;
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper * {
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper text {
+                    fill: white !important;
+                }
+                .MuiChartsTooltip-paper tspan {
+                    fill: white !important;
+                }
+                /* Asegurarse de que los estilos en línea no sobrescriban */
+                .MuiChartsTooltip-paper [style] {
+                    color: white !important;
+                    fill: white !important;
+                }
+                
+                /* Leyendas del gráfico */
                 #${chartId} text {
                     fill: ${colors.text} !important;
                 }
@@ -110,25 +127,13 @@ export default function CostAnalysisChart({
                 #${chartId} .MuiChartsAxis-left text {
                     fill: ${colors.text} !important;
                 }
-                #${chartId} .MuiChartsLegend-root text {
+                #${chartId} .MuiChartsLabel-root,
+                #${chartId} .MuiChartsLegend-label {
+                    color: ${colors.text} !important;
                     fill: ${colors.text} !important;
                 }
             `}</style>
-            <div className="mb-3 flex flex-wrap gap-4 text-xs">
-                <div className="flex items-center gap-2">
-                    <div className="h-2 w-4 bg-red-600" />
-                    <span style={{ color: colors.text }}>
-                        {t('analytics.health_costs')}
-                    </span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <div className="h-2 w-4 bg-green-600" />
-                    <span style={{ color: colors.text }}>
-                        {t('analytics.feed_costs')}
-                    </span>
-                </div>
-            </div>
-            <div id={chartId} style={{ width: '100%', height: '350px' }}>
+            <div id={chartId} style={{ width: '100%', height: '280px' }}>
                 <BarChart
                     series={[
                         {
@@ -144,32 +149,21 @@ export default function CostAnalysisChart({
                     ]}
                     dataset={chartData}
                     xAxis={[{ scaleType: 'band', dataKey: 'ear_number' }]}
-                    margin={{ top: 20, right: 30, left: 60, bottom: 80 }}
+                    margin={{ top: 10, right: 20, left: 50, bottom: 80 }}
                     slotProps={{
-                        legend: {},
-                        tooltip: {
-                            contentStyle: {
-                                backgroundColor: colors.background,
-                                border: `1px solid ${colors.gridLines}`,
-                                borderRadius: '4px',
+                        legend: {
+                            sx: {
+                                '& .MuiChartsLegend-label': {
+                                    color: colors.text + ' !important',
+                                    fill: colors.text + ' !important',
+                                },
                             },
-                            formatter: (value: any, context: any) => {
-                                if (
-                                    context.dataIndex === undefined ||
-                                    context.series === undefined
-                                )
-                                    return '';
-                                const seriesName =
-                                    context.series === 'Salud'
-                                        ? 'Salud'
-                                        : 'Alimentación';
-                                return `${seriesName} $${Number(value)
-                                    .toFixed(0)
-                                    .replace(
-                                        /\B(?=(\d{3})+(?!\d))/g,
-                                        ',',
-                                    )} MXN`;
-                            },
+                        },
+                    }}
+                    sx={{
+                        '& .MuiChartsLegend-label': {
+                            color: colors.text + ' !important',
+                            fill: colors.text + ' !important',
                         },
                     }}
                 />

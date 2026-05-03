@@ -1,7 +1,7 @@
 import { BarChart } from '@mui/x-charts/BarChart';
 import React, { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from '@/hooks/use-translation';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface WeightData {
     animal?: string;
@@ -152,6 +152,29 @@ export default function WeightGrowthChart({
     return (
         <div className="w-full space-y-6">
             <style>{`
+                /* Tooltips globales */
+                .MuiChartsTooltip-paper {
+                    background-color: ${colors.background} !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                    border-radius: 4px !important;
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper * {
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper text {
+                    fill: white !important;
+                }
+                .MuiChartsTooltip-paper tspan {
+                    fill: white !important;
+                }
+                /* Asegurarse de que los estilos en línea no sobrescriban */
+                .MuiChartsTooltip-paper [style] {
+                    color: white !important;
+                    fill: white !important;
+                }
+                
+                /* Leyendas del gráfico */
                 #${chartId} text {
                     fill: ${colors.text} !important;
                 }
@@ -174,14 +197,11 @@ export default function WeightGrowthChart({
                     xAxis={[{ scaleType: 'band', data: categories }]}
                     margin={{ top: 10, right: 20, left: 50, bottom: 50 }}
                     slotProps={{
-                        legend: { hidden: true },
-                        tooltip: {
-                            contentStyle: {
-                                backgroundColor: colors.background,
-                                border: `1px solid ${colors.gridLines}`,
-                                borderRadius: '4px',
-                                color: colors.text,
-                            },
+                        legend: {},
+                    }}
+                    sx={{
+                        '.MuiChartsLegend-root': {
+                            display: 'none !important',
                         },
                     }}
                 />

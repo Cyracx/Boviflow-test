@@ -10,6 +10,7 @@ import AppLayout from '@/layouts/app-layout';
 
 interface ReproductiveAnimal {
     id: number;
+    uuid: string;
     ear_number: string;
     sex: 'M' | 'F';
     status: string;
@@ -26,7 +27,12 @@ interface Props {
         current_page: number;
         last_page: number;
     };
-    animals_list?: Array<{ id: number; ear_number: string; sex: 'M' | 'F' }>;
+    animals_list?: Array<{
+        id: number;
+        uuid: string;
+        ear_number: string;
+        sex: 'M' | 'F';
+    }>;
 }
 
 const getReproductiveStatus = (
@@ -418,7 +424,7 @@ export default function ReproductiveControlIndex({
                                                             {t('buttons.edit')}
                                                         </Button>
                                                         <Link
-                                                            href={`/animals/${animal.id}`}
+                                                            href={`/animals/${animal.uuid}`}
                                                         >
                                                             <Button
                                                                 variant="secondary"

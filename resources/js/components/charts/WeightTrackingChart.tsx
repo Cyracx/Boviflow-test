@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { TrendingUp, TrendingDown, Calendar } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatWeight } from '@/utils/format-number';
-import { TrendingUp, TrendingDown, Calendar } from 'lucide-react';
 
 interface WeightData {
     ear_number: string;
@@ -57,7 +57,6 @@ export default function WeightTrackingChart({
         } finally {
             setLoading(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -72,8 +71,7 @@ export default function WeightTrackingChart({
         } else if (!preloadedData) {
             void fetchWeightData();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [preloadedData]);
+    }, [preloadedData, fetchWeightData]);
 
     const sortedData = React.useMemo(() => {
         const sorted = [...data];

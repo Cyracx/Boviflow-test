@@ -512,7 +512,7 @@ export default function Index({ animals }: Props) {
                                                         <QrCode className="h-3 w-3" />
                                                     </button>
                                                     <Link
-                                                        href={`/animals/${animal.id}`}
+                                                        href={`/animals/${animal.uuid}`}
                                                     >
                                                         <Button
                                                             variant="secondary"

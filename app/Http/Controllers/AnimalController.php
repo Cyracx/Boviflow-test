@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Animal;
+use App\Models\Species;
 use App\Exports\AnimalsExport;
 use App\Imports\AnimalsImport;
 use App\Http\Requests\StoreAnimalRequest;
@@ -25,9 +26,11 @@ class AnimalController extends Controller
         $animals = Animal::query()
             ->select([
                 'id',
+                'uuid',
                 'ear_number',
                 'sex',
                 'breed',
+                'species_id',
                 'birth_date',
                 'birth_weight',
                 'weaning_weight',
@@ -44,40 +47,41 @@ class AnimalController extends Controller
                 'cached_health_score',
                 'cached_total_cost'
             ])
-            ->with('currentCorral')
+            ->with(['currentCorral', 'species'])
+            ->withSum('healthRecords', 'cost')
+            ->withSum('feedRecords', 'cost')
             ->get()
             ->map(function ($animal) {
+                // Calcular total de inversión de salud + alimentación
+                $totalCost = ($animal->health_records_sum_cost ?? 0) +
+                    ($animal->feed_records_sum_cost ?? 0);
+
                 return [
                     'id' => $animal->id,
+                    'uuid' => $animal->uuid,
                     'ear_number' => $animal->ear_number,
                     'sex' => $animal->sex,
                     'breed' => $animal->breed,
                     'purpose' => $animal->purpose,
+                    'species_id' => $animal->species_id,
+                    'species' => $animal->species ? [
+                        'id' => $animal->species->id,
+                        'name' => $animal->species->name,
+                        'display_name' => $animal->species->display_name,
+                    ] : null,
                     'birth_date' => $animal->birth_date?->format('Y-m-d'),
                     'birth_weight' => $animal->birth_weight,
-                    'birth_weight_formatted' => $animal->birth_weight_formatted,
                     'weaning_weight' => $animal->weaning_weight,
-                    'weaning_weight_formatted' => $animal->weaning_weight_formatted,
                     'weaning_age_days' => $animal->weaning_age_days,
-                    'weaning_age_days_formatted' => $animal->weaning_age_days_formatted,
                     'one_year_weight' => $animal->one_year_weight,
-                    'one_year_weight_formatted' => $animal->one_year_weight_formatted,
                     'current_weight' => $animal->current_weight,
-                    'current_weight_formatted' => $animal->current_weight_formatted,
                     'daily_weight_gain' => $animal->daily_weight_gain,
-                    'daily_weight_gain_formatted' => $animal->daily_weight_gain_formatted,
                     'status' => $animal->status,
-                    'cached_total_cost' => $animal->cached_total_cost,
-                    'total_cost_formatted' => number_format($animal->cached_total_cost, 2) . ' ' . config('app.currency', 'USD'),
-                    'cost_per_kg_formatted' => $animal->cost_per_kg_formatted,
+                    'cached_total_cost' => $totalCost,
+                    'total_cost_formatted' => '$' . number_format($totalCost, 2, ',', '.') . ' MXN',
                     'cached_health_score' => $animal->cached_health_score,
-                    'formatted_age' => $animal->formatted_age,
                     'is_pregnant' => $animal->is_pregnant,
                     'gestation_days' => $animal->gestation_days,
-                    'gestation_days_formatted' => $animal->gestation_days_formatted,
-                    'reproductive_score' => $animal->reproductive_score,
-                    'last_calving_interval' => $animal->last_calving_interval,
-                    'last_calving_interval_formatted' => $animal->last_calving_interval_formatted,
                     // Información de Corral
                     'current_corral_id' => $animal->current_corral_id,
                     'current_corral' => $animal->currentCorral ? [
@@ -109,7 +113,16 @@ class AnimalController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('animals/create');
+        // Cargar todas las especies activas para el selector
+        $species = Species::active()->get()->map(fn($s) => [
+            'id' => $s->id,
+            'name' => $s->name,
+            'display_name' => $s->display_name,
+        ]);
+
+        return Inertia::render('animals/create', [
+            'species' => $species
+        ]);
     }
 
     public function store(StoreAnimalRequest $request): RedirectResponse
@@ -128,15 +141,50 @@ class AnimalController extends Controller
 
     public function show(Animal $animal): Response
     {
-        $animal->load([
-            'currentCorral',
-            'healthRecords' => fn($query) => $query->orderBy('record_date', 'desc'),
-            'feedRecords' => fn($query) => $query->orderBy('record_date', 'desc'),
-            'reproductiveRecords' => fn($query) => $query->orderBy('created_at', 'desc')
-        ]);
+        // Cargar relaciones
+        $animal = $animal
+            ->load([
+                'species',
+                'currentCorral',
+                'healthRecords' => fn($query) => $query->orderBy('record_date', 'desc'),
+                'feedRecords' => fn($query) => $query->orderBy('record_date', 'desc'),
+                'reproductiveRecords' => fn($query) => $query->orderBy('created_at', 'desc')
+            ])
+            ->loadSum('healthRecords', 'cost')
+            ->loadSum('feedRecords', 'cost');
+
+        // Calcular costo total
+        $healthCost = $animal->health_records_sum_cost ?? 0;
+        $feedCost = $animal->feed_records_sum_cost ?? 0;
+        $totalCost = $healthCost + $feedCost;
+
+        // Calcular peso ganado
+        $weightGained = ($animal->current_weight ?? 0) - ($animal->birth_weight ?? 0);
+
+        // Calcular costo por kg ganado
+        $costPerKgGained = 0;
+        if ($weightGained > 0) {
+            $costPerKgGained = round($totalCost / $weightGained, 2);
+        }
+
+        // Calcular índice de rentabilidad
+        $profitabilityScore = 0;
+        if ($animal->daily_weight_gain && $animal->daily_weight_gain > 0) {
+            $profitabilityScore = round($costPerKgGained / $animal->daily_weight_gain, 2);
+        }
+
+        // Mapear datos - el health_score se calcula en tiempo real del accessor
+        $animalData = $animal->toArray();
+        $animalData['total_cost'] = $totalCost;
+        $animalData['total_cost_formatted'] = '$' . number_format($totalCost, 2, ',', '.') . ' MXN';
+        $animalData['cost_per_kg_gained'] = $costPerKgGained;
+        $animalData['cost_per_kg_formatted'] = '$' . number_format($costPerKgGained, 2, ',', '.') . ' MXN';
+        $animalData['profitability_score'] = $profitabilityScore;
+        // Agregar health_score calculado en tiempo real
+        $animalData['health_score'] = $animal->health_score;
 
         return Inertia::render('animals/show', [
-            'animal' => $animal
+            'animal' => $animalData
         ]);
     }
 

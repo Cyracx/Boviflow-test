@@ -55,6 +55,7 @@ interface AnalyticsData {
     dashboard_stats?: DashboardStats;
     species_distribution?: SpeciesData[];
     weight_growth?: WeightData[];
+    weight_evolution?: WeightData[];
     cost_analysis?: CostData[];
     monthly_expenses?: MonthlyExpensesData;
 }
@@ -160,8 +161,7 @@ export default function Analytics() {
                 {/* Charts Section */}
                 <div>
                     <h2 className="mb-4 text-2xl font-bold text-foreground">
-                        {t('analytics.cost_analysis')} &{' '}
-                        {t('analytics.weight_growth')}
+                        {t('analytics.production_metrics')}
                     </h2>
 
                     {/* Charts Row 1 - Two columns */}

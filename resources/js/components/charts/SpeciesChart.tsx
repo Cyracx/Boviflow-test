@@ -1,7 +1,7 @@
 import { PieChart } from '@mui/x-charts/PieChart';
-import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { useTranslation } from '@/hooks/use-translation';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface SpeciesData {
     name: string;
@@ -18,7 +18,6 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
     const [loading, setLoading] = useState(!preloadedData);
     const [error, setError] = useState<string | null>(null);
     const [data, setData] = useState<SpeciesData[]>([]);
-    const chartContainerRef = useRef<HTMLDivElement>(null);
 
     const translateSpeciesName = (name: string): string => {
         const translations: Record<string, string> = {
@@ -66,7 +65,6 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
         } finally {
             setLoading(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -84,28 +82,7 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
         } else if (!preloadedData) {
             void fetchSpeciesData();
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [preloadedData, fetchSpeciesData]);
-
-    useEffect(() => {
-        if (chartContainerRef.current) {
-            // Actualizar elementos SVG text
-            const svgTexts = chartContainerRef.current.querySelectorAll('text');
-            svgTexts.forEach((text) => {
-                text.style.fill = colors.text;
-                text.setAttribute('fill', colors.text);
-            });
-
-            // Actualizar spans de la leyenda (MuiChartsLegend-label)
-            const legendSpans = chartContainerRef.current.querySelectorAll(
-                'span.MuiChartsLegend-label',
-            );
-            legendSpans.forEach((span) => {
-                span.style.color = colors.text;
-                span.style.fill = colors.text;
-            });
-        }
-    }, [colors]);
 
     if (loading) {
         return (
@@ -132,71 +109,62 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
     }
 
     const chartId = 'species-distribution-chart';
-    const colors_palette = [
-        'rgba(100, 181, 246, 0.7)',
-        'rgba(244, 143, 177, 0.7)',
-    ];
 
     return (
         <div className="w-full">
             <style>{`
+                /* Tooltips globales */
+                .MuiChartsTooltip-paper {
+                    background-color: ${colors.background} !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                    border-radius: 4px !important;
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper * {
+                    color: white !important;
+                }
+                .MuiChartsTooltip-paper text {
+                    fill: white !important;
+                }
+                .MuiChartsTooltip-paper tspan {
+                    fill: white !important;
+                }
+                /* Asegurarse de que los estilos en línea no sobrescriban */
+                .MuiChartsTooltip-paper [style] {
+                    color: white !important;
+                    fill: white !important;
+                }
+                
+                /* Leyendas del gráfico */
                 #${chartId} text {
                     fill: ${colors.text} !important;
-                    color: ${colors.text} !important;
                 }
-                #${chartId} span.MuiChartsLegend-label {
+                #${chartId} .MuiChartsLabel-root,
+                #${chartId} .MuiChartsLegend-label {
                     color: ${colors.text} !important;
                     fill: ${colors.text} !important;
                 }
-                /* Tooltip */
-                .MuiTooltip-popper .MuiTooltip-tooltip {
-                    background-color: ${colors.background} !important;
-                    color: #000000 !important;
-                    border: 1px solid ${colors.gridLines} !important;
-                }
             `}</style>
-            <div
-                ref={chartContainerRef}
-                id={chartId}
-                style={{ width: '100%', height: '350px', color: colors.text }}
-            >
+            <div id={chartId} style={{ width: '100%', height: '280px' }}>
                 <PieChart
                     series={[
                         {
                             data: data.map((item, index) => ({
                                 id: `species-${index}`,
                                 value: item.value,
-                                label: `${item.name} (${item.value})`,
+                                label: item.name,
                             })),
                             highlightScope: {
-                                faded: 'global',
-                                highlighted: 'item',
+                                fade: 'global',
+                                highlight: 'item',
                             },
-                            faded: {
-                                additionalRadius: -30,
-                                color: 'gray',
-                            },
-                            colors: colors_palette,
                         },
                     ]}
-                    margin={{ top: 50, right: 50, bottom: 50, left: 50 }}
+                    margin={{ top: 20, right: 20, bottom: 40, left: 20 }}
                     slotProps={{
-                        legend: {
-                            hidden: false,
-                            direction: 'row',
-                            position: {
-                                vertical: 'bottom',
-                                horizontal: 'middle',
-                            },
-                        },
-                        tooltip: {
-                            contentStyle: {
-                                backgroundColor: colors.background,
-                                border: `1px solid ${colors.gridLines}`,
-                                borderRadius: '4px',
-                            },
-                        },
+                        legend: {},
                     }}
+                    sx={{}}
                 />
             </div>
         </div>

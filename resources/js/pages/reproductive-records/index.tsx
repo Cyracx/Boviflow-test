@@ -31,6 +31,7 @@ interface ReproductiveRecordsData {
     animal_id: number;
     animal: {
         id: number;
+        uuid: string;
         ear_number: string;
         sex: 'M' | 'F';
     };
@@ -42,6 +43,7 @@ interface ReproductiveRecordsData {
 
 interface Animal {
     id: number;
+    uuid: string;
     ear_number: string;
     sex: 'M' | 'F';
 }
@@ -401,7 +403,7 @@ export default function ReproductiveRecordsIndex({
                                                             {t('buttons.edit')}
                                                         </Button>
                                                         <Link
-                                                            href={`/animals/${record.animal_id}`}
+                                                            href={`/animals/${record.animal.uuid}`}
                                                         >
                                                             <Button
                                                                 variant="secondary"
