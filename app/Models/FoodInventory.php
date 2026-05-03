@@ -63,12 +63,26 @@ class FoodInventory extends Model
     }
 
     /**
+     * Relación con InventoryMovements
+     */
+    public function inventoryMovements()
+    {
+        return $this->hasMany(InventoryMovement::class, 'inventory_id')
+            ->where('inventory_type', 'food');
+    }
+
+    /**
      * Calcular total_value automáticamente
      */
     protected static function booted(): void
     {
         static::saving(function ($model) {
             $model->total_value = $model->quantity_kg * $model->unit_price;
+        });
+
+        // Eliminar movimientos de inventario relacionados antes de borrar
+        static::deleting(function ($model) {
+            $model->inventoryMovements()->delete();
         });
     }
 }

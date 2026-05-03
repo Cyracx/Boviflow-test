@@ -70,9 +70,21 @@ class MedicineInventoryController extends Controller
      */
     public function destroy(MedicineInventory $medicineInventory)
     {
-        $medicineInventory->delete();
+        try {
+            // Los movimientos de inventario se eliminarán automáticamente
+            // gracias al evento 'deleting' en el modelo
+            $medicineInventory->delete();
 
-        return redirect()->route('medicine-inventory.index')
-            ->with('success', __('messages.medicine_inventory.deleted_success'));
+            return redirect()->route('medicine-inventory.index')
+                ->with('success', __('messages.medicine_inventory.deleted_success'));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error al eliminar medicine inventory: ' . $e->getMessage(), [
+                'medicine_id' => $medicineInventory->id,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()->route('medicine-inventory.index')
+                ->with('error', 'No se pudo eliminar el medicamento. Por favor intente de nuevo.');
+        }
     }
 }

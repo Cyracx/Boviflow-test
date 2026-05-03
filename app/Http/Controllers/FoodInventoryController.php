@@ -7,6 +7,7 @@ use App\Http\Requests\StoreFoodInventoryRequest;
 use App\Http\Requests\UpdateFoodInventoryRequest;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Log;
 
 class FoodInventoryController extends Controller
 {
@@ -70,9 +71,21 @@ class FoodInventoryController extends Controller
      */
     public function destroy(FoodInventory $foodInventory)
     {
-        $foodInventory->delete();
+        try {
+            // Los movimientos de inventario se eliminarán automáticamente
+            // gracias al evento 'deleting' en el modelo
+            $foodInventory->delete();
 
-        return redirect()->route('food-inventory.index')
-            ->with('success', __('messages.food_inventory.deleted_success'));
+            return redirect()->route('food-inventory.index')
+                ->with('success', __('messages.food_inventory.deleted_success'));
+        } catch (\Exception $e) {
+            Log::error('Error al eliminar food inventory: ' . $e->getMessage(), [
+                'food_id' => $foodInventory->id,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return redirect()->route('food-inventory.index')
+                ->with('error', 'No se pudo eliminar el alimento. Por favor intente de nuevo.');
+        }
     }
 }
