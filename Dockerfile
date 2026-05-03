@@ -27,10 +27,7 @@ COPY package*.json ./
 
 RUN npm install --prefer-offline --no-audit
 
-COPY . .
-
-COPY --from=php-builder /app/resources/js/routes ./resources/js/routes
-COPY --from=php-builder /app/resources/js/actions ./resources/js/actions
+COPY --from=php-builder /app .
 
 RUN NODE_OPTIONS="--max-old-space-size=1024 --no-warnings" npm run build
 
