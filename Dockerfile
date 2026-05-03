@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY package*.json ./
 
-RUN npm ci --prefer-offline --no-audit --progress=false 2>&1 | grep -E "^(added|up to date|npm WARN)" || true
+RUN npm install --prefer-offline --no-audit
 
 COPY . .
 
@@ -32,9 +32,7 @@ WORKDIR /var/www/html
 
 COPY --chown=www-data:www-data . .
 
-# Si el lock file no es compatible, actualizar e instalar
-RUN composer update --no-dev --optimize-autoloader --no-interaction 2>&1 | tail -10 || \
-    composer install --no-interaction --no-dev --optimize-autoloader
+RUN composer install --no-interaction --no-dev --optimize-autoloader
 
 COPY --from=frontend-builder --chown=www-data:www-data /app/public/build ./public/build
 
