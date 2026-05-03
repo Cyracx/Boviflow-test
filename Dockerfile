@@ -17,7 +17,7 @@ RUN NODE_OPTIONS="--max-old-space-size=1024 --no-warnings" npm run build
 # Si build falló, crear directorio vacío
 RUN mkdir -p /app/public/build || true
 
-FROM php:8.3-apache-bookworm
+FROM php:8.4-apache-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev libzip-dev zip unzip curl git \
