@@ -12,7 +12,9 @@ export interface ToastContextType {
     addToast: (options: ToastOptions) => void;
 }
 
-export const ToastContext = createContext<ToastContextType | undefined>(undefined);
+export const ToastContext = createContext<ToastContextType | undefined>(
+    undefined,
+);
 
 interface ToastItem extends ToastOptions {
     id: string;
@@ -36,7 +38,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
 
         // Auto remove after duration
         if (options.duration !== 0) {
-            const duration = options.duration ?? 5000;
+            const duration = options.duration ?? 10000;
             setTimeout(() => {
                 setToasts((prev) => prev.filter((t) => t.id !== id));
             }, duration);

@@ -45,10 +45,11 @@ export default function Show({ animal }: Props) {
         <AppLayout
             breadcrumbs={[
                 {
-                    title: t('animals_show.animal_dashboard').replace(
-                        '{{ear_number}}',
-                        animal.ear_number,
-                    ),
+                    title: t('animals.title'),
+                    href: route('animals.index'),
+                },
+                {
+                    title: animal.ear_number,
                     href: '#',
                 },
             ]}

@@ -292,6 +292,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         $animals = cache()->remember('dashboard.animals', 300, function () {
             return Animal::select([
                 'id',
+                'uuid',
                 'ear_number',
                 'sex',
                 'breed',

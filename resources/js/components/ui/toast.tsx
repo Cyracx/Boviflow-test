@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { AlertCircle, CheckCircle, Info, AlertTriangle, X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -15,7 +14,7 @@ export const Toast: React.FC<ToastProps> = ({
     id, 
     message, 
     type, 
-    duration = 5000, 
+    duration = 10000, 
     onClose 
 }) => {
     useEffect(() => {
@@ -26,10 +25,70 @@ export const Toast: React.FC<ToastProps> = ({
     }, [id, duration, onClose]);
 
     const icons: Record<ToastType, React.ReactNode> = {
-        success: <CheckCircle className="h-5 w-5 flex-shrink-0" />,
-        error: <AlertCircle className="h-5 w-5 flex-shrink-0" />,
-        info: <Info className="h-5 w-5 flex-shrink-0" />,
-        warning: <AlertTriangle className="h-5 w-5 flex-shrink-0" />,
+        success: (
+            <svg
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-5 w-5 flex-shrink-0"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <path
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                ></path>
+            </svg>
+        ),
+        error: (
+            <svg
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-5 w-5 flex-shrink-0"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <path
+                    d="M13 16h-1v-4h1m0-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                ></path>
+            </svg>
+        ),
+        info: (
+            <svg
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-5 w-5 flex-shrink-0"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <path
+                    d="M13 16h-1v-4h1m0-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                ></path>
+            </svg>
+        ),
+        warning: (
+            <svg
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-5 w-5 flex-shrink-0"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <path
+                    d="M12 8v4m0 4v.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                ></path>
+            </svg>
+        ),
     };
 
     const styles: Record<ToastType, string> = {
@@ -52,20 +111,16 @@ export const Toast: React.FC<ToastProps> = ({
 
     return (
         <div
-            className={`${styles[type]} p-4 rounded-lg flex items-start gap-3 shadow-lg animate-in fade-in slide-in-from-top-2 duration-300 max-w-sm`}
+            className={`${styles[type]} p-3 rounded-lg flex items-center gap-2 shadow-lg animate-in fade-in slide-in-from-right-full duration-300 max-w-sm`}
             role="alert"
+            style={{
+                animation: 'slideInRight 0.3s ease-out, slideOutRight 0.3s ease-out 9.7s forwards'
+            }}
         >
             <div className={iconColors[type]}>
                 {icons[type]}
             </div>
-            <p className="text-sm font-medium flex-1">{message}</p>
-            <button
-                onClick={() => onClose(id)}
-                className={`flex-shrink-0 hover:opacity-70 transition-opacity ${iconColors[type]}`}
-                aria-label="Close"
-            >
-                <X className="h-5 w-5" />
-            </button>
+            <p className="text-sm font-semibold flex-1">{message}</p>
         </div>
     );
 };

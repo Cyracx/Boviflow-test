@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import { AlertBell } from '@/components/alert-bell';
 import { AlertsPanel } from '@/components/alerts-panel';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function AppSidebarHeader({

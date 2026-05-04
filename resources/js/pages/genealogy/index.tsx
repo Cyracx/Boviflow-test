@@ -1,22 +1,31 @@
 import { Head, Link } from '@inertiajs/react';
-import {
-    Network,
-    Plus,
-    Search,
-    X,
-    ChevronLeft,
-    ChevronRight,
-} from 'lucide-react';
-import React, { useState, useMemo } from 'react';
+import { Plus, Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import type { Animal } from '@/types/animal';
 
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+interface PaginationMeta {
+    current_page: number;
+    from: number;
+    last_page: number;
+    per_page: number;
+    to: number;
+    total: number;
+    path: string;
+}
+
 interface PaginatedAnimals {
     data: Animal[];
-    links: any[];
-    meta: any;
+    links: PaginationLink[];
+    meta: PaginationMeta;
 }
 
 interface Props {
@@ -25,7 +34,6 @@ interface Props {
 
 export default function GenealogyIndex({ animals: initialAnimals }: Props) {
     const { t } = useTranslation();
-    const animals = initialAnimals?.data || [];
     const [searchTerm, setSearchTerm] = useState('');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | 'alpha'>('asc');
     const [sexFilter, setSexFilter] = useState<'all' | 'M' | 'F'>('all');
@@ -33,7 +41,8 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
     const itemsPerPage = 12;
 
     const filteredAnimals = useMemo(() => {
-        let result = animals;
+        const animals = initialAnimals?.data || [];
+        let result = animals.filter((animal) => animal && animal.ear_number);
 
         if (searchTerm.trim()) {
             const term = searchTerm.toLowerCase();
@@ -52,24 +61,26 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
         // Sort
         if (sortOrder === 'asc') {
             result = result.sort((a, b) => {
-                const aNum = parseInt(a.ear_number) || 0;
-                const bNum = parseInt(b.ear_number) || 0;
+                const aNum = parseInt(a?.ear_number) || 0;
+                const bNum = parseInt(b?.ear_number) || 0;
                 return aNum - bNum;
             });
         } else if (sortOrder === 'desc') {
             result = result.sort((a, b) => {
-                const aNum = parseInt(a.ear_number) || 0;
-                const bNum = parseInt(b.ear_number) || 0;
+                const aNum = parseInt(a?.ear_number) || 0;
+                const bNum = parseInt(b?.ear_number) || 0;
                 return bNum - aNum;
             });
         } else if (sortOrder === 'alpha') {
-            result = result.sort((a, b) =>
-                a.ear_number.localeCompare(b.ear_number),
-            );
+            result = result.sort((a, b) => {
+                const aNum = a?.ear_number || '';
+                const bNum = b?.ear_number || '';
+                return aNum.localeCompare(bNum);
+            });
         }
 
         return result;
-    }, [animals, searchTerm, sexFilter, sortOrder]);
+    }, [initialAnimals?.data, searchTerm, sexFilter, sortOrder]);
 
     const totalPages = Math.ceil(filteredAnimals.length / itemsPerPage);
     const paginatedAnimals = filteredAnimals.slice(
@@ -93,7 +104,6 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <h1 className="flex items-center gap-2 text-3xl font-bold text-foreground">
-                            <Network className="h-8 w-8" />
                             {t('nav.genealogy') || 'Genealogy'}
                         </h1>
                         <p className="mt-2 text-muted-foreground">

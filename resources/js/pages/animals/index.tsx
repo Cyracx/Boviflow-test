@@ -79,7 +79,9 @@ export default function Index({ animals }: Props) {
     const isAdmin = user?.role === 'admin';
 
     const filteredAnimals = useMemo(() => {
-        let result = animals.data;
+        let result = animals.data.filter(
+            (animal) => animal && animal.ear_number,
+        );
 
         if (searchTerm.trim()) {
             const term = searchTerm.toLowerCase();
@@ -96,20 +98,22 @@ export default function Index({ animals }: Props) {
 
         if (sortOrder === 'asc') {
             result = result.sort((a, b) => {
-                const aNum = parseInt(a.ear_number) || 0;
-                const bNum = parseInt(b.ear_number) || 0;
+                const aNum = parseInt(a?.ear_number) || 0;
+                const bNum = parseInt(b?.ear_number) || 0;
                 return aNum - bNum;
             });
         } else if (sortOrder === 'desc') {
             result = result.sort((a, b) => {
-                const aNum = parseInt(a.ear_number) || 0;
-                const bNum = parseInt(b.ear_number) || 0;
+                const aNum = parseInt(a?.ear_number) || 0;
+                const bNum = parseInt(b?.ear_number) || 0;
                 return bNum - aNum;
             });
         } else if (sortOrder === 'alpha') {
-            result = result.sort((a, b) =>
-                a.ear_number.localeCompare(b.ear_number),
-            );
+            result = result.sort((a, b) => {
+                const aNum = a?.ear_number || '';
+                const bNum = b?.ear_number || '';
+                return aNum.localeCompare(bNum);
+            });
         }
 
         return result;

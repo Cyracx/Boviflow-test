@@ -431,10 +431,13 @@ export default function Dashboard({ animals }: Props) {
                                                 </td>
                                                 <td className="px-6 py-5 text-center whitespace-nowrap">
                                                     <Link
-                                                        href={`/animals/${animal.uuid}`}
-                                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary transition-all duration-200 hover:bg-primary/20 hover:text-primary/80"
+                                                        href={`/animals/${animal.uuid || animal.id}`}
+                                                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:shadow-md"
                                                     >
-                                                        <span className="text-lg">
+                                                        <span>
+                                                            {t('buttons.view')}
+                                                        </span>
+                                                        <span className="text-sm">
                                                             →
                                                         </span>
                                                     </Link>

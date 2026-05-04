@@ -9,7 +9,7 @@ import {
     TrendingUp,
     FileText,
     Calendar,
-    TreePine,
+    Network,
     Package,
     Pill,
     BarChart3,
@@ -119,7 +119,7 @@ const getNavGroups = (
                 {
                     title: t('nav.genealogy') || 'Genealogía',
                     href: '/genealogy',
-                    icon: TreePine,
+                    icon: Network,
                 },
             ],
         },

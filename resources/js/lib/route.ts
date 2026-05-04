@@ -15,6 +15,7 @@ export function route(
         [key: string]: (params?: RouteParams | string | number) => string;
     } = {
         // Animals Module
+        'animals.index': () => '/animals',
         'animals.store': () => '/animals',
         'animals.export': () => '/animals/export',
         'animals.show': (animalId) => `/animals/${animalId}`,

@@ -15,7 +15,31 @@ interface ToastContainerProps {
 
 export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onClose }) => {
     return (
-        <div className="fixed top-4 right-4 z-50 space-y-2 pointer-events-none">
+        <>
+            <style>{`
+                @keyframes slideInRight {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                
+                @keyframes slideOutRight {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                }
+            `}</style>
+            <div className="fixed top-20 right-5 z-50 space-y-2 pointer-events-none">
             {toasts.map((toast) => (
                 <div key={toast.id} className="pointer-events-auto">
                     <Toast
@@ -27,6 +51,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onClose 
                     />
                 </div>
             ))}
-        </div>
+            </div>
+        </>
     );
 };

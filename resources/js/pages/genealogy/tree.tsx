@@ -28,9 +28,13 @@ interface ParentsData {
 
 interface Props {
     animal: Animal;
+    availableAnimals?: Animal[];
 }
 
-export default function GenealogyTree({ animal }: Props) {
+export default function GenealogyTree({
+    animal,
+    availableAnimals = [],
+}: Props) {
     const { t } = useTranslation();
     const [parents, setParents] = useState<ParentsData | null>(null);
     const [children, setChildren] = useState<Animal[]>([]);
@@ -47,9 +51,9 @@ export default function GenealogyTree({ animal }: Props) {
         setLoading(true);
         try {
             const [, parentsRes, childrenRes] = await Promise.all([
-                fetch(`/api/genealogy/${animal.id}/tree`),
-                fetch(`/api/genealogy/${animal.id}/parents`),
-                fetch(`/api/genealogy/${animal.id}/children`),
+                fetch(`/api/genealogy/${animal.uuid}/tree`),
+                fetch(`/api/genealogy/${animal.uuid}/parents`),
+                fetch(`/api/genealogy/${animal.uuid}/children`),
             ]);
 
             if (parentsRes.ok) setParents(await parentsRes.json());
@@ -59,7 +63,7 @@ export default function GenealogyTree({ animal }: Props) {
         } finally {
             setLoading(false);
         }
-    }, [animal.id]);
+    }, [animal.uuid]);
 
     useEffect(() => {
         fetchGenealogyData();
@@ -68,7 +72,7 @@ export default function GenealogyTree({ animal }: Props) {
     const handleUpdateParents = async () => {
         try {
             const response = await fetch(
-                `/api/genealogy/${animal.id}/relations`,
+                `/api/genealogy/${animal.uuid}/relations`,
                 {
                     method: 'POST',
                     headers: {

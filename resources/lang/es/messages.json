@@ -108,6 +108,7 @@
     "genealogy": {
         "title": "Genealogía",
         "view_and_manage": "Ver y gestionar tu árbol genealógico",
+        "born": "Nacido",
         "birth_date": "Fecha de nacimiento",
         "birth_weight": "Peso al nacer",
         "current_weight": "Peso actual",
@@ -125,6 +126,8 @@
         "sort_descending": "Mayor a Menor",
         "sort_alphabetical": "Alfabético",
         "view_genealogy_tree": "Ver árbol genealógico",
+        "no_animals_found": "No se encontraron animales",
+        "add_animals_first": "Primero debes agregar animales",
         "save": "Guardar",
         "cancel": "Cancelar",
         "all": "Todos"
@@ -280,7 +283,9 @@
         "showing": "Mostrando {{showing}} de {{total}} registros",
         "add_health_record": "Agregar registro de salud",
         "select_animal": "Por favor selecciona un animal",
-        "select_animal_and_fill_details": "Selecciona un animal y completa los detalles del registro de salud."
+        "select_animal_and_fill_details": "Selecciona un animal y completa los detalles del registro de salud.",
+        "delete_success": "Registro de salud eliminado correctamente",
+        "delete_error": "No se pudo eliminar el registro de salud"
     },
     "feed": {
         "back_to_animals": "Volver a animales",
@@ -304,7 +309,9 @@
         "quantity_kg": "Cantidad (kg)",
         "cost_currency": "Costo (MXN)",
         "select_animal": "Por favor selecciona un animal",
-        "select_animal_and_fill_details": "Selecciona un animal y completa los detalles del registro de alimentación."
+        "select_animal_and_fill_details": "Selecciona un animal y completa los detalles del registro de alimentación.",
+        "delete_success": "Registro de alimentación eliminado correctamente",
+        "delete_error": "No se pudo eliminar el registro de alimentación"
     },
     "analytics": {
         "title": "Analítica y estadísticas",

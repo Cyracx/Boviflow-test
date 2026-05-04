@@ -107,7 +107,7 @@ const formatNumber = (value: number | string, decimals = 0): string => {
 
 export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
     const { t } = useTranslation();
-    const { toast } = useToast();
+    const { addToast } = useToast();
     const { user } = useAuth();
     const isAdmin = user?.role === 'admin';
     const typeLabels = getTypeLabels(t);
@@ -124,17 +124,21 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
     const itemsPerPage = 12;
 
     const filteredRecords = useMemo(() => {
-        let result = healthRecords.data;
+        let result = healthRecords.data.filter(
+            (record) => record && record.animal,
+        );
 
         if (searchTerm.trim()) {
             const term = searchTerm.toLowerCase();
             result = result.filter((record) =>
-                record.animal.ear_number.toLowerCase().includes(term),
+                record.animal?.ear_number.toLowerCase().includes(term),
             );
         }
 
         if (sexFilter !== 'all') {
-            result = result.filter((record) => record.animal.sex === sexFilter);
+            result = result.filter(
+                (record) => record.animal?.sex === sexFilter,
+            );
         }
 
         const sorted = [...result];
@@ -142,21 +146,23 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
             case 'asc':
                 sorted.sort(
                     (a, b) =>
-                        Number(a.animal.ear_number) -
-                        Number(b.animal.ear_number),
+                        Number(a?.animal?.ear_number || 0) -
+                        Number(b?.animal?.ear_number || 0),
                 );
                 break;
             case 'desc':
                 sorted.sort(
                     (a, b) =>
-                        Number(b.animal.ear_number) -
-                        Number(a.animal.ear_number),
+                        Number(b?.animal?.ear_number || 0) -
+                        Number(a?.animal?.ear_number || 0),
                 );
                 break;
             case 'alpha':
-                sorted.sort((a, b) =>
-                    a.animal.ear_number.localeCompare(b.animal.ear_number),
-                );
+                sorted.sort((a, b) => {
+                    const aNum = a?.animal?.ear_number || '';
+                    const bNum = b?.animal?.ear_number || '';
+                    return aNum.localeCompare(bNum);
+                });
                 break;
         }
 
@@ -174,19 +180,18 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
         setIsDeleting(true);
         router.delete(route('health-records.destroy', id), {
             onSuccess: () => {
-                toast({
-                    title: 'Éxito',
-                    description: 'Registro de salud eliminado correctamente',
+                addToast({
+                    message: t('health.delete_success'),
+                    type: 'success',
                 });
                 setDeleteId(null);
                 setTimeout(() => router.reload(), 300);
             },
-            onError: (error) => {
-                toast({
-                    title: 'Error',
-                    description:
-                        error.error || 'No se pudo eliminar el registro',
-                    variant: 'destructive',
+            onError: (error: Record<string, string | string[]>) => {
+                addToast({
+                    message:
+                        (error.error as string) || t('health.delete_error'),
+                    type: 'error',
                 });
                 setIsDeleting(false);
             },
@@ -303,7 +308,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                             <thead className="bg-muted">
                                 <tr className="text-left text-xs font-semibold">
                                     <th className="px-4 py-2">
-                                        {t('health.animal_id')}
+                                        {t('animals.arete')}
                                     </th>
                                     <th className="px-4 py-2">
                                         {t('health.animal_sex')}

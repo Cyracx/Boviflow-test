@@ -108,21 +108,27 @@ export default function ReproductiveControlIndex({
         switch (sortOrder) {
             case 'asc':
                 sorted.sort(
-                    (a, b) => Number(a.ear_number) - Number(b.ear_number),
+                    (a, b) =>
+                        Number(a?.ear_number || 0) - Number(b?.ear_number || 0),
                 );
                 break;
             case 'desc':
                 sorted.sort(
-                    (a, b) => Number(b.ear_number) - Number(a.ear_number),
+                    (a, b) =>
+                        Number(b?.ear_number || 0) - Number(a?.ear_number || 0),
                 );
                 break;
             case 'alpha':
-                sorted.sort((a, b) => a.ear_number.localeCompare(b.ear_number));
+                sorted.sort((a, b) => {
+                    const aNum = a?.ear_number || '';
+                    const bNum = b?.ear_number || '';
+                    return aNum.localeCompare(bNum);
+                });
                 break;
             case 'sex':
                 sorted.sort((a, b) => {
-                    if (a.sex === b.sex) return 0;
-                    return a.sex === 'M' ? -1 : 1;
+                    if (a?.sex === b?.sex) return 0;
+                    return a?.sex === 'M' ? -1 : 1;
                 });
                 break;
         }

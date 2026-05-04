@@ -103,17 +103,21 @@ export default function ReproductiveRecordsIndex({
     const itemsPerPage = 12;
 
     const filteredRecords = useMemo(() => {
-        let result = reproductiveRecords.data;
+        let result = reproductiveRecords.data.filter(
+            (record) => record && record.animal,
+        );
 
         if (searchTerm.trim()) {
             const term = searchTerm.toLowerCase();
             result = result.filter((record) =>
-                record.animal.ear_number.toLowerCase().includes(term),
+                record.animal?.ear_number.toLowerCase().includes(term),
             );
         }
 
         if (sexFilter !== 'all') {
-            result = result.filter((record) => record.animal.sex === sexFilter);
+            result = result.filter(
+                (record) => record.animal?.sex === sexFilter,
+            );
         }
 
         const sorted = [...result];
@@ -121,21 +125,23 @@ export default function ReproductiveRecordsIndex({
             case 'asc':
                 sorted.sort(
                     (a, b) =>
-                        Number(a.animal.ear_number) -
-                        Number(b.animal.ear_number),
+                        Number(a?.animal?.ear_number || 0) -
+                        Number(b?.animal?.ear_number || 0),
                 );
                 break;
             case 'desc':
                 sorted.sort(
                     (a, b) =>
-                        Number(b.animal.ear_number) -
-                        Number(a.animal.ear_number),
+                        Number(b?.animal?.ear_number || 0) -
+                        Number(a?.animal?.ear_number || 0),
                 );
                 break;
             case 'alpha':
-                sorted.sort((a, b) =>
-                    a.animal.ear_number.localeCompare(b.animal.ear_number),
-                );
+                sorted.sort((a, b) => {
+                    const aNum = a?.animal?.ear_number || '';
+                    const bNum = b?.animal?.ear_number || '';
+                    return aNum.localeCompare(bNum);
+                });
                 break;
         }
 
