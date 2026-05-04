@@ -2,7 +2,9 @@ FROM php:8.4-cli-bookworm AS php-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev libzip-dev zip unzip curl git \
-    && docker-php-ext-install pdo pdo_pgsql zip \
+    libpng-dev libjpeg-dev libfreetype6-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_pgsql zip gd \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -35,7 +37,9 @@ FROM php:8.4-apache-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev libzip-dev zip unzip curl git \
-    && docker-php-ext-install pdo pdo_pgsql zip \
+    libpng-dev libjpeg-dev libfreetype6-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_pgsql zip gd \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 RUN a2enmod rewrite headers

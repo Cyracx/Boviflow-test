@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+Use Illuminate\Support\Facades\Auth;
 
 class AnimalController extends Controller
 {
@@ -454,7 +455,7 @@ class AnimalController extends Controller
     public function destroy(Animal $animal): JsonResponse
     {
         // Solo admins pueden eliminar animales
-        if (auth()->user()->role !== 'admin') {
+        if (Auth::user()->role !== 'admin') {
             return response()->json(
                 ['message' => 'No tienes permiso para eliminar animales.'],
                 403
