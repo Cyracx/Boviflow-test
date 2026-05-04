@@ -4,9 +4,11 @@ import { useState } from 'react';
 import Heading from '@/components/heading';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
+import TotpAppsTooltip from '@/components/totp-apps-tooltip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import type { BreadcrumbItem } from '@/types';
@@ -17,17 +19,11 @@ type Props = {
     twoFactorEnabled?: boolean;
 };
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Two-Factor Authentication',
-        href: show.url(),
-    },
-];
-
 export default function TwoFactor({
     requiresConfirmation = false,
     twoFactorEnabled = false,
 }: Props) {
+    const { t } = useTranslation();
     const {
         qrCodeSvg,
         hasSetupData,
@@ -39,29 +35,77 @@ export default function TwoFactor({
         errors,
     } = useTwoFactorAuth();
     const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
+    const [processing, setProcessing] = useState<boolean>(false);
+
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: t('settings.two_factor_auth'),
+            href: show.url(),
+        },
+    ];
+
+    const doEnableTwoFactor = async () => {
+        setProcessing(true);
+        try {
+            const xsrfToken = document.cookie
+                .split('; ')
+                .find((row) => row.startsWith('XSRF-TOKEN='))
+                ?.split('=')[1];
+            const csrfToken = xsrfToken ? decodeURIComponent(xsrfToken) : '';
+
+            const response = await fetch(enable.url(), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': csrfToken,
+                },
+                credentials: 'include',
+                redirect: 'manual',
+            });
+
+            if (response.ok) {
+                // 2FA enabled — load QR and show setup modal
+                await fetchSetupData();
+                setShowSetupModal(true);
+            }
+            // opaqueredirect (status 0) shouldn't occur with Accept: application/json
+        } catch (error) {
+            console.error('Error enabling 2FA:', error);
+        } finally {
+            setProcessing(false);
+        }
+    };
+
+    const handleEnableClick = () => {
+        // Password is already confirmed by the page-level `password.confirm` middleware.
+        // If the session expired, doEnableTwoFactor handles the 423 response.
+        doEnableTwoFactor();
+    };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Two-Factor Authentication" />
+            <Head title={t('settings.two_factor_auth')} />
 
-            <h1 className="sr-only">Two-Factor Authentication Settings</h1>
+            <h1 className="sr-only">{t('settings.two_factor_auth')}</h1>
 
             <SettingsLayout>
                 <div className="space-y-6">
                     <Heading
                         variant="small"
-                        title="Two-Factor Authentication"
-                        description="Manage your two-factor authentication settings"
+                        title={t('settings.two_factor_auth')}
+                        description={t('settings.two_factor_manage')}
                     />
                     {twoFactorEnabled ? (
                         <div className="flex flex-col items-start justify-start space-y-4">
-                            <Badge variant="default">Enabled</Badge>
+                            <Badge variant="default">
+                                {t('settings.enabled')}
+                            </Badge>
                             <p className="text-muted-foreground">
-                                With two-factor authentication enabled, you will
-                                be prompted for a secure, random pin during
-                                login, which you can retrieve from the
-                                TOTP-supported application on your phone.
+                                {t('settings.with_2fa')}
                             </p>
+                            <TotpAppsTooltip />
 
                             <TwoFactorRecoveryCodes
                                 recoveryCodesList={recoveryCodesList}
@@ -77,7 +121,8 @@ export default function TwoFactor({
                                             type="submit"
                                             disabled={processing}
                                         >
-                                            <ShieldBan /> Disable 2FA
+                                            <ShieldBan />{' '}
+                                            {t('settings.disable_2fa')}
                                         </Button>
                                     )}
                                 </Form>
@@ -85,13 +130,13 @@ export default function TwoFactor({
                         </div>
                     ) : (
                         <div className="flex flex-col items-start justify-start space-y-4">
-                            <Badge variant="destructive">Disabled</Badge>
+                            <Badge variant="destructive">
+                                {t('settings.disabled')}
+                            </Badge>
                             <p className="text-muted-foreground">
-                                When you enable two-factor authentication, you
-                                will be prompted for a secure pin during login.
-                                This pin can be retrieved from a TOTP-supported
-                                application on your phone.
+                                {t('settings.when_2fa')}
                             </p>
+                            <TotpAppsTooltip />
 
                             <div>
                                 {hasSetupData ? (
@@ -99,25 +144,16 @@ export default function TwoFactor({
                                         onClick={() => setShowSetupModal(true)}
                                     >
                                         <ShieldCheck />
-                                        Continue Setup
+                                        {t('settings.continue_setup')}
                                     </Button>
                                 ) : (
-                                    <Form
-                                        {...enable.form()}
-                                        onSuccess={() =>
-                                            setShowSetupModal(true)
-                                        }
+                                    <Button
+                                        onClick={handleEnableClick}
+                                        disabled={processing}
                                     >
-                                        {({ processing }) => (
-                                            <Button
-                                                type="submit"
-                                                disabled={processing}
-                                            >
-                                                <ShieldCheck />
-                                                Enable 2FA
-                                            </Button>
-                                        )}
-                                    </Form>
+                                        <ShieldCheck />
+                                        {t('settings.enable_2fa')}
+                                    </Button>
                                 )}
                             </div>
                         </div>

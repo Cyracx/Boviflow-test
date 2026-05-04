@@ -116,40 +116,22 @@ export default function MonthlyExpensesChart({
     return (
         <div className="w-full space-y-6">
             <style>{`
-                /* Tooltips globales */
-                .MuiChartsTooltip-paper {
-                    background-color: ${colors.background} !important;
-                    border: 1px solid ${colors.gridLines} !important;
-                    border-radius: 4px !important;
-                    color: white !important;
-                }
-                .MuiChartsTooltip-paper * {
-                    color: white !important;
-                }
-                .MuiChartsTooltip-paper text {
-                    fill: white !important;
-                }
-                .MuiChartsTooltip-paper tspan {
-                    fill: white !important;
-                }
-                /* Asegurarse de que los estilos en línea no sobrescriban */
-                .MuiChartsTooltip-paper [style] {
-                    color: white !important;
-                    fill: white !important;
-                }
-                
-                /* Leyendas del gráfico */
                 #${chartId} text {
                     fill: ${colors.text} !important;
                 }
-                #${chartId} .MuiChartsAxis-bottom text,
-                #${chartId} .MuiChartsAxis-left text {
+                #${chartId} .MuiChartsLegend-label {
                     fill: ${colors.text} !important;
                 }
-                #${chartId} .MuiChartsLabel-root,
-                #${chartId} .MuiChartsLegend-label {
-                    color: ${colors.text} !important;
-                    fill: ${colors.text} !important;
+                .MuiChartsTooltip-paper {
+                    background-color: ${colors.tooltipBg} !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                    border-radius: 6px !important;
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1) !important;
+                }
+                .MuiChartsTooltip-paper td,
+                .MuiChartsTooltip-paper th,
+                .MuiChartsTooltip-paper span:not(.MuiChartsTooltip-mark) {
+                    color: ${colors.tooltipText} !important;
                 }
             `}</style>
 
@@ -157,7 +139,7 @@ export default function MonthlyExpensesChart({
             <div className="grid grid-cols-3 gap-3">
                 <div className="text-center">
                     <div className="text-sm text-muted-foreground">Salud</div>
-                    <div className="mt-2 text-3xl font-bold text-red-600">
+                    <div className="mt-2 text-3xl font-bold text-foreground">
                         ${(totalHealth / 1000).toFixed(1)}k
                     </div>
                 </div>
@@ -165,13 +147,13 @@ export default function MonthlyExpensesChart({
                     <div className="text-sm text-muted-foreground">
                         Alimentación
                     </div>
-                    <div className="mt-2 text-3xl font-bold text-green-600">
+                    <div className="mt-2 text-3xl font-bold text-foreground">
                         ${(totalFeed / 1000).toFixed(1)}k
                     </div>
                 </div>
                 <div className="text-center">
                     <div className="text-sm text-muted-foreground">Total</div>
-                    <div className="mt-2 text-3xl font-bold text-blue-600">
+                    <div className="mt-2 text-3xl font-bold text-foreground">
                         ${(totalExpenses / 1000).toFixed(1)}k
                     </div>
                 </div>
@@ -199,7 +181,14 @@ export default function MonthlyExpensesChart({
                     slotProps={{
                         legend: {},
                     }}
-                    sx={{}}
+                    sx={{
+                        '& .MuiChartsLegend-label': {
+                            fill: colors.text,
+                        },
+                        '& .MuiChartsAxis-tickLabel': {
+                            fill: colors.text,
+                        },
+                    }}
                 />
             </div>
         </div>

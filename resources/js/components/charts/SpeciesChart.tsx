@@ -113,36 +113,22 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
     return (
         <div className="w-full">
             <style>{`
-                /* Tooltips globales */
-                .MuiChartsTooltip-paper {
-                    background-color: ${colors.background} !important;
-                    border: 1px solid ${colors.gridLines} !important;
-                    border-radius: 4px !important;
-                    color: white !important;
-                }
-                .MuiChartsTooltip-paper * {
-                    color: white !important;
-                }
-                .MuiChartsTooltip-paper text {
-                    fill: white !important;
-                }
-                .MuiChartsTooltip-paper tspan {
-                    fill: white !important;
-                }
-                /* Asegurarse de que los estilos en línea no sobrescriban */
-                .MuiChartsTooltip-paper [style] {
-                    color: white !important;
-                    fill: white !important;
-                }
-                
-                /* Leyendas del gráfico */
                 #${chartId} text {
                     fill: ${colors.text} !important;
                 }
-                #${chartId} .MuiChartsLabel-root,
                 #${chartId} .MuiChartsLegend-label {
-                    color: ${colors.text} !important;
                     fill: ${colors.text} !important;
+                }
+                .MuiChartsTooltip-paper {
+                    background-color: ${colors.tooltipBg} !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                    border-radius: 6px !important;
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1) !important;
+                }
+                .MuiChartsTooltip-paper td,
+                .MuiChartsTooltip-paper th,
+                .MuiChartsTooltip-paper span:not(.MuiChartsTooltip-mark) {
+                    color: ${colors.tooltipText} !important;
                 }
             `}</style>
             <div id={chartId} style={{ width: '100%', height: '280px' }}>
@@ -164,7 +150,11 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
                     slotProps={{
                         legend: {},
                     }}
-                    sx={{}}
+                    sx={{
+                        '& .MuiChartsLegend-label': {
+                            fill: colors.text,
+                        },
+                    }}
                 />
             </div>
         </div>

@@ -152,35 +152,19 @@ export default function WeightGrowthChart({
     return (
         <div className="w-full space-y-6">
             <style>{`
-                /* Tooltips globales */
-                .MuiChartsTooltip-paper {
-                    background-color: ${colors.background} !important;
-                    border: 1px solid ${colors.gridLines} !important;
-                    border-radius: 4px !important;
-                    color: white !important;
-                }
-                .MuiChartsTooltip-paper * {
-                    color: white !important;
-                }
-                .MuiChartsTooltip-paper text {
-                    fill: white !important;
-                }
-                .MuiChartsTooltip-paper tspan {
-                    fill: white !important;
-                }
-                /* Asegurarse de que los estilos en línea no sobrescriban */
-                .MuiChartsTooltip-paper [style] {
-                    color: white !important;
-                    fill: white !important;
-                }
-                
-                /* Leyendas del gráfico */
                 #${chartId} text {
                     fill: ${colors.text} !important;
                 }
-                #${chartId} .MuiChartsAxis-bottom text,
-                #${chartId} .MuiChartsAxis-left text {
-                    fill: ${colors.text} !important;
+                .MuiChartsTooltip-paper {
+                    background-color: ${colors.tooltipBg} !important;
+                    border: 1px solid ${colors.gridLines} !important;
+                    border-radius: 6px !important;
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1) !important;
+                }
+                .MuiChartsTooltip-paper td,
+                .MuiChartsTooltip-paper th,
+                .MuiChartsTooltip-paper span:not(.MuiChartsTooltip-mark) {
+                    color: ${colors.tooltipText} !important;
                 }
             `}</style>
 
@@ -200,8 +184,11 @@ export default function WeightGrowthChart({
                         legend: {},
                     }}
                     sx={{
-                        '.MuiChartsLegend-root': {
-                            display: 'none !important',
+                        '& .MuiChartsAxis-tickLabel': {
+                            fill: colors.text,
+                        },
+                        '& .MuiChartsLegend-root': {
+                            display: 'none',
                         },
                     }}
                 />

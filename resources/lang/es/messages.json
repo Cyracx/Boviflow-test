@@ -138,8 +138,22 @@
         "profile": "Perfil",
         "password": "Contraseña",
         "accessibility": "Accesibilidad",
+        "accessibility_title": "Configuración de accesibilidad",
+        "accessibility_description": "Actualiza la configuración de accesibilidad de tu cuenta",
         "language": "Idioma",
-        "two_factor": "Autenticación 2FA"
+        "two_factor": "Autenticación 2FA",
+        "two_factor_auth": "Autenticación de dos factores",
+        "two_factor_manage": "Gestiona tu configuración de autenticación de dos factores",
+        "enabled": "Activado",
+        "with_2fa": "Con la autenticación de dos factores activada, se te pedirá un pin seguro y aleatorio durante el inicio de sesión, que podrás obtener desde la aplicación compatible con TOTP en tu teléfono.",
+        "disable_2fa": "Desactivar 2FA",
+        "disabled": "Desactivado",
+        "when_2fa": "Cuando actives la autenticación de dos factores, se te pedirá un pin seguro durante el inicio de sesión. Este pin puede obtenerse desde una aplicación compatible con TOTP en tu teléfono.",
+        "continue_setup": "Continuar configuración",
+        "enable_2fa": "Activar 2FA",
+        "totp_apps_tooltip_title": "Aplicaciones compatibles",
+        "totp_google_play": "Google Play",
+        "totp_app_store": "App Store"
     },
     "accessibility": {
         "theme": "Tema",
@@ -149,6 +163,7 @@
     "profile": {
         "title": "Información de perfil",
         "description": "Actualiza tu nombre y dirección de correo",
+        "description_readonly": "Tu información de perfil es administrada por el administrador del sistema.",
         "edit_profile": "Editar perfil",
         "name": "Nombre",
         "name_placeholder": "Nombre completo",
@@ -228,7 +243,8 @@
         "delete_error": "No se pudo eliminar el registro",
         "showing": "Mostrando",
         "animal": "Animal",
-        "unknown": "Desconocido"
+        "unknown": "Desconocido",
+        "info_invalid": "Si encuentras que tu información está incorrecta o deseas realizar algún cambio, por favor comunícate con el administrador."
     },
     "dashboard": {
         "subtitle": "Tu centro de control de la granja",

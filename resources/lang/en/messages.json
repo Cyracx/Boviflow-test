@@ -134,6 +134,8 @@
         "profile": "Profile",
         "password": "Password",
         "accessibility": "Accessibility",
+        "accessibility_title": "Accessibility settings",
+        "accessibility_description": "Update your account's accessibility settings",
         "language": "Language",
         "two_factor": "Two-Factor Auth",
         "two_factor_auth": "Two-Factor Authentication",
@@ -144,7 +146,10 @@
         "disabled": "Disabled",
         "when_2fa": "When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.",
         "continue_setup": "Continue Setup",
-        "enable_2fa": "Enable 2FA"
+        "enable_2fa": "Enable 2FA",
+        "totp_apps_tooltip_title": "Compatible Apps",
+        "totp_google_play": "Google Play",
+        "totp_app_store": "App Store"
     },
     "accessibility": {
         "theme": "Theme",
@@ -154,6 +159,7 @@
     "profile": {
         "title": "Profile Information",
         "description": "Update your name and email address",
+        "description_readonly": "Your profile information is managed by the administrator.",
         "edit_profile": "Edit Profile",
         "name": "Name",
         "name_placeholder": "Full name",
@@ -195,6 +201,7 @@
         "no_data": "No data available",
         "saved": "Saved",
         "save": "Save",
+        "info_invalid": "If you find that your information is incomplete or want to make changes, please contact the administrator.",
         "error": "Error",
         "success": "Success",
         "warning": "Warning",

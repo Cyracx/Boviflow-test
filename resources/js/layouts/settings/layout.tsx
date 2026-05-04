@@ -19,13 +19,12 @@ const getSidebarNavItems = (
 ): NavItem[] => {
     const items: NavItem[] = [];
 
-    if (isAdmin) {
-        items.push({
-            title: t('settings.profile'),
-            href: edit(),
-            icon: null,
-        });
-    }
+    // Perfil disponible para todos los usuarios autenticados
+    items.push({
+        title: t('settings.profile'),
+        href: edit(),
+        icon: null,
+    });
 
     items.push(
         {
