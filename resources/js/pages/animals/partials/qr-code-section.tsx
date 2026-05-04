@@ -76,6 +76,9 @@ export default function QRCodeSection({ animal }: QRCodeSectionProps) {
                                 src={qrUrl}
                                 alt={`QR Code for animal ${animal.ear_number}`}
                                 className="h-48 w-48 rounded-lg border-2 border-border bg-white p-2"
+                                onError={() =>
+                                    setError(t('animals.qr_download_error'))
+                                }
                             />
                             <p className="mt-2 text-xs text-muted-foreground">
                                 {t('animals_show.qr_description')}

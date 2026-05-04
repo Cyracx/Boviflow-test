@@ -77,7 +77,7 @@ export default function GestationStatus({ animal }: GestationStatusProps) {
                             {t('animals_show.gestation_progress') || 'Progreso'}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                            {gestationDays} d (de 285)
+                            {Math.floor(gestationDays)} de 285 días
                         </p>
                     </div>
                     <div className="h-2 w-full rounded-full bg-muted">
@@ -100,7 +100,7 @@ export default function GestationStatus({ animal }: GestationStatusProps) {
                             </p>
                             <p className="mt-1 font-medium text-foreground">
                                 {new Date(inseminationDate).toLocaleDateString(
-                                    'en-US',
+                                    'es-ES',
                                     {
                                         month: 'short',
                                         day: 'numeric',
@@ -116,7 +116,7 @@ export default function GestationStatus({ animal }: GestationStatusProps) {
                             </p>
                             <p className="mt-1 font-medium text-foreground">
                                 {expectedCalvingDate.toLocaleDateString(
-                                    'en-US',
+                                    'es-ES',
                                     {
                                         month: 'short',
                                         day: 'numeric',

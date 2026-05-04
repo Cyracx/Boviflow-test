@@ -264,7 +264,7 @@ class Animal extends Model
                 }
 
                 $referenceDate = $this->insemination_date ?? $this->mating_date;
-                return Carbon::parse($referenceDate)->diffInDays(now());
+                return (int) Carbon::parse($referenceDate)->diffInDays(now());
             }
         );
     }

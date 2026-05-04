@@ -261,7 +261,7 @@ export default function Show({ animal }: Props) {
                                                                 {new Date(
                                                                     record.record_date,
                                                                 ).toLocaleDateString(
-                                                                    'en-US',
+                                                                    'es-ES',
                                                                     {
                                                                         month: 'short',
                                                                         day: 'numeric',
@@ -304,7 +304,7 @@ export default function Show({ animal }: Props) {
                                                             {new Date(
                                                                 record.record_date,
                                                             ).toLocaleDateString(
-                                                                'en-US',
+                                                                'es-ES',
                                                                 {
                                                                     month: 'short',
                                                                     day: 'numeric',
@@ -360,7 +360,7 @@ export default function Show({ animal }: Props) {
                                         <p className="text-sm font-bold text-foreground">
                                             {new Date(
                                                 animal.mating_date,
-                                            ).toLocaleDateString('en-US', {
+                                            ).toLocaleDateString('es-ES', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric',
@@ -378,7 +378,7 @@ export default function Show({ animal }: Props) {
                                         <p className="text-sm font-bold text-foreground">
                                             {new Date(
                                                 animal.insemination_date,
-                                            ).toLocaleDateString('en-US', {
+                                            ).toLocaleDateString('es-ES', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric',
@@ -394,7 +394,7 @@ export default function Show({ animal }: Props) {
                                         <p className="text-sm font-bold text-foreground">
                                             {new Date(
                                                 animal.calving_date,
-                                            ).toLocaleDateString('en-US', {
+                                            ).toLocaleDateString('es-ES', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric',
