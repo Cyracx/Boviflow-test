@@ -151,10 +151,14 @@ export default function Index({ animals }: Props) {
         }
     };
 
-    const handleQrDownload = async (animalId: number, earNumber: string) => {
+    const handleQrDownload = async (
+        animalUuid: string,
+        animalId: number,
+        earNumber: string,
+    ) => {
         setDownloadingQR(animalId);
         try {
-            const response = await fetch(`/animals/${animalId}/qrcode`);
+            const response = await fetch(`/animals/${animalUuid}/qrcode`);
             if (!response.ok) throw new Error('Download failed');
 
             const blob = await response.blob();
@@ -566,6 +570,7 @@ export default function Index({ animals }: Props) {
                                                     <button
                                                         onClick={() =>
                                                             handleQrDownload(
+                                                                animal.uuid!,
                                                                 animal.id,
                                                                 animal.ear_number,
                                                             )
