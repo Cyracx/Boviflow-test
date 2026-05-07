@@ -214,12 +214,8 @@ Route::middleware('guest')->withoutMiddleware(\Illuminate\Foundation\Http\Middle
         // Marcar todos los códigos como usados
         \App\Models\VerificationCode::where('email', $request->email)->delete();
 
-        // Enviar email de confirmación de acceso
-        try {
-            \App\Jobs\SendAccessConfirmationJob::dispatch($request->email, $user->name, $accessToken);
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('set-password: Error al despachar job de confirmación: ' . $e->getMessage());
-        }
+        // Enviar email de confirmación de acceso después de responder al cliente
+        \App\Jobs\SendAccessConfirmationJob::dispatchAfterResponse($request->email, $user->name, $accessToken);
 
         \Illuminate\Support\Facades\Log::info('Access confirmation job dispatched');
         \Illuminate\Support\Facades\Log::info('=== SET-PASSWORD ROUTE END ===');

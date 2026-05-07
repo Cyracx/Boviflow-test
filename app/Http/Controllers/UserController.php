@@ -132,12 +132,8 @@ class UserController extends Controller
         // Generar código de verificación
         $verificationCode = VerificationCode::createForEmail($validated['email']);
 
-        // Enviar código de verificación por email (pasar email y nombre)
-        try {
-            SendVerificationCodeJob::dispatch($validated['email'], $validated['name']);
-        } catch (\Exception $e) {
-            Log::error('UserController@store: Error al enviar correo a ' . $validated['email'] . ': ' . $e->getMessage());
-        }
+        // Enviar código de verificación por email después de responder al cliente
+        SendVerificationCodeJob::dispatchAfterResponse($validated['email'], $validated['name']);
 
         return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente. Se envió un código de verificación a ' . $validated['email']);
     }
