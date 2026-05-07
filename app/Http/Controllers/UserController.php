@@ -8,6 +8,7 @@ use App\Models\VerificationCode;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -132,7 +133,11 @@ class UserController extends Controller
         $verificationCode = VerificationCode::createForEmail($validated['email']);
 
         // Enviar código de verificación por email (pasar email y nombre)
-        SendVerificationCodeJob::dispatch($validated['email'], $validated['name']);
+        try {
+            SendVerificationCodeJob::dispatch($validated['email'], $validated['name']);
+        } catch (\Exception $e) {
+            Log::error('UserController@store: Error al enviar correo a ' . $validated['email'] . ': ' . $e->getMessage());
+        }
 
         return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente. Se envió un código de verificación a ' . $validated['email']);
     }

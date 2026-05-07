@@ -54,7 +54,7 @@ class SendVerificationCodeJob
             Log::info('SendVerificationCodeJob: Email enviado exitosamente a ' . $this->email);
         } catch (\Exception $e) {
             Log::error('SendVerificationCodeJob: Error al enviar email a ' . $this->email . ': ' . $e->getMessage());
-            throw $e;
+            // No relanzamos la excepción para que el usuario se cree aunque falle el correo
         }
     }
 }
