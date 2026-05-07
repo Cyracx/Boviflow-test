@@ -5,11 +5,10 @@ namespace App\Jobs;
 use App\Mail\WeeklySummaryMail;
 use App\Models\Animal;
 use App\Models\User;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
-class SendWeeklySummary implements ShouldQueue
+class SendWeeklySummary
 {
     use Queueable;
 
@@ -36,7 +35,11 @@ class SendWeeklySummary implements ShouldQueue
         $summaryData = $this->prepareSummary();
 
         // Send email
-        \Illuminate\Support\Facades\Mail::to($admin)->send(new WeeklySummaryMail($admin, $summaryData));
+        try {
+            \Illuminate\Support\Facades\Mail::to($admin)->send(new WeeklySummaryMail($admin, $summaryData));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('SendWeeklySummary: Error al enviar correo semanal: ' . $e->getMessage());
+        }
     }
 
     private function prepareSummary(): array

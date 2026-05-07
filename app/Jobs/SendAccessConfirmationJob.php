@@ -52,7 +52,7 @@ class SendAccessConfirmationJob
             Log::info('SendAccessConfirmationJob: Email enviado exitosamente a ' . $this->email);
         } catch (\Exception $e) {
             Log::error('SendAccessConfirmationJob: Error al enviar email a ' . $this->email . ': ' . $e->getMessage());
-            throw $e;
+            // No relanzamos la excepción para que el flujo continúe aunque falle el correo
         }
     }
 }

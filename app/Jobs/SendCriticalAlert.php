@@ -5,10 +5,9 @@ namespace App\Jobs;
 use App\Models\Animal;
 use App\Enums\AlertLevel;
 use App\Services\AlertService;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-class SendCriticalAlert implements ShouldQueue
+class SendCriticalAlert
 {
     use Queueable;
 

@@ -215,7 +215,11 @@ Route::middleware('guest')->withoutMiddleware(\Illuminate\Foundation\Http\Middle
         \App\Models\VerificationCode::where('email', $request->email)->delete();
 
         // Enviar email de confirmación de acceso
-        \App\Jobs\SendAccessConfirmationJob::dispatch($request->email, $user->name, $accessToken);
+        try {
+            \App\Jobs\SendAccessConfirmationJob::dispatch($request->email, $user->name, $accessToken);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('set-password: Error al despachar job de confirmación: ' . $e->getMessage());
+        }
 
         \Illuminate\Support\Facades\Log::info('Access confirmation job dispatched');
         \Illuminate\Support\Facades\Log::info('=== SET-PASSWORD ROUTE END ===');
