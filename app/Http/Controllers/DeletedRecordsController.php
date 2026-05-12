@@ -19,14 +19,17 @@ class DeletedRecordsController extends Controller
      */
     public function index(): Response
     {
+        $farmId = session('farm_id');
+
         $stats = [
-            'animals' => Animal::onlyTrashed()->count(),
-            'health_records' => HealthRecord::onlyTrashed()->count(),
-            'feed_records' => FeedRecord::onlyTrashed()->count(),
-            'reproductive_records' => ReproductiveRecord::onlyTrashed()->count(),
+            'animals' => Animal::onlyTrashed()->where('farm_id', $farmId)->count(),
+            'health_records' => HealthRecord::onlyTrashed()->whereHas('animal', fn($q) => $q->where('farm_id', $farmId))->count(),
+            'feed_records' => FeedRecord::onlyTrashed()->whereHas('animal', fn($q) => $q->where('farm_id', $farmId))->count(),
+            'reproductive_records' => ReproductiveRecord::onlyTrashed()->whereHas('animal', fn($q) => $q->where('farm_id', $farmId))->count(),
         ];
 
         $deletedAnimals = Animal::onlyTrashed()
+            ->where('farm_id', $farmId)
             ->select('id', 'uuid', 'ear_number', 'species_id', 'deleted_at', 'deleted_by', 'status')
             ->with('species')
             ->with('deletedByUser')
@@ -40,6 +43,7 @@ class DeletedRecordsController extends Controller
             });
 
         $deletedHealthRecords = HealthRecord::onlyTrashed()
+            ->whereHas('animal', fn($q) => $q->where('farm_id', $farmId))
             ->select('id', 'animal_id', 'type', 'record_date', 'deleted_at', 'deleted_by', 'cost', 'medication_name')
             ->with('animal')
             ->with('deletedByUser')
@@ -54,6 +58,7 @@ class DeletedRecordsController extends Controller
             });
 
         $deletedFeedRecords = FeedRecord::onlyTrashed()
+            ->whereHas('animal', fn($q) => $q->where('farm_id', $farmId))
             ->select('id', 'animal_id', 'feed_type', 'quantity_kg', 'deleted_at', 'deleted_by', 'cost')
             ->with('animal')
             ->with('deletedByUser')
@@ -98,6 +103,13 @@ class DeletedRecordsController extends Controller
 
         if (!$record) {
             return back()->with('error', 'Registro no encontrado');
+        }
+
+        // Verificar que el registro pertenece a la granja del usuario
+        $farmId = session('farm_id');
+        $recordFarmId = isset($record->farm_id) ? $record->farm_id : ($record->animal->farm_id ?? null);
+        if ($farmId && $recordFarmId !== $farmId) {
+            abort(403);
         }
 
         $record->restore();
@@ -158,6 +170,13 @@ class DeletedRecordsController extends Controller
 
         if (!$record) {
             return back()->with('error', 'Registro no encontrado');
+        }
+
+        // Verificar que el registro pertenece a la granja del usuario
+        $farmId = session('farm_id');
+        $recordFarmId = isset($record->farm_id) ? $record->farm_id : ($record->animal->farm_id ?? null);
+        if ($farmId && $recordFarmId !== $farmId) {
+            abort(403);
         }
 
         $displayName = $this->getDisplayName($record, $request->type);

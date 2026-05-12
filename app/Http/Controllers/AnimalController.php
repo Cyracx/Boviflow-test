@@ -8,6 +8,7 @@ use App\Exports\AnimalsExport;
 use App\Imports\AnimalsImport;
 use App\Http\Requests\StoreAnimalRequest;
 use App\Http\Requests\UpdateAnimalRequest;
+use App\Traits\EnsureUserFarmAccess;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Writer\PngWriter;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -17,17 +18,23 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-Use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Auth;
 
 class AnimalController extends Controller
 {
+    use EnsureUserFarmAccess;
     public function index()
     {
+        // ✅ Obtener farm_id y verificar acceso (usando trait)
+        $farmId = $this->getUserFarmId();
+
         // Optimizado: Solo cargar campos específicos + cachés, no accessors caros
         $animals = Animal::query()
+            ->where('farm_id', $farmId) // ✅ FILTRO MULTI-TENANT
             ->select([
                 'id',
                 'uuid',
+                'farm_id',
                 'ear_number',
                 'sex',
                 'breed',
@@ -128,21 +135,29 @@ class AnimalController extends Controller
 
     public function store(StoreAnimalRequest $request): RedirectResponse
     {
-        Animal::create($request->validated());
+        $validated = $request->validated();
 
-        return redirect()->route('animals.index')->with('success', 'Animal created successfully.');
+        // Add farm_id from session (required for multi-tenant)
+        if ($farmId = session('farm_id')) {
+            $validated['farm_id'] = $farmId;
+        }
+
+        Animal::create($validated);
+
+        return redirect()->route('farm.animals.index', ['farm' => session('farm_id')])->with('success', 'Animal created successfully.');
     }
 
     public function update(UpdateAnimalRequest $request, Animal $animal): RedirectResponse
     {
         $animal->update($request->validated());
 
-        return redirect()->route('animals.index')->with('success', 'Animal updated successfully.');
+        return redirect()->route('farm.animals.index', ['farm' => session('farm_id')])->with('success', 'Animal updated successfully.');
     }
 
     public function show(Animal $animal): Response
     {
-        // Cargar relaciones
+        // ✅ Verificar acceso a la granja del animal (usando trait)
+        $this->ensureResourceBelongsToUserFarm($animal);
         $animal = $animal
             ->load([
                 'species',
@@ -267,7 +282,7 @@ class AnimalController extends Controller
                 ], 400);
             }
 
-            $importer = new AnimalsImport();
+            $importer = new AnimalsImport($this->getUserFarmId());
             $result = $importer->import($file);
 
             return response()->json($result, $result['success'] ? 200 : 422);

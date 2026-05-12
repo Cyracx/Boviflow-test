@@ -49,6 +49,7 @@ class GenealogyController extends Controller
         // Get offspring from this animal as father
         if ($animal->sex === 'M') {
             $children = Animal::where('father_id', $animal->id)
+                ->where('farm_id', session('farm_id'))
                 ->select('id', 'ear_number', 'sex', 'birth_date', 'current_weight', 'status')
                 ->get()
                 ->toArray();
@@ -57,6 +58,7 @@ class GenealogyController extends Controller
         // Get offspring from this animal as mother
         if ($animal->sex === 'F') {
             $children = Animal::where('mother_id', $animal->id)
+                ->where('farm_id', session('farm_id'))
                 ->select('id', 'ear_number', 'sex', 'birth_date', 'current_weight', 'status')
                 ->get()
                 ->toArray();
@@ -70,7 +72,8 @@ class GenealogyController extends Controller
      */
     public function getSiblings(Animal $animal): Response
     {
-        $siblings = Animal::query();
+        $siblings = Animal::query()
+            ->where('farm_id', session('farm_id'));
 
         if ($animal->father_id) {
             $siblings->where('father_id', $animal->father_id);

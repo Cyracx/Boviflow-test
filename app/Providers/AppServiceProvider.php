@@ -14,6 +14,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Auth\Events\Authenticated;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Session;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Authenticated::class, function (Authenticated $event) {
             if ($event->user && !$event->user->can_access) {
                 \Illuminate\Support\Facades\Auth::logout();
+                \Illuminate\Support\Facades\Session::invalidate();
+                \Illuminate\Support\Facades\Session::regenerateToken();
+
                 throw new \Symfony\Component\HttpKernel\Exception\HttpException(
                     403,
                     'Tu acceso aún no ha sido confirmado. Por favor, confirma el enlace enviado a tu correo electrónico.'

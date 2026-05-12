@@ -8,11 +8,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use App\Notifications\ResetPasswordNotification;
+use App\Traits\HasFarmPermissions;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasFarmPermissions;
 
     /**
      * The attributes that are mass assignable.
@@ -32,6 +33,7 @@ class User extends Authenticatable
         'email_verified_at',
         'access_token',
         'can_access',
+        'is_super_admin',
         // current_ip NUNCA debe ser mass assignable por seguridad
     ];
 
@@ -68,9 +70,14 @@ class User extends Authenticatable
      *
      * @return bool
      */
+    public function isSuperAdmin(): bool
+    {
+        return (bool) $this->is_super_admin;
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->isSuperAdmin();
     }
 
     /**
@@ -124,5 +131,57 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token)
     {
         $this->notify(new ResetPasswordNotification($token));
+    }
+
+    // ==================== FARM RELATIONSHIPS ====================
+
+    /**
+     * Farms where this user is the owner
+     */
+    public function ownedFarms()
+    {
+        return $this->hasMany(Farm::class, 'owner_id');
+    }
+
+    /**
+     * All farms this user has access to (as owner or member)
+     */
+    public function farms()
+    {
+        return $this->belongsToMany(Farm::class)
+            ->withPivot('role', 'invited_at', 'accepted_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * Get current farm from session
+     */
+    public function currentFarm()
+    {
+        $farmId = session('farm_id');
+        if (!$farmId) {
+            return null;
+        }
+
+        return Farm::where('id', $farmId)
+            ->where(function ($query) {
+                $query->where('owner_id', $this->id)
+                    ->orWhereHas('users', function ($q) {
+                        $q->where('user_id', $this->id);
+                    });
+            })
+            ->first();
+    }
+
+    /**
+     * Get all accessible farms (owned + joined)
+     */
+    public function getAllAccessibleFarms()
+    {
+        return Farm::where('owner_id', $this->id)
+            ->orWhereHas('users', function ($query) {
+                $query->where('user_id', $this->id);
+            })
+            ->get();
     }
 }

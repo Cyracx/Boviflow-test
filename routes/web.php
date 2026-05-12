@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 // Modelos y Controladores
 use App\Models\Animal;
@@ -19,6 +20,8 @@ use App\Http\Controllers\HealthRecordController;
 use App\Http\Controllers\FeedRecordController;
 use App\Http\Controllers\ReproductiveRecordController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\FarmController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\FoodInventoryController;
 use App\Http\Controllers\MedicineInventoryController;
 use App\Http\Controllers\PDFController;
@@ -95,8 +98,12 @@ Route::middleware('guest')->group(function () {
     })->name('verify.email');
 });
 
-// --- Email Verification API Routes (Sin CSRF requerido) ---
-Route::middleware('guest')->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class)->group(function () {
+// ✅ Email Verification Routes CON CSRF PROTECTION
+// El frontend envía X-CSRF-Token en el header, así que ahora sí la chequeamos
+Route::middleware([
+    'guest',
+    'throttle:3,5'  // ✅ Rate limiting activo
+])->group(function () {
     Route::post('/api/resend-code', function (\Illuminate\Http\Request $request) {
         $request->validate([
             'email' => 'required|email|exists:users',
@@ -114,8 +121,8 @@ Route::middleware('guest')->withoutMiddleware(\Illuminate\Foundation\Http\Middle
         // Generar nuevo código de verificación
         $verificationCode = \App\Models\VerificationCode::createForEmail($request->email);
 
-        // Enviar correo con el código
-        \App\Jobs\SendVerificationCodeJob::dispatch($request->email, $user->name, $verificationCode->code);
+        // Enviar correo con el código (el job busca el código desde BD)
+        \App\Jobs\SendVerificationCodeJob::dispatch($request->email, $user->name);
 
         return response()->json([
             'message' => __('Se ha reenviado el código de verificación a tu correo electrónico.'),
@@ -147,15 +154,10 @@ Route::middleware('guest')->withoutMiddleware(\Illuminate\Foundation\Http\Middle
     })->name('api.verify-code');
 
     Route::post('/api/set-password', function (\Illuminate\Http\Request $request) {
-        \Illuminate\Support\Facades\Log::info('=== SET-PASSWORD ROUTE START ===');
-        \Illuminate\Support\Facades\Log::info('Email: ' . $request->email);
-
         $request->validate([
             'email' => 'required|email|exists:users',
             'password' => 'required|min:8|confirmed',
         ]);
-
-        \Illuminate\Support\Facades\Log::info('Validation passed');
 
         // Verificar que el código fue validado
         $verified = \App\Models\VerificationCode::where('email', $request->email)
@@ -164,61 +166,37 @@ Route::middleware('guest')->withoutMiddleware(\Illuminate\Foundation\Http\Middle
             ->first();
 
         if (!$verified) {
-            \Illuminate\Support\Facades\Log::warning('Verification code not found for: ' . $request->email);
             return response()->json(
                 ['message' => __('Debes verificar tu código primero.')],
                 422
             );
         }
 
-        \Illuminate\Support\Facades\Log::info('Verification code found');
-
         $user = \App\Models\User::where('email', $request->email)->first();
 
         if (!$user) {
-            \Illuminate\Support\Facades\Log::error('User not found: ' . $request->email);
             return response()->json(
                 ['message' => __('Usuario no encontrado.')],
                 404
             );
         }
 
-        \Illuminate\Support\Facades\Log::info('User found: ' . $user->id);
-
         // Generar token seguro de acceso
         $accessToken = \Illuminate\Support\Str::random(60);
 
-        \Illuminate\Support\Facades\Log::info('Generated token: ' . $accessToken);
-
         // Establecer contraseña, marcar como verificado y guardar token
-        \Illuminate\Support\Facades\Log::info('Attempting update with:');
-        \Illuminate\Support\Facades\Log::info('- access_token: ' . $accessToken);
-        \Illuminate\Support\Facades\Log::info('- can_access: false');
-        \Illuminate\Support\Facades\Log::info('- email_verified_at: ' . now());
-
-        $updateResult = $user->update([
+        $user->update([
             'password' => Hash::make($request->password),
             'email_verified_at' => now(),
             'access_token' => $accessToken,
             'can_access' => false, // Requiere confirmación de email
         ]);
 
-        \Illuminate\Support\Facades\Log::info('Update result: ' . ($updateResult ? 'SUCCESS' : 'FAILED'));
-
-        // Verificar que se guardó
-        $user->refresh();
-        \Illuminate\Support\Facades\Log::info('After refresh:');
-        \Illuminate\Support\Facades\Log::info('- access_token from DB: ' . ($user->access_token ?? 'NULL'));
-        \Illuminate\Support\Facades\Log::info('- can_access from DB: ' . ($user->can_access ? 'true' : 'false'));
-
         // Marcar todos los códigos como usados
         \App\Models\VerificationCode::where('email', $request->email)->delete();
 
         // Enviar email de confirmación de acceso después de responder al cliente
         \App\Jobs\SendAccessConfirmationJob::dispatchAfterResponse($request->email, $user->name, $accessToken);
-
-        \Illuminate\Support\Facades\Log::info('Access confirmation job dispatched');
-        \Illuminate\Support\Facades\Log::info('=== SET-PASSWORD ROUTE END ===');
 
         return response()->json([
             'message' => __('Contraseña establecida correctamente. Se envió un email de confirmación a tu correo.'),
@@ -230,19 +208,9 @@ Route::middleware('guest')->withoutMiddleware(\Illuminate\Foundation\Http\Middle
 Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class)->group(function () {
     // Ruta compatible para emails antiguos con /api/confirm-access
     Route::get('/api/confirm-access/{token}', function (\Illuminate\Http\Request $request, string $token) {
-        \Illuminate\Support\Facades\Log::info('Intento de confirmación con token: ' . $token);
-
         $user = \App\Models\User::where('access_token', $token)->first();
 
         if (!$user) {
-            \Illuminate\Support\Facades\Log::warning('Token no encontrado en BD: ' . $token);
-            // Debug: mostrar todos los tokens
-            $allUsers = \App\Models\User::whereNotNull('access_token')->get();
-            \Illuminate\Support\Facades\Log::info('Usuarios con tokens en BD: ' . count($allUsers));
-            foreach ($allUsers as $u) {
-                \Illuminate\Support\Facades\Log::info('Usuario: ' . $u->email . ', Token: ' . substr($u->access_token, 0, 10) . '...');
-            }
-
             return Inertia::render('auth/access-confirmation', [
                 'status' => 'invalid',
                 'message' => __('El enlace de confirmación es inválido o ha expirado.'),
@@ -287,23 +255,60 @@ Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken:
 // --- Rutas Protegidas (Requieren autenticación) ---
 Route::middleware(['auth', 'verified'])->group(function () {
 
+    // =============== RUTAS DE ADMINISTRACIÓN ===============
+    Route::middleware(['admin', 'throttle:60,1'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/farms', [AdminController::class, 'farms'])->name('farms');
+        Route::get('/logs', [AdminController::class, 'logs'])->name('logs');
+
+        // Gestión de usuarios
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::post('/users/{user}/make-super-admin', [AdminController::class, 'makeUserSuperAdmin'])->name('users.make-super-admin');
+        Route::post('/users/{user}/remove-super-admin', [AdminController::class, 'removeSuperAdminFromUser'])->name('users.remove-super-admin');
+
+        // Configuración del super admin
+        Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+        Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+
+        // ✅ RATE LIMITING más estricto para cambios de estado (acción sensible)
+        Route::patch('/farms/{farm}/status', [AdminController::class, 'updateFarmStatus'])
+            ->middleware('throttle:10,1')  // 10 cambios por minuto máximo
+            ->name('farms.update-status');
+
+        // Impersonación de granjas
+        Route::post('/farms/{farm}/impersonate', [AdminController::class, 'impersonateFarm'])
+            ->middleware('throttle:20,1')
+            ->name('farms.impersonate');
+    });
+
+    // Salir de impersonación (sin middleware admin, el usuario ya es el propietario)
+    Route::post('/admin/impersonate/leave', [AdminController::class, 'leaveImpersonation'])
+        ->name('admin.impersonate.leave');
+
     // 1. Dashboard (Centro de Comando de la Granja)
     Route::get('dashboard', function () {
-        $animals = cache()->remember('dashboard.animals', 300, function () {
-            return Animal::select([
-                'id',
-                'uuid',
-                'ear_number',
-                'sex',
-                'breed',
-                'species_id',
-                'birth_date',
-                'birth_weight',
-                'current_weight',
-                'status',
-                'purpose',
-                'cached_health_score'
-            ])
+        // Redirigir super admin a panel admin
+        if (Auth::user()?->is_super_admin) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        $dashboardFarmId = session('farm_id');
+        $animals = cache()->remember('dashboard.animals.' . ($dashboardFarmId ?? 'global'), 300, function () use ($dashboardFarmId) {
+            return Animal::when($dashboardFarmId, fn($q) => $q->where('farm_id', $dashboardFarmId))
+                ->select([
+                    'id',
+                    'uuid',
+                    'ear_number',
+                    'sex',
+                    'breed',
+                    'species_id',
+                    'birth_date',
+                    'birth_weight',
+                    'current_weight',
+                    'status',
+                    'purpose',
+                    'cached_health_score'
+                ])
                 ->with('species')
                 ->withSum('healthRecords', 'cost')
                 ->withSum('feedRecords', 'cost')
@@ -337,6 +342,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         return Inertia::render('dashboard', ['animals' => $animals]);
     })->name('dashboard');
+
+    // ================ FARM MANAGEMENT & SCOPED ROUTES ================
+    require __DIR__ . '/farm-routes.php';
 
     // 1.5 Analytics Module (Gráficos y Estadísticas)
     Route::get('analytics', function () {

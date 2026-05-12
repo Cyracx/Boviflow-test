@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\SendVerificationCodeJob;
+use App\Models\Farm;
 use App\Models\User;
 use App\Models\VerificationCode;
 use Illuminate\Http\Request;
@@ -16,35 +17,82 @@ use Inertia\Inertia;
 class UserController extends Controller
 {
     /**
-     * Mostrar lista de usuarios (solo para admin)
+     * Determina si el usuario actual es admin de granja (owner)
+     */
+    private function getCurrentFarm(): ?Farm
+    {
+        $farmId = session('farm_id');
+        if (!$farmId) return null;
+        $farm = Farm::find($farmId);
+        if (!$farm) return null;
+        return $farm;
+    }
+
+    private function isFarmOwner(?Farm $farm): bool
+    {
+        $user = Auth::user();
+        return $farm && $farm->owner_id === $user->id;
+    }
+
+    /**
+     * Mostrar lista de usuarios
+     * - Super admin: todos los usuarios del sistema
+     * - Farm owner: usuarios de su granja
      */
     public function index()
     {
-        $user = Auth::user();
+        $currentUser = Auth::user();
+        $farm = $this->getCurrentFarm();
+        $isFarmOwner = $this->isFarmOwner($farm);
 
-        if (!$user || $user->role !== 'admin') {
+        if (!$currentUser->is_super_admin && !$isFarmOwner) {
             abort(403, 'No autorizado');
         }
 
-        $users = User::query()
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($user) {
-                return [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'last_name' => $user->last_name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                    'status' => $user->status,
-                    'last_activity_at' => $user->last_activity_at,
-                    'is_online' => $user->isOnline(),
-                    'created_at' => $user->created_at,
-                ];
-            });
+        if ($isFarmOwner && !$currentUser->is_super_admin) {
+            // Farm owner: solo usuarios de la granja
+            $users = $farm->users()
+                ->orderBy('name')
+                ->get()
+                ->map(function ($u) use ($farm) {
+                    return [
+                        'id' => $u->id,
+                        'name' => $u->name,
+                        'last_name' => $u->last_name,
+                        'email' => $u->email,
+                        'role' => $u->pivot->role,
+                        'status' => $u->status ?? 'offline',
+                        'last_activity_at' => $u->last_activity_at,
+                        'is_online' => method_exists($u, 'isOnline') ? $u->isOnline() : false,
+                        'created_at' => $u->created_at,
+                        'is_owner' => $farm->owner_id === $u->id,
+                    ];
+                });
+        } else {
+            // Super admin: todos los usuarios
+            $users = User::query()
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function ($u) {
+                    return [
+                        'id' => $u->id,
+                        'name' => $u->name,
+                        'last_name' => $u->last_name,
+                        'email' => $u->email,
+                        'role' => $u->role,
+                        'status' => $u->status ?? 'offline',
+                        'last_activity_at' => $u->last_activity_at,
+                        'is_online' => method_exists($u, 'isOnline') ? $u->isOnline() : false,
+                        'created_at' => $u->created_at,
+                        'is_owner' => false,
+                    ];
+                });
+        }
 
         return Inertia::render('users/index', [
             'users' => $users,
+            'farmId' => $farm?->id,
+            'isFarmOwner' => $isFarmOwner,
         ]);
     }
 
@@ -54,8 +102,10 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $currentUser = Auth::user();
+        $farm = $this->getCurrentFarm();
+        $isFarmOwner = $this->isFarmOwner($farm);
 
-        if (!$currentUser || ($currentUser->role !== 'admin' && $currentUser->id !== $user->id)) {
+        if (!$currentUser->is_super_admin && !$isFarmOwner && $currentUser->id !== $user->id) {
             abort(403, 'No autorizado');
         }
 
@@ -70,8 +120,10 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $currentUser = Auth::user();
+        $farm = $this->getCurrentFarm();
+        $isFarmOwner = $this->isFarmOwner($farm);
 
-        if (!$currentUser || ($currentUser->role !== 'admin' && $currentUser->id !== $user->id)) {
+        if (!$currentUser->is_super_admin && !$isFarmOwner && $currentUser->id !== $user->id) {
             abort(403, 'No autorizado');
         }
 
@@ -81,7 +133,7 @@ class UserController extends Controller
         ];
 
         // Solo admin puede cambiar el rol
-        if ($currentUser->role === 'admin') {
+        if ($currentUser->is_super_admin) {
             $rules['role'] = 'sometimes|in:admin,user,veterinarian';
         }
 
@@ -107,9 +159,11 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        $user = Auth::user();
+        $currentUser = Auth::user();
+        $farm = $this->getCurrentFarm();
+        $isFarmOwner = $this->isFarmOwner($farm);
 
-        if (!$user || $user->role !== 'admin') {
+        if (!$currentUser->is_super_admin && !$isFarmOwner) {
             abort(403, 'No autorizado');
         }
 
@@ -117,25 +171,36 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'role' => 'required|in:admin,user,veterinarian',
+            'role' => 'required|in:owner,veterinarian,worker',
         ]);
 
-        // Crear usuario sin contraseña (será establecida después)
-        $newUser = User::create([
-            'name' => $validated['name'],
-            'last_name' => $validated['last_name'],
-            'email' => $validated['email'],
-            'role' => $validated['role'],
-            'password' => Hash::make('temporary_' . uniqid()), // Contraseña temporal que no se usa
-        ]);
+        // Crear usuario y código de verificación en una transacción
+        $verificationCode = \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $farm) {
+            // Crear usuario sin contraseña (será establecida después)
+            $newUser = User::create([
+                'name' => $validated['name'],
+                'last_name' => $validated['last_name'],
+                'email' => $validated['email'],
+                'role' => 'user',
+                'password' => Hash::make('temporary_' . uniqid()),
+            ]);
 
-        // Generar código de verificación
-        $verificationCode = VerificationCode::createForEmail($validated['email']);
+            // Si hay granja activa, agregar el usuario a la granja
+            if ($farm) {
+                $farm->users()->attach($newUser->id, [
+                    'role' => $validated['role'],
+                    'invited_at' => now(),
+                ]);
+            }
 
-        // Enviar código de verificación por email después de responder al cliente
+            // Generar código de verificación
+            return VerificationCode::createForEmail($validated['email']);
+        });
+
+        // Enviar código de verificación por email
         SendVerificationCodeJob::dispatchAfterResponse($validated['email'], $validated['name']);
 
-        return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente. Se envió un código de verificación a ' . $validated['email']);
+        return redirect()->route('users.index')->with('success', 'Usuario creado. Se envió un código de verificación a ' . $validated['email']);
     }
 
     /**
@@ -144,20 +209,32 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         $currentUser = Auth::user();
+        $farm = $this->getCurrentFarm();
+        $isFarmOwner = $this->isFarmOwner($farm);
 
-        if (!$currentUser || $currentUser->role !== 'admin') {
+        if (!$currentUser->is_super_admin && !$isFarmOwner) {
             abort(403, 'No autorizado');
         }
 
-        // Prevenir que el usuario elimine su propia cuenta
         if ($user->id === $currentUser->id) {
             throw ValidationException::withMessages([
                 'error' => [__('users.cannot_delete_own_account')],
             ]);
         }
 
-        // Prevenir la eliminación si el usuario está protegido
-        if ($user->protected_from_deletion) {
+        // Farm owner: solo remueve al usuario de la granja (no lo elimina del sistema)
+        if ($isFarmOwner && !$currentUser->is_super_admin) {
+            if ($farm->owner_id === $user->id) {
+                throw ValidationException::withMessages([
+                    'error' => ['No puedes remover al propietario de la granja.'],
+                ]);
+            }
+            $farm->users()->detach($user->id);
+            return redirect()->route('users.index')->with('success', 'Usuario removido de la granja.');
+        }
+
+        // Super admin: elimina la cuenta
+        if ($user->protected_from_deletion ?? false) {
             throw ValidationException::withMessages([
                 'error' => [__('users.user_protected_from_deletion')],
             ]);
@@ -179,23 +256,32 @@ class UserController extends Controller
     public function updateRole(Request $request, User $user)
     {
         $currentUser = Auth::user();
+        $farm = $this->getCurrentFarm();
+        $isFarmOwner = $this->isFarmOwner($farm);
 
-        if (!$currentUser || $currentUser->role !== 'admin') {
+        if (!$currentUser->is_super_admin && !$isFarmOwner) {
             abort(403, 'No autorizado');
         }
 
-        // Prevenir que el usuario cambie su propio rol
         if ($user->id === $currentUser->id) {
             return redirect()->route('users.index')->with('error', 'No puedes cambiar tu propio rol.');
         }
 
         $validated = $request->validate([
-            'role' => 'required|in:admin,user,veterinarian',
+            'role' => 'required|in:owner,veterinarian,worker',
         ]);
 
-        $user->update($validated);
+        // Farm owner: actualiza el rol en la granja (pivot)
+        if ($isFarmOwner && !$currentUser->is_super_admin) {
+            if ($farm->owner_id === $user->id) {
+                return redirect()->route('users.index')->with('error', 'No puedes cambiar el rol del propietario.');
+            }
+            $farm->users()->updateExistingPivot($user->id, ['role' => $validated['role']]);
+        } else {
+            $user->update(['role' => $validated['role']]);
+        }
 
-        return redirect()->route('users.index')->with('success', 'Rol del usuario actualizado exitosamente.');
+        return redirect()->route('users.index')->with('success', 'Rol actualizado exitosamente.');
     }
 
     /**
@@ -204,27 +290,38 @@ class UserController extends Controller
     public function getUsers()
     {
         $currentUser = Auth::user();
+        $farm = $this->getCurrentFarm();
+        $isFarmOwner = $this->isFarmOwner($farm);
 
-        if (!$currentUser || $currentUser->role !== 'admin') {
+        if (!$currentUser->is_super_admin && !$isFarmOwner) {
             return response()->json(['error' => 'No autorizado'], 403);
         }
 
-        $users = User::query()
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($user) {
-                return [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'last_name' => $user->last_name,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                    'status' => $user->status,
-                    'is_online' => $user->isOnline(),
-                    'last_activity_at' => $user->last_activity_at,
-                    'created_at' => $user->created_at,
-                ];
-            });
+        if ($isFarmOwner && !$currentUser->is_super_admin) {
+            $users = $farm->users()->orderBy('name')->get()->map(fn($u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'last_name' => $u->last_name,
+                'email' => $u->email,
+                'role' => $u->pivot->role,
+                'status' => $u->status ?? 'offline',
+                'is_online' => method_exists($u, 'isOnline') ? $u->isOnline() : false,
+                'last_activity_at' => $u->last_activity_at,
+                'created_at' => $u->created_at,
+            ]);
+        } else {
+            $users = User::query()->orderBy('created_at', 'desc')->get()->map(fn($u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'last_name' => $u->last_name,
+                'email' => $u->email,
+                'role' => $u->role,
+                'status' => $u->status ?? 'offline',
+                'is_online' => method_exists($u, 'isOnline') ? $u->isOnline() : false,
+                'last_activity_at' => $u->last_activity_at,
+                'created_at' => $u->created_at,
+            ]);
+        }
 
         return response()->json($users);
     }

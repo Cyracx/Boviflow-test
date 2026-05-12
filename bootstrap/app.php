@@ -6,6 +6,8 @@ use App\Http\Middleware\TrackUserActivity;
 use App\Http\Middleware\ApiJsonResponse;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\EnsureFarmAccessible;
+use App\Http\Middleware\ScopeTenantQueries;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -38,6 +40,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'api.json' => ApiJsonResponse::class,
             'admin' => AdminMiddleware::class,
+            'EnsureFarmAccessible' => EnsureFarmAccessible::class,
+            'ScopeTenantQueries' => ScopeTenantQueries::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

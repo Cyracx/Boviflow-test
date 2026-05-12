@@ -17,17 +17,18 @@ class AnalyticsController extends Controller
     public function getAllAnalytics(): JsonResponse
     {
         try {
-            $cacheKey = 'analytics.all_data';
+            $farmId = session('farm_id');
+            $cacheKey = 'analytics.all_data.' . ($farmId ?? 'global');
 
             // Cache de 5 minutos
-            $data = cache()->remember($cacheKey, 300, function () {
+            $data = cache()->remember($cacheKey, 300, function () use ($farmId) {
                 return [
-                    'dashboard_stats' => $this->getDashboardStatsData(),
-                    'species_distribution' => $this->getSpeciesDistributionData(),
-                    'weight_growth' => $this->getWeightGrowthData(),
-                    'weight_evolution' => $this->getWeightEvolutionData(),
-                    'cost_analysis' => $this->getCostAnalysisData(),
-                    'monthly_expenses' => $this->getMonthlyExpensesData(),
+                    'dashboard_stats' => $this->getDashboardStatsData($farmId),
+                    'species_distribution' => $this->getSpeciesDistributionData($farmId),
+                    'weight_growth' => $this->getWeightGrowthData($farmId),
+                    'weight_evolution' => $this->getWeightEvolutionData($farmId),
+                    'cost_analysis' => $this->getCostAnalysisData($farmId),
+                    'monthly_expenses' => $this->getMonthlyExpensesData($farmId),
                 ];
             });
 
@@ -58,10 +59,11 @@ class AnalyticsController extends Controller
         }
     }
 
-    private function getDashboardStatsData(): array
+    private function getDashboardStatsData(?int $farmId = null): array
     {
         try {
             $animalStats = DB::table('animals')
+                ->when($farmId, fn($q) => $q->where('farm_id', $farmId))
                 ->selectRaw('
                     COUNT(*) as total_animals,
                     SUM(CASE WHEN status = \'active\' THEN 1 ELSE 0 END) as active_animals,
@@ -72,6 +74,9 @@ class AnalyticsController extends Controller
                 ->first();
 
             $costStats = DB::table('health_records')
+                ->when($farmId, fn($q) => $q->whereIn('animal_id', function ($sub) use ($farmId) {
+                    $sub->select('id')->from('animals')->where('farm_id', $farmId);
+                }))
                 ->selectRaw('
                     SUM(cost) as total_health_costs,
                     SUM(CASE WHEN record_date >= NOW() - INTERVAL \'1 month\' THEN cost ELSE 0 END) as last_month_health
@@ -79,6 +84,9 @@ class AnalyticsController extends Controller
                 ->first();
 
             $feedStats = DB::table('feed_records')
+                ->when($farmId, fn($q) => $q->whereIn('animal_id', function ($sub) use ($farmId) {
+                    $sub->select('id')->from('animals')->where('farm_id', $farmId);
+                }))
                 ->selectRaw('
                     SUM(cost) as total_feed_costs,
                     SUM(CASE WHEN record_date >= NOW() - INTERVAL \'1 month\' THEN cost ELSE 0 END) as last_month_feed
@@ -86,8 +94,8 @@ class AnalyticsController extends Controller
                 ->first();
 
             $animalsByStatus = [];
-            foreach (Animal::distinct('status')->pluck('status') as $status) {
-                $count = DB::table('animals')->where('status', $status)->count();
+            foreach (Animal::when($farmId, fn($q) => $q->where('farm_id', $farmId))->distinct('status')->pluck('status') as $status) {
+                $count = DB::table('animals')->when($farmId, fn($q) => $q->where('farm_id', $farmId))->where('status', $status)->count();
                 $animalsByStatus[$status] = (int)$count;
             }
 
@@ -121,11 +129,12 @@ class AnalyticsController extends Controller
         }
     }
 
-    private function getSpeciesDistributionData(): array
+    private function getSpeciesDistributionData(?int $farmId = null): array
     {
         try {
-            return cache()->remember('analytics.species_distribution', 600, function () {
-                return Animal::selectRaw('sex as name, count(*) as value')
+            return cache()->remember('analytics.species_distribution.' . ($farmId ?? 'global'), 600, function () use ($farmId) {
+                return Animal::when($farmId, fn($q) => $q->where('farm_id', $farmId))
+                    ->selectRaw('sex as name, count(*) as value')
                     ->groupBy('sex')
                     ->get()
                     ->map(fn($sexDist) => [
@@ -140,10 +149,10 @@ class AnalyticsController extends Controller
         }
     }
 
-    private function getWeightGrowthData(): array
+    private function getWeightGrowthData(?int $farmId = null): array
     {
         try {
-            return cache()->remember('analytics.weight_growth', 600, function () {
+            return cache()->remember('analytics.weight_growth.' . ($farmId ?? 'global'), 600, function () use ($farmId) {
                 /**
                  * Trackeamiento de pesos en los últimos 30 días
                  * Muestra los 15 animales con pesajes más recientes
@@ -160,6 +169,7 @@ class AnalyticsController extends Controller
                     'birth_weight',
                     'daily_weight_gain'
                 )
+                    ->when($farmId, fn($q) => $q->where('farm_id', $farmId))
                     ->where('status', 'active')
                     ->where('current_weight_date', '>=', $thirtyDaysAgo)
                     ->orderBy('current_weight_date', 'desc')
@@ -191,16 +201,17 @@ class AnalyticsController extends Controller
         }
     }
 
-    private function getWeightEvolutionData(): array
+    private function getWeightEvolutionData(?int $farmId = null): array
     {
         try {
-            return cache()->remember('analytics.weight_evolution', 600, function () {
+            return cache()->remember('analytics.weight_evolution.' . ($farmId ?? 'global'), 600, function () use ($farmId) {
                 /**
                  * Agregación de pesos por etapa de crecimiento
                  * Retorna array con pesos en cada etapa para que el componente
                  * WeightGrowthChart calcule promedios
                  */
-                return Animal::where('status', 'active')
+                return Animal::when($farmId, fn($q) => $q->where('farm_id', $farmId))
+                    ->where('status', 'active')
                     ->select(
                         'birth_weight',
                         'weaning_weight',
@@ -222,16 +233,17 @@ class AnalyticsController extends Controller
         }
     }
 
-    private function getCostAnalysisData(): array
+    private function getCostAnalysisData(?int $farmId = null): array
     {
         try {
-            return cache()->remember('analytics.cost_analysis', 600, function () {
+            return cache()->remember('analytics.cost_analysis.' . ($farmId ?? 'global'), 600, function () use ($farmId) {
                 return Animal::selectRaw('
                     animals.id,
                     animals.ear_number,
                     COALESCE(SUM(CASE WHEN health_records.id IS NOT NULL THEN health_records.cost ELSE 0 END), 0) as health_costs,
                     COALESCE(SUM(CASE WHEN feed_records.id IS NOT NULL THEN feed_records.cost ELSE 0 END), 0) as feed_costs
                 ')
+                    ->when($farmId, fn($q) => $q->where('animals.farm_id', $farmId))
                     ->leftJoin('health_records', 'animals.id', '=', 'health_records.animal_id')
                     ->leftJoin('feed_records', 'animals.id', '=', 'feed_records.animal_id')
                     ->groupBy('animals.id', 'animals.ear_number')
@@ -252,19 +264,25 @@ class AnalyticsController extends Controller
         }
     }
 
-    private function getMonthlyExpensesData(): array
+    private function getMonthlyExpensesData(?int $farmId = null): array
     {
         try {
-            return cache()->remember('analytics.monthly_expenses', 3600, function () {
+            return cache()->remember('analytics.monthly_expenses.' . ($farmId ?? 'global'), 3600, function () use ($farmId) {
                 // Últimos 12 meses de datos en una sola query
                 // Usando date_trunc para PostgreSQL
                 $healthData = HealthRecord::selectRaw("DATE_TRUNC('month', record_date)::date as month, SUM(cost) as total")
+                    ->when($farmId, fn($q) => $q->whereIn('animal_id', function ($sub) use ($farmId) {
+                        $sub->select('id')->from('animals')->where('farm_id', $farmId);
+                    }))
                     ->where('record_date', '>=', now()->subMonths(12))
                     ->groupByRaw("DATE_TRUNC('month', record_date)")
                     ->orderBy('month')
                     ->pluck('total', 'month');
 
                 $feedData = FeedRecord::selectRaw("DATE_TRUNC('month', record_date)::date as month, SUM(cost) as total")
+                    ->when($farmId, fn($q) => $q->whereIn('animal_id', function ($sub) use ($farmId) {
+                        $sub->select('id')->from('animals')->where('farm_id', $farmId);
+                    }))
                     ->where('record_date', '>=', now()->subMonths(12))
                     ->groupByRaw("DATE_TRUNC('month', record_date)")
                     ->orderBy('month')

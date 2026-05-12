@@ -69,7 +69,7 @@ class PDFController extends Controller
                 ->setOption('margin-bottom', 10)
                 ->setOption('margin-left', 10)
                 ->setOption('margin-right', 10)
-                ->setOption('isRemoteEnabled', true)
+                ->setOption('isRemoteEnabled', false)
                 ->setOption('logOutputFile', storage_path('logs/pdf.log'))
                 ->setOption('dpi', 96)
                 ->setOption('defaultFont', 'Helvetica');
@@ -159,7 +159,7 @@ class PDFController extends Controller
                 ->setOption('margin-bottom', 10)
                 ->setOption('margin-left', 10)
                 ->setOption('margin-right', 10)
-                ->setOption('isRemoteEnabled', true)
+                ->setOption('isRemoteEnabled', false)
                 ->setOption('dpi', 96)
                 ->setOption('defaultFont', 'Helvetica');
 
@@ -242,7 +242,7 @@ class PDFController extends Controller
                 ->setOption('margin-bottom', 10)
                 ->setOption('margin-left', 10)
                 ->setOption('margin-right', 10)
-                ->setOption('isRemoteEnabled', true)
+                ->setOption('isRemoteEnabled', false)
                 ->setOption('dpi', 96)
                 ->setOption('defaultFont', 'Helvetica');
 

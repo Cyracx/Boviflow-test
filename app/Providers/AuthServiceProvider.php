@@ -11,6 +11,7 @@ use App\Models\MedicineInventory;
 use App\Models\HealthRecord;
 use App\Models\FeedRecord;
 use App\Models\Animal;
+use App\Models\Farm;
 
 // Policies
 use App\Policies\FoodInventoryPolicy;
@@ -18,6 +19,7 @@ use App\Policies\MedicineInventoryPolicy;
 use App\Policies\HealthRecordPolicy;
 use App\Policies\FeedRecordPolicy;
 use App\Policies\AnimalPolicy;
+use App\Policies\FarmPolicy;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -32,6 +34,7 @@ class AuthServiceProvider extends ServiceProvider
         HealthRecord::class => HealthRecordPolicy::class,
         FeedRecord::class => FeedRecordPolicy::class,
         Animal::class => AnimalPolicy::class,
+        Farm::class => FarmPolicy::class,
     ];
 
     /**

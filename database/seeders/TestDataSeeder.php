@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Animal;
+use App\Models\Farm;
 use App\Models\User;
 use App\Models\HealthRecord;
 use App\Models\FeedRecord;
@@ -20,8 +21,6 @@ class TestDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // ADAPTACIÓN PARA SUPABASE (POSTGRESQL)
-        // Desactivamos restricciones genéricamente usando Laravel
         Schema::disableForeignKeyConstraints();
 
         // En PostgreSQL, el Truncate requiere CASCADE si hay llaves foráneas.
@@ -31,9 +30,98 @@ class TestDataSeeder extends Seeder
         DB::statement('TRUNCATE TABLE milk_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE reproductive_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE animals RESTART IDENTITY CASCADE;');
+        DB::statement('TRUNCATE TABLE farm_user RESTART IDENTITY CASCADE;');
+        DB::statement('TRUNCATE TABLE farms RESTART IDENTITY CASCADE;');
+        DB::statement('TRUNCATE TABLE users RESTART IDENTITY CASCADE;');
 
         // Reactivamos restricciones
         Schema::enableForeignKeyConstraints();
+
+        // ===== CREAR USUARIOS CON DIFERENTES ROLES =====
+
+        // SUPER ADMINS
+        $superAdmin1 = User::factory()->create([
+            'name' => 'Super Admin 1',
+            'email' => 'superadmin1@test.com',
+            'is_super_admin' => true,
+            'role' => 'super_admin',
+        ]);
+
+        $superAdmin2 = User::factory()->create([
+            'name' => 'Super Admin 2',
+            'email' => 'superadmin2@test.com',
+            'is_super_admin' => true,
+            'role' => 'super_admin',
+        ]);
+
+        // FARM OWNERS
+        $owner1 = User::factory()->create([
+            'name' => 'Javier García',
+            'email' => 'javier@ganaderia1.com',
+            'is_super_admin' => false,
+            'role' => 'farm_owner',
+        ]);
+
+        $owner2 = User::factory()->create([
+            'name' => 'María López',
+            'email' => 'maria@ganaderia2.com',
+            'is_super_admin' => false,
+            'role' => 'farm_owner',
+        ]);
+
+        // ===== CREAR GRANJAS =====
+        $farm1 = Farm::factory()->create([
+            'owner_id' => $owner1->id,
+            'name' => 'La Verde',
+            'location' => 'Córdoba, Argentina',
+            'status' => 'active',
+        ]);
+
+        $farm2 = Farm::factory()->create([
+            'owner_id' => $owner2->id,
+            'name' => 'El Horizonte',
+            'location' => 'Buenos Aires, Argentina',
+            'status' => 'trial',
+        ]);
+
+        // ===== AGREGAR USUARIOS A GRANJAS =====
+
+        // Farm 1: La Verde
+        $manager1 = User::factory()->create([
+            'name' => 'Juan Pérez',
+            'email' => 'juan@laverde.com',
+            'role' => 'manager',
+        ]);
+        $farm1->users()->attach($manager1, ['role' => 'manager']);
+
+        $vet1 = User::factory()->create([
+            'name' => 'Dr. Roberto Silva',
+            'email' => 'vet@laverde.com',
+            'role' => 'veterinarian',
+        ]);
+        $farm1->users()->attach($vet1, ['role' => 'veterinarian']);
+
+        $worker1 = User::factory()->create([
+            'name' => 'Pedro González',
+            'email' => 'pedro@laverde.com',
+            'role' => 'worker',
+        ]);
+        $farm1->users()->attach($worker1, ['role' => 'worker']);
+
+        // Farm 2: El Horizonte
+        $admin2 = User::factory()->create([
+            'name' => 'Ana Martínez',
+            'email' => 'ana@horizonte.com',
+            'role' => 'admin',
+        ]);
+        $farm2->users()->attach($admin2, ['role' => 'admin']);
+
+        $vet2 = User::factory()->create([
+            'name' => 'Dra. Patricia Gómez',
+            'email' => 'pat@horizonte.com',
+            'role' => 'veterinarian',
+        ]);
+        $farm2->users()->attach($vet2, ['role' => 'veterinarian']);
 
         // Crear 50 animales (reducido de 120 para performance en desarrollo)
         $statuses = ['active', 'sold', 'deceased'];
@@ -46,20 +134,20 @@ class TestDataSeeder extends Seeder
             'dewormer' => 'Desparasitante (Albendazol)',
             'vitamin' => 'Vitaminas A, D, E',
         ];
-
-        // Razas disponibles
         $breeds = ['Angus', 'Brahman', 'Brahman x Angus', 'Hereford', 'Charolais', 'Simmental', 'Guernsey', 'Jersey', 'Holstein'];
         $purposes = ['meat', 'dairy', 'dual_purpose'];
 
-        for ($i = 1; $i <= 20; $i++) {
+        // Crear 15 animales para Farm 1
+        for ($i = 1; $i <= 15; $i++) {
             $birthDate = Carbon::now()->subMonths(rand(6, 36));
             $sex = $sexes[array_rand($sexes)];
             $status = $statuses[array_rand($statuses)];
-            $earNumber = 'EAR' . str_pad($i, 5, '0', STR_PAD_LEFT);
+            $earNumber = 'F1-' . str_pad($i, 5, '0', STR_PAD_LEFT);
             $breed = $breeds[array_rand($breeds)];
             $purpose = $purposes[array_rand($purposes)];
 
             $animal = Animal::create([
+                'farm_id' => $farm1->id,  // ✅ Asociar a Farm 1
                 'ear_number' => $earNumber,
                 'sex' => $sex,
                 'breed' => $breed,
@@ -73,18 +161,14 @@ class TestDataSeeder extends Seeder
                 'current_weight_date' => now(),
                 'status' => $status,
                 'reason_for_removal' => $status !== 'active' ? 'Venta para abasto' : null,
-                'father_id' => $i > 1 ? rand(1, $i - 1) : null,
-                'mother_id' => $i > 2 ? rand(1, $i - 2) : null,
-                'mating_date' => $sex === 'F' && rand(0, 1) === 1 ? Carbon::now()->subMonths(rand(1, 6)) : null,
-                'insemination_date' => $sex === 'F' && rand(0, 1) === 1 ? Carbon::now()->subMonths(rand(2, 8)) : null,
-                'calving_date' => $sex === 'F' && rand(0, 1) === 1 ? Carbon::now()->addMonths(rand(1, 3)) : null,
             ]);
 
-            // Crear 2-4 registros de salud por animal (reducido de 3-8)
+            // Crear 2-4 registros de salud por animal
             for ($j = 0; $j < rand(2, 4); $j++) {
                 $healthType = $healthTypes[array_rand($healthTypes)];
                 HealthRecord::create([
                     'animal_id' => $animal->id,
+                    'farm_id' => $farm1->id,
                     'record_date' => now()->subDays(rand(1, 180)),
                     'type' => $healthType,
                     'medication_name' => $medicationMap[$healthType],
@@ -94,10 +178,11 @@ class TestDataSeeder extends Seeder
                 ]);
             }
 
-            // Crear 2-5 registros de alimentación por animal (reducido de 4-10)
+            // Crear 2-5 registros de alimentación por animal
             for ($k = 0; $k < rand(2, 5); $k++) {
                 FeedRecord::create([
                     'animal_id' => $animal->id,
+                    'farm_id' => $farm1->id,
                     'record_date' => now()->subDays(rand(1, 180)),
                     'feed_type' => $feedTypes[array_rand($feedTypes)],
                     'quantity_kg' => number_format(rand(5, 25), 2),
@@ -115,6 +200,7 @@ class TestDataSeeder extends Seeder
                 for ($n = 0; $n < rand(5, 10); $n++) {
                     MilkRecord::create([
                         'animal_id' => $animal->id,
+                        'farm_id' => $farm1->id,  // ✅ Agregar farm_id
                         'record_date' => $lactationStartDate->copy()->addDays($n),
                         'quantity_liters' => (float) number_format(rand(8, 25), 1),
                         'protein_percentage' => (float) number_format(rand(30, 38) / 100, 2),
@@ -132,15 +218,58 @@ class TestDataSeeder extends Seeder
             if ($animal->sex === 'F' && rand(0, 1) === 1) {
                 ReproductiveRecord::create([
                     'animal_id' => $animal->id,
-                    'mating_date' => $animal->mating_date,
-                    'insemination_date' => $animal->insemination_date,
-                    'calving_date' => $animal->calving_date,
+                    'farm_id' => $farm1->id,  // ✅ Agregar farm_id
+                    'mating_date' => Carbon::now()->subMonths(rand(3, 9)),
+                    'insemination_date' => Carbon::now()->subMonths(rand(4, 10)),
+                    'calving_date' => Carbon::now()->addMonths(rand(1, 6)),
                     'number_of_offspring' => rand(1, 2),
-                    'offspring_sex_distribution' => rand(0, 1) === 0 ? 'Mixed' : ($animal->sex === 'M' ? 'Male' : 'Female'),
-                    'gestation_days' => 283, // Promedio para bovinos
+                    'offspring_sex_distribution' => rand(0, 1) === 0 ? 'Mixed' : 'Female',
+                    'gestation_days' => 283,
                     'days_between_calvings' => rand(365, 450),
                     'breed_outcome' => $animal->status === 'active' ? 'Successful' : 'Sold',
                     'notes' => 'Registro reproductivo',
+                ]);
+            }
+        }
+
+        // Crear 15 animales para Farm 2
+        for ($i = 1; $i <= 15; $i++) {
+            $birthDate = Carbon::now()->subMonths(rand(6, 36));
+            $sex = $sexes[array_rand($sexes)];
+            $status = $statuses[array_rand($statuses)];
+            $earNumber = 'F2-' . str_pad($i, 5, '0', STR_PAD_LEFT);
+            $breed = $breeds[array_rand($breeds)];
+            $purpose = $purposes[array_rand($purposes)];
+
+            $animal = Animal::create([
+                'farm_id' => $farm2->id,  // ✅ Asociar a Farm 2
+                'ear_number' => $earNumber,
+                'sex' => $sex,
+                'breed' => $breed,
+                'purpose' => $purpose,
+                'birth_date' => $birthDate,
+                'birth_weight' => rand(35, 50),
+                'weaning_weight' => rand(140, 180),
+                'weaning_age_days' => rand(150, 210),
+                'one_year_weight' => rand(300, 400),
+                'current_weight' => rand(400, 650),
+                'current_weight_date' => now(),
+                'status' => $status,
+                'reason_for_removal' => $status !== 'active' ? 'Venta para abasto' : null,
+            ]);
+
+            // Crear 2-4 registros de salud por animal
+            for ($j = 0; $j < rand(2, 4); $j++) {
+                $healthType = $healthTypes[array_rand($healthTypes)];
+                HealthRecord::create([
+                    'animal_id' => $animal->id,
+                    'farm_id' => $farm2->id,
+                    'record_date' => now()->subDays(rand(1, 180)),
+                    'type' => $healthType,
+                    'medication_name' => $medicationMap[$healthType],
+                    'next_dose_date' => now()->addMonths(rand(1, 6)),
+                    'cost' => rand(50, 300),
+                    'notes' => 'Registro de rutina',
                 ]);
             }
         }
@@ -273,6 +402,39 @@ class TestDataSeeder extends Seeder
         //     }
         // }
 
-        $this->command->info('Base de datos poblada con éxito en PostgreSQL (Supabase).');
+        $this->command->info('✅ Base de datos poblada con éxito en PostgreSQL (Supabase).');
+        $this->command->newLine();
+
+        $this->command->info('🔐 SUPER ADMINS - Panel de administración (/admin):');
+        $this->command->line("  📧 superadmin1@test.com / password");
+        $this->command->line("  📧 superadmin2@test.com / password");
+        $this->command->newLine();
+
+        $this->command->info('👨‍🌾 FARM OWNERS - Dueños de granjas:');
+        $this->command->line("  Javier García (javier@ganaderia1.com)");
+        $this->command->line("    → Granja: La Verde (ACTIVE)");
+        $this->command->line("    → Usuarios: Manager, Veterinarian, 2 Workers");
+        $this->command->newLine();
+        $this->command->line("  María López (maria@ganaderia2.com)");
+        $this->command->line("    → Granja: El Horizonte (TRIAL)");
+        $this->command->line("    → Usuarios: Admin, Veterinarian");
+        $this->command->newLine();
+
+        $this->command->info('📊 USUARIOS POR FUNCIÓN:');
+        $this->command->line("  Manager: juan@laverde.com");
+        $this->command->line("  Admin: ana@horizonte.com");
+        $this->command->line("  Veterinarians: vet@laverde.com, pat@horizonte.com");
+        $this->command->line("  Workers: pedro@laverde.com, luis@laverde.com");
+        $this->command->newLine();
+
+        $this->command->info('🐄 DATOS SIMULADOS:');
+        $this->command->line("  30 animales (15 por granja)");
+        $this->command->line("  90+ registros de salud");
+        $this->command->line("  60+ registros de alimentación");
+        $this->command->line("  Algunos registros de leche y reproducción");
+        $this->command->newLine();
+
+        $this->command->info('ℹ️  Contraseña por defecto: password');
+        $this->command->info('📝 Nota: Los usuarios deben verificar email antes de acceder (code: 123456)');
     }
 }

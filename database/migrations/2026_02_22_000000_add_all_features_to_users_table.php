@@ -25,7 +25,7 @@ return new class extends Migration
             $table->string('current_ip')->nullable()->after('last_activity_at');
 
             // Internationalization (from M11)
-            $table->string('locale')->default('en')->after('email_verified_at');
+            $table->string('locale')->default('es')->after('email_verified_at');
 
             // Two-factor authentication (from M4)
             $table->text('two_factor_secret')->nullable()->after('password');

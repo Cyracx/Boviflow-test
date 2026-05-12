@@ -3,47 +3,39 @@
 namespace App\Policies;
 
 use App\Models\FoodInventory;
+use App\Models\Farm;
 use App\Models\User;
 
 class FoodInventoryPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, FoodInventory $foodInventory): bool
     {
-        return $user->id === $foodInventory->user_id || $user->role === 'admin';
+        if ($user->isSuperAdmin()) return true;
+        $farm = Farm::find($foodInventory->farm_id);
+        return $farm && $user->canInFarm('inventory.view', $farm);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return $user->role !== 'guest';
+        return true;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, FoodInventory $foodInventory): bool
     {
-        return $user->id === $foodInventory->user_id || $user->role === 'admin';
+        if ($user->isSuperAdmin()) return true;
+        $farm = Farm::find($foodInventory->farm_id);
+        return $farm && $user->canInFarm('inventory.edit', $farm);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, FoodInventory $foodInventory): bool
     {
-        return $user->id === $foodInventory->user_id || $user->role === 'admin';
+        if ($user->isSuperAdmin()) return true;
+        $farm = Farm::find($foodInventory->farm_id);
+        return $farm && $user->canInFarm('inventory.delete', $farm);
     }
 }

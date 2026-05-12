@@ -32,7 +32,7 @@ export function NavMain({ groups = [] }: { groups: NavGroup[] }) {
     return (
         <>
             {groups.map((group) => (
-                <SidebarGroup key={group.title} className="px-2 py-0">
+                <SidebarGroup key={group.title} className="px-1 py-0">
                     <SidebarMenu>
                         <SidebarMenuItem>
                             <SidebarMenuButton

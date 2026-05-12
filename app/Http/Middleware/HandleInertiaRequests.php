@@ -2,43 +2,24 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Farm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
-     */
     protected $rootView = 'app';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
-    /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
-     *
-     * @return array<string, mixed>
-     */
     public function share(Request $request): array
     {
         $locale = app()->getLocale();
 
-        // Cachea las traducciones por 1 hora
         $translations = Cache::remember(
             "translations.{$locale}",
             3600,
@@ -51,15 +32,66 @@ class HandleInertiaRequests extends Middleware
             }
         );
 
+        // Determinar el rol del usuario en su granja activa
+        $farmRole = null;
+        $activeFarmId = null;
+        $user = $request->user();
+
+        if ($user) {
+            if ($user->is_super_admin && !session('impersonator_id')) {
+                // Super admin puro (sin impersonar): no necesita farmRole
+                $farmRole = 'super_admin';
+            } else {
+                $farmId = session('farm_id');
+
+                if ($farmId) {
+                    $farm = Farm::find($farmId);
+                    if ($farm) {
+                        $activeFarmId = $farm->id;
+                        if ($farm->owner_id === $user->id) {
+                            $farmRole = 'owner';
+                        } else {
+                            $pivot = $farm->users()->where('user_id', $user->id)->first();
+                            $farmRole = $pivot?->pivot?->role;
+                        }
+                    }
+                }
+
+                // Fallback: si no hay farm en sesión, buscar la primera granja del usuario
+                if (!$farmRole) {
+                    $ownedFarm = Farm::where('owner_id', $user->id)->first();
+                    if ($ownedFarm) {
+                        $farmRole = 'owner';
+                        $activeFarmId = $ownedFarm->id;
+                        session(['farm_id' => $ownedFarm->id]);
+                    } else {
+                        $memberFarm = $user->farms()->first();
+                        if ($memberFarm) {
+                            $farmRole = $memberFarm->pivot->role ?? 'worker';
+                            $activeFarmId = $memberFarm->id;
+                            session(['farm_id' => $memberFarm->id]);
+                        }
+                    }
+                }
+            }
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'locale' => $locale,
             'translations' => $translations,
+            'farmRole' => $farmRole,
+            'activeFarmId' => $activeFarmId,
+            'impersonation' => session('impersonator_id') ? [
+                'active' => true,
+                'farm_name' => session('impersonated_farm_name'),
+                'farm_id' => session('impersonated_farm_id'),
+            ] : null,
         ];
     }
 }

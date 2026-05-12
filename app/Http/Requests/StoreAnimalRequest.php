@@ -10,7 +10,12 @@ class StoreAnimalRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() && $this->user()->role === 'admin';
+        $user = $this->user();
+        if (!$user) return false;
+        if ($user->is_super_admin) return true;
+        $farm = \App\Models\Farm::find(session('farm_id'));
+        if (!$farm) return false;
+        return $user->canInFarm('animals.create', $farm);
     }
 
     public function rules(): array

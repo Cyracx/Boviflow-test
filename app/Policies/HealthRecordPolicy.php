@@ -7,47 +7,31 @@ use App\Models\User;
 
 class HealthRecordPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, HealthRecord $healthRecord): bool
     {
-        return $user->id === $healthRecord->animal->user_id ||
-            $user->role === 'admin' ||
-            $user->role === 'veterinarian';
+        if ($user->isSuperAdmin()) return true;
+        return $user->canInFarm('health.view', $healthRecord->animal->farm);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['admin', 'veterinarian', 'user']);
+        return true;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, HealthRecord $healthRecord): bool
     {
-        return $user->id === $healthRecord->animal->user_id ||
-            $user->role === 'admin' ||
-            $user->role === 'veterinarian';
+        if ($user->isSuperAdmin()) return true;
+        return $user->canInFarm('health.edit', $healthRecord->animal->farm);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, HealthRecord $healthRecord): bool
     {
-        return $user->id === $healthRecord->animal->user_id || $user->role === 'admin';
+        if ($user->isSuperAdmin()) return true;
+        return $user->canInFarm('health.delete', $healthRecord->animal->farm);
     }
 }

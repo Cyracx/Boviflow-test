@@ -27,11 +27,12 @@ class AlertService
         AlertLevel $level,
         string $title,
         string $message,
-        string $type = 'general'
+        string $type = 'general',
+        ?int $userId = null
     ): AlertNotification {
         $alert = AlertNotification::create([
             'animal_id' => $animal->id,
-            'user_id' => Auth::id() ?? 1,
+            'user_id' => $userId ?? Auth::id(),
             'level' => $level,
             'title' => $title,
             'message' => $message,

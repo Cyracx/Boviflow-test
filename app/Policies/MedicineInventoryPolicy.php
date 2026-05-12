@@ -3,47 +3,39 @@
 namespace App\Policies;
 
 use App\Models\MedicineInventory;
+use App\Models\Farm;
 use App\Models\User;
 
 class MedicineInventoryPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
     public function view(User $user, MedicineInventory $medicineInventory): bool
     {
-        return $user->id === $medicineInventory->user_id || $user->role === 'admin' || $user->role === 'veterinarian';
+        if ($user->isSuperAdmin()) return true;
+        $farm = Farm::find($medicineInventory->farm_id);
+        return $farm && $user->canInFarm('inventory.view', $farm);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['admin', 'veterinarian', 'user']);
+        return true;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, MedicineInventory $medicineInventory): bool
     {
-        return $user->id === $medicineInventory->user_id || $user->role === 'admin' || $user->role === 'veterinarian';
+        if ($user->isSuperAdmin()) return true;
+        $farm = Farm::find($medicineInventory->farm_id);
+        return $farm && $user->canInFarm('inventory.edit', $farm);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, MedicineInventory $medicineInventory): bool
     {
-        return $user->id === $medicineInventory->user_id || $user->role === 'admin';
+        if ($user->isSuperAdmin()) return true;
+        $farm = Farm::find($medicineInventory->farm_id);
+        return $farm && $user->canInFarm('inventory.delete', $farm);
     }
 }

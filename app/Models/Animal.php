@@ -15,12 +15,14 @@ use App\Helpers\NumberFormatter;
 use App\Traits\FormattedNumbers;
 use App\Traits\AuditableTrait;
 use App\Models\HealthRecord;
+use App\Scopes\TenantScope;
 
 class Animal extends Model
 {
     use HasFactory, FormattedNumbers, SoftDeletes, AuditableTrait;
     protected $fillable = [
         'uuid',
+        'farm_id',
         'species_id',
         'ear_number',
         'sex',
@@ -120,6 +122,12 @@ class Animal extends Model
         return $this->belongsTo(Species::class, 'species_id');
     }
 
+    // Farm relationship
+    public function farm(): BelongsTo
+    {
+        return $this->belongsTo(Farm::class);
+    }
+
     // Genealogical relationships
     public function father(): BelongsTo
     {
@@ -155,6 +163,8 @@ class Animal extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        static::addGlobalScope(new TenantScope());
 
         static::creating(function ($model) {
             if (empty($model->uuid)) {

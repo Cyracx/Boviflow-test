@@ -4,18 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Models\Corral;
 use App\Models\Animal;
+use App\Traits\EnsureUserFarmAccess;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CorralController extends Controller
 {
+    use EnsureUserFarmAccess;
     /**
      * Display a listing of corrals
      */
     public function index(): Response
     {
-        $corrals = Corral::with('animals')
+        // ✅ Obtener farm_id del usuario (usando trait)
+        $farmId = $this->getUserFarmId();
+
+        $corrals = Corral::where('farm_id', $farmId)
+            ->with(['animals'])
             ->get()
             ->map(function ($corral) {
                 return [
@@ -61,9 +67,14 @@ class CorralController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        // Add farm_id from session (required for multi-tenant)
+        if ($farmId = session('farm_id')) {
+            $validated['farm_id'] = $farmId;
+        }
+
         $corral = Corral::create($validated);
 
-        return redirect()->route('corrals.show', $corral)
+        return redirect()->route('farm.corrals.show', ['farm' => session('farm_id'), 'corral' => $corral])
             ->with('message', 'Corral creado exitosamente.');
     }
 

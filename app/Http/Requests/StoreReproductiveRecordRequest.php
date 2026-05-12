@@ -8,7 +8,9 @@ class StoreReproductiveRecordRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+        if (!$user) return false;
+        return $user->role !== 'guest';
     }
 
     public function rules(): array

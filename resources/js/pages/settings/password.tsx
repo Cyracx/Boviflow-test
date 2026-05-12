@@ -10,7 +10,6 @@ import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { useTranslation } from '@/hooks/use-translation';
 import type { BreadcrumbItem } from '@/types';
-import PasswordController from '@/actions/App/Http/Controllers/Settings/PasswordController';
 import { edit } from '@/routes/user-password';
 
 export default function Password() {
@@ -40,7 +39,8 @@ export default function Password() {
                     />
 
                     <Form
-                        {...PasswordController.update.form()}
+                        method="put"
+                        action={edit()}
                         options={{
                             preserveScroll: true,
                         }}
@@ -75,7 +75,9 @@ export default function Password() {
                                         type="password"
                                         className="mt-1 block w-full"
                                         autoComplete="current-password"
-                                        placeholder={t('password.current_password')}
+                                        placeholder={t(
+                                            'password.current_password',
+                                        )}
                                     />
 
                                     <InputError
@@ -112,7 +114,9 @@ export default function Password() {
                                         type="password"
                                         className="mt-1 block w-full"
                                         autoComplete="new-password"
-                                        placeholder={t('password.confirm_password')}
+                                        placeholder={t(
+                                            'password.confirm_password',
+                                        )}
                                     />
 
                                     <InputError

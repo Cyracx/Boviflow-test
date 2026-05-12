@@ -4,15 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Helpers\NumberFormatter;
 use App\Traits\FormattedNumbers;
+use App\Scopes\TenantScope;
 
 class Corral extends Model
 {
     use HasFactory, FormattedNumbers;
 
     protected $fillable = [
+        'farm_id',
         'name',
         'location',
         'description',
@@ -32,6 +35,20 @@ class Corral extends Model
         'available_capacity_formatted',
         'occupancy_percentage_formatted',
     ];
+
+    protected static function boot(): void
+    {
+        parent::boot();
+        static::addGlobalScope(new TenantScope());
+    }
+
+    /**
+     * Get the farm this corral belongs to
+     */
+    public function farm(): BelongsTo
+    {
+        return $this->belongsTo(Farm::class);
+    }
 
     /**
      * Get all animals currently in this corral

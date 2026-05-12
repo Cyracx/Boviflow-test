@@ -15,17 +15,9 @@ import {
     BarChart3,
     Settings,
     AlertTriangle,
+    Fence,
+    Trash2,
 } from 'lucide-react';
-
-function CowIcon({ className }: { className?: string }) {
-    return (
-        <img
-            src="/images/cow.svg"
-            alt=""
-            className={`${className} object-contain dark:invert`}
-        />
-    );
-}
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -43,102 +35,150 @@ import { dashboard } from '@/routes';
 import type { NavGroup } from '@/types';
 import AppLogo from './app-logo';
 
+function CowIcon({ className }: { className?: string }) {
+    return (
+        <img
+            src="/images/cow.svg"
+            alt=""
+            className={`${className} object-contain dark:invert`}
+        />
+    );
+}
+
+type FarmRole = 'owner' | 'veterinarian' | 'worker' | 'super_admin' | null;
+
 const getNavGroups = (
-    isAdmin: boolean,
+    farmRole: FarmRole,
     t: (key: string) => string,
 ): NavGroup[] => {
-    const groups: NavGroup[] = [
-        {
-            title: 'Ganadería',
-            icon: CowIcon,
-            items: [
-                {
-                    title: t('nav.dashboard'),
-                    href: dashboard(),
-                    icon: LayoutGrid,
-                },
-                {
-                    title: t('nav.livestock_inventory'),
-                    href: '/animals',
-                    icon: Beef,
-                },
-                {
-                    title: t('nav.health_records'),
-                    href: '/health-records',
-                    icon: Heart,
-                },
-                {
-                    title: t('nav.feed_tracking'),
-                    href: '/feed-records',
-                    icon: Apple,
-                },
-                {
-                    title: t('nav.reproductive_control'),
-                    href: '/reproductive-control',
-                    icon: Baby,
-                },
-            ],
-        },
-        {
-            title: 'Inventarios',
-            icon: Package,
-            items: [
-                {
-                    title: t('nav.food_inventory') || 'Inventario de Alimento',
-                    href: '/food-inventory',
-                    icon: Package,
-                },
-                {
-                    title:
-                        t('nav.medicine_inventory') ||
-                        'Inventario de Medicinas',
-                    href: '/medicine-inventory',
-                    icon: Pill,
-                },
-            ],
-        },
-        {
-            title: 'Análisis',
-            icon: BarChart3,
-            items: [
-                {
-                    title: t('nav.analytics'),
-                    href: '/analytics',
-                    icon: TrendingUp,
-                },
-                {
-                    title: t('nav.reports'),
-                    href: '/reports',
-                    icon: FileText,
-                },
-                {
-                    title: t('nav.calendar') || 'Calendario',
-                    href: '/calendar',
-                    icon: Calendar,
-                },
-                {
-                    title: t('nav.genealogy') || 'Genealogía',
-                    href: '/genealogy',
-                    icon: Network,
-                },
-            ],
-        },
-    ];
+    const isOwner = farmRole === 'owner' || farmRole === 'super_admin';
+    const isVet = farmRole === 'veterinarian';
+    const isWorker = farmRole === 'worker';
 
-    if (isAdmin) {
+    const ganaderia: NavGroup = {
+        title: 'Ganadería',
+        icon: CowIcon,
+        items: [
+            {
+                title: t('nav.dashboard'),
+                href: dashboard(),
+                icon: LayoutGrid,
+            },
+            {
+                title: t('nav.livestock_inventory'),
+                href: '/animals',
+                icon: Beef,
+            },
+            ...(isOwner || isVet
+                ? [
+                      {
+                          title: t('nav.health_records'),
+                          href: '/health-records',
+                          icon: Heart,
+                      },
+                  ]
+                : []),
+            ...(isOwner || isVet || isWorker
+                ? [
+                      {
+                          title: t('nav.feed_tracking'),
+                          href: '/feed-records',
+                          icon: Apple,
+                      },
+                  ]
+                : []),
+            ...(isOwner || isVet
+                ? [
+                      {
+                          title: t('nav.reproductive_control'),
+                          href: '/reproductive-control',
+                          icon: Baby,
+                      },
+                  ]
+                : []),
+        ],
+    };
+
+    const inventarios: NavGroup = {
+        title: 'Inventarios',
+        icon: Package,
+        items: [
+            {
+                title: t('nav.food_inventory') || 'Inventario de Alimento',
+                href: '/food-inventory',
+                icon: Package,
+            },
+            {
+                title: t('nav.medicine_inventory') || 'Inventario de Medicinas',
+                href: '/medicine-inventory',
+                icon: Pill,
+            },
+        ],
+    };
+
+    const analisis: NavGroup = {
+        title: 'Análisis',
+        icon: BarChart3,
+        items: [
+            {
+                title: t('nav.analytics'),
+                href: '/analytics',
+                icon: TrendingUp,
+            },
+            {
+                title: t('nav.reports'),
+                href: '/reports',
+                icon: FileText,
+            },
+            ...(isOwner || isVet
+                ? [
+                      {
+                          title: t('nav.calendar') || 'Calendario',
+                          href: '/calendar',
+                          icon: Calendar,
+                      },
+                  ]
+                : []),
+            ...(isOwner
+                ? [
+                      {
+                          title: t('nav.genealogy') || 'Genealogía',
+                          href: '/genealogy',
+                          icon: Network,
+                      },
+                  ]
+                : []),
+        ],
+    };
+
+    const groups: NavGroup[] = [ganaderia];
+
+    if (isOwner || isVet) {
+        groups.push(inventarios);
+    }
+
+    groups.push(analisis);
+
+    // Sección de Gestión: solo visible para el admin (owner) de la granja
+    if (isOwner) {
         groups.push({
-            title: 'Administración',
+            title: 'Gestión de Granja',
             icon: Settings,
             items: [
                 {
-                    title: t('nav.user_management'),
+                    title: 'Gestionar Usuarios',
                     href: '/users',
                     icon: Users,
                 },
                 {
-                    title: t('nav.deleted_records'),
+                    title: 'Corrales',
+                    href: '/corrals',
+                    icon: Fence,
+                },
+                {
+                    title: 'Registros Eliminados',
                     href: '/deleted-records',
-                    icon: AlertTriangle,
+                    icon: Trash2,
                 },
             ],
         });
@@ -148,10 +188,13 @@ const getNavGroups = (
 };
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const props = usePage().props as Record<string, unknown>;
+    const auth = props.auth as { user: { is_super_admin?: boolean } };
+    const farmRole = props.farmRole as FarmRole;
     const { t } = useTranslation();
-    const isAdmin = auth.user?.role === 'admin';
-    const navGroups = getNavGroups(isAdmin, t);
+    const role: FarmRole =
+        auth.user?.is_super_admin && !farmRole ? 'super_admin' : farmRole;
+    const navGroups = getNavGroups(role, t);
 
     return (
         <Sidebar collapsible="icon" variant="inset">

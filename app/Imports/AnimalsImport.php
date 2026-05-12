@@ -12,6 +12,12 @@ class AnimalsImport
     protected $imported = 0;
     protected $failed = 0;
     protected $errors = [];
+    protected ?int $farmId;
+
+    public function __construct(?int $farmId = null)
+    {
+        $this->farmId = $farmId;
+    }
 
     /**
      * Import animals from CSV or Excel file
@@ -158,6 +164,11 @@ class AnimalsImport
             }
 
             $animalData = $this->prepareAnimalData($data);
+
+            if ($this->farmId) {
+                $animalData['farm_id'] = $this->farmId;
+            }
+            $animalData['uuid'] = $animalData['uuid'] ?? (string) \Illuminate\Support\Str::uuid();
 
             if (isset($animalData['ear_number'])) {
                 $existing = Animal::where('ear_number', $animalData['ear_number'])->first();
