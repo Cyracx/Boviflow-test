@@ -117,10 +117,10 @@ export default function MonthlyExpensesChart({
         <div className="w-full space-y-6">
             <style>{`
                 #${chartId} text {
-                    fill: ${colors.text} !important;
+                    fill: var(--foreground) !important;
                 }
                 #${chartId} .MuiChartsLegend-label {
-                    fill: ${colors.text} !important;
+                    fill: var(--foreground) !important;
                 }
                 .MuiChartsTooltip-paper {
                     background-color: ${colors.tooltipBg} !important;
@@ -183,10 +183,10 @@ export default function MonthlyExpensesChart({
                     }}
                     sx={{
                         '& .MuiChartsLegend-label': {
-                            fill: colors.text,
+                            fill: 'var(--foreground)',
                         },
                         '& .MuiChartsAxis-tickLabel': {
-                            fill: colors.text,
+                            fill: 'var(--foreground)',
                         },
                     }}
                 />

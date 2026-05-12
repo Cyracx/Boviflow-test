@@ -114,10 +114,10 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
         <div className="w-full">
             <style>{`
                 #${chartId} text {
-                    fill: ${colors.text} !important;
+                    fill: var(--foreground) !important;
                 }
                 #${chartId} .MuiChartsLegend-label {
-                    fill: ${colors.text} !important;
+                    fill: var(--foreground) !important;
                 }
                 .MuiChartsTooltip-paper {
                     background-color: ${colors.tooltipBg} !important;
@@ -152,7 +152,7 @@ export default function SpeciesChart({ preloadedData }: SpeciesChartProps) {
                     }}
                     sx={{
                         '& .MuiChartsLegend-label': {
-                            fill: colors.text,
+                            fill: 'var(--foreground)',
                         },
                     }}
                 />

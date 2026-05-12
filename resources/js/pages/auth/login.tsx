@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import AuthLayout from '@/layouts/auth-layout';
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -57,10 +59,10 @@ export default function Login({ status, canResetPassword }: Props) {
 
     return (
         <AuthLayout
-            title="Welcome Back"
-            description="Enter your email and password to access your account"
+            title={t('auth.welcome_back')}
+            description={t('auth.enter_credentials')}
         >
-            <Head title="Sign In" />
+            <Head title={t('auth.sign_in')} />
 
             {status && (
                 <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
@@ -79,7 +81,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             htmlFor="email"
                             className="text-sm font-semibold"
                         >
-                            Email
+                            {t('auth.email')}
                         </Label>
                         <Input
                             id="email"
@@ -103,7 +105,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 htmlFor="password"
                                 className="text-sm font-semibold"
                             >
-                                Password
+                                {t('auth.password')}
                             </Label>
                             {canResetPassword && (
                                 <TextLink
@@ -111,7 +113,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     className="text-xs text-primary transition-colors hover:text-primary/90"
                                     tabIndex={5}
                                 >
-                                    Forgot your password?
+                                    {t('auth.forgot_password')}
                                 </TextLink>
                             )}
                         </div>
@@ -146,7 +148,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             htmlFor="remember"
                             className="cursor-pointer text-sm font-medium"
                         >
-                            Remember me
+                            {t('auth.remember_me')}
                         </Label>
                     </div>
 
@@ -160,10 +162,12 @@ export default function Login({ status, canResetPassword }: Props) {
                         {processing ? (
                             <>
                                 <Spinner />
-                                <span className="ml-2">Signing in...</span>
+                                <span className="ml-2">
+                                    {t('auth.signing_in')}
+                                </span>
                             </>
                         ) : (
-                            'Sign In'
+                            t('auth.sign_in')
                         )}
                     </Button>
                 </div>
@@ -173,7 +177,7 @@ export default function Login({ status, canResetPassword }: Props) {
             <div className="mb-8 rounded-2xl border border-blue-100 bg-blue-50/50 p-6 dark:border-blue-900 dark:bg-blue-950/20">
                 <div className="mb-5 flex items-center justify-between">
                     <h3 className="text-base font-semibold text-blue-950 dark:text-blue-100">
-                        Credenciales de Demo
+                        {t('auth.demo_credentials')}
                     </h3>
                     <Button
                         type="button"
@@ -182,7 +186,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         className="h-9 gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                     >
                         {processing ? <Spinner /> : null}
-                        Acceder como Demo
+                        {t('auth.access_as_demo')}
                     </Button>
                 </div>
 
@@ -191,7 +195,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     <div className="flex items-center justify-between gap-4">
                         <div>
                             <p className="text-sm font-medium text-blue-900 dark:text-blue-200">
-                                Email
+                                {t('auth.email')}
                             </p>
                             <p className="font-mono text-sm text-blue-800 dark:text-blue-300">
                                 {demoCredentials.email}
@@ -211,7 +215,9 @@ export default function Login({ status, canResetPassword }: Props) {
                             ) : (
                                 <Clipboard className="h-4 w-4" />
                             )}
-                            {copiedField === 'email' ? 'Copiado' : 'Copiar'}
+                            {copiedField === 'email'
+                                ? t('buttons.copied')
+                                : t('buttons.copy')}
                         </Button>
                     </div>
 
@@ -219,7 +225,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     <div className="flex items-center justify-between gap-4">
                         <div>
                             <p className="text-sm font-medium text-blue-900 dark:text-blue-200">
-                                Contraseña
+                                {t('auth.password')}
                             </p>
                             <p className="font-mono text-sm text-blue-800 dark:text-blue-300">
                                 {demoCredentials.password}
@@ -242,7 +248,9 @@ export default function Login({ status, canResetPassword }: Props) {
                             ) : (
                                 <Clipboard className="h-4 w-4" />
                             )}
-                            {copiedField === 'password' ? 'Copiado' : 'Copiar'}
+                            {copiedField === 'password'
+                                ? t('buttons.copied')
+                                : t('buttons.copy')}
                         </Button>
                     </div>
                 </div>

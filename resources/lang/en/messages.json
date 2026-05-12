@@ -18,7 +18,13 @@
         "navigation_menu": "Navigation Menu",
         "inventory": "Inventory",
         "food_inventory": "Food Inventory",
-        "medicine_inventory": "Medicine Inventory"
+        "medicine_inventory": "Medicine Inventory",
+        "deleted_records": "Deleted Records",
+        "administration": "Administration",
+        "manage_users": "Manage Users",
+        "corrals": "Corrals",
+        "group_livestock": "Livestock",
+        "group_analytics": "Analysis"
     },
     "animals": {
         "title": "Livestock Inventory",
@@ -193,6 +199,7 @@
         "close": "Close",
         "download": "Download",
         "copied": "Copied",
+        "copy": "Copy",
         "copy_link": "Copy Link"
     },
     "common": {
@@ -496,7 +503,9 @@
         "two_factor_auth_code": "Authentication code",
         "auth_code_help": "Enter the authentication code provided by your authenticator application.",
         "login_using_recovery_code": "login using a recovery code",
-        "enter_recovery_code": "Enter recovery code"
+        "enter_recovery_code": "Enter recovery code",
+        "demo_credentials": "Demo Credentials",
+        "access_as_demo": "Access as Demo"
     },
     "user_edit": {
         "new_password_optional": "New Password (optional)",
@@ -621,7 +630,14 @@
         "type_hospital": "Hospital",
         "type_weaning": "Weaning",
         "type_fattening": "Fattening",
-        "type_other": "Other"
+        "type_other": "Other",
+        "edit_title": "Edit Corral",
+        "name_label": "Corral Name",
+        "location_label": "Location",
+        "description_label": "Description",
+        "type_label": "Corral Type",
+        "active_label": "Active Corral",
+        "update_success": "Corral updated successfully"
     },
     "pen_movements": {
         "title": "Animal Movements",

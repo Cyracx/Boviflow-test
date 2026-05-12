@@ -38,7 +38,8 @@ export default function Edit({ corral }: Props) {
         <AppLayout breadcrumbs={[{ title: 'Editar Corral', href: '#' }]}>
             <Head title="Editar Corral" />
 
-            <div className="mx-auto max-w-2xl py-8">
+            <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-2xl">
                 <div className="rounded-lg border border-border p-6">
                     <h1 className="mb-8 text-3xl font-bold text-foreground">
                         Editar Corral

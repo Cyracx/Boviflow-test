@@ -56,7 +56,7 @@ const getNavGroups = (
     const isWorker = farmRole === 'worker';
 
     const ganaderia: NavGroup = {
-        title: 'Ganadería',
+        title: t('nav.group_livestock'),
         icon: CowIcon,
         items: [
             {
@@ -100,7 +100,7 @@ const getNavGroups = (
     };
 
     const inventarios: NavGroup = {
-        title: 'Inventarios',
+        title: t('nav.inventory'),
         icon: Package,
         items: [
             {
@@ -117,7 +117,7 @@ const getNavGroups = (
     };
 
     const analisis: NavGroup = {
-        title: 'Análisis',
+        title: t('nav.group_analytics'),
         icon: BarChart3,
         items: [
             {
@@ -162,21 +162,21 @@ const getNavGroups = (
     // Sección de Gestión: solo visible para el admin (owner) de la granja
     if (isOwner) {
         groups.push({
-            title: 'Gestión de Granja',
+            title: t('nav.administration'),
             icon: Settings,
             items: [
                 {
-                    title: 'Gestionar Usuarios',
+                    title: t('nav.manage_users'),
                     href: '/users',
                     icon: Users,
                 },
                 {
-                    title: 'Corrales',
+                    title: t('nav.corrals'),
                     href: '/corrals',
                     icon: Fence,
                 },
                 {
-                    title: 'Registros Eliminados',
+                    title: t('nav.deleted_records'),
                     href: '/deleted-records',
                     icon: Trash2,
                 },

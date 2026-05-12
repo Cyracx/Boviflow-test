@@ -19,7 +19,12 @@
         "inventory": "Inventarios",
         "food_inventory": "Inventario de alimentos",
         "medicine_inventory": "Inventario de medicamentos",
-        "deleted_records": "Registros eliminados"
+        "deleted_records": "Registros eliminados",
+        "administration": "Administración",
+        "manage_users": "Gestionar Usuarios",
+        "corrals": "Corrales",
+        "group_livestock": "Ganadería",
+        "group_analytics": "Análisis"
     },
     "animals": {
         "title": "Inventario de ganado",
@@ -197,6 +202,7 @@
         "close": "Cerrar",
         "download": "Descargar",
         "copied": "Copiado",
+        "copy": "Copiar",
         "copy_link": "Copiar enlace"
     },
     "common": {
@@ -498,6 +504,8 @@
         "verification_link_sent": "Un nuevo enlace de verificación ha sido enviado a la dirección de correo que proporcionaste durante el registro.",
         "resend_verification": "Reenviar correo de verificación",
         "logout": "Cerrar Sesión",
+        "demo_credentials": "Credenciales de Demo",
+        "access_as_demo": "Acceder como Demo",
         "two_factor_recovery_code": "Código de recuperación",
         "recovery_code_help": "Por favor confirma el acceso a tu cuenta ingresando uno de tus códigos de recuperación de emergencia.",
         "login_using_auth_code": "iniciar sesión usando un código de autenticación",
@@ -646,7 +654,14 @@
         "type_hospital": "Hospital",
         "type_weaning": "Destete",
         "type_fattening": "Engorde",
-        "type_other": "Otro"
+        "type_other": "Otro",
+        "edit_title": "Editar Corral",
+        "name_label": "Nombre del Corral",
+        "location_label": "Ubicación",
+        "description_label": "Descripción",
+        "type_label": "Tipo de Corral",
+        "active_label": "Corral activo",
+        "update_success": "Corral actualizado correctamente"
     },
     "pen_movements": {
         "title": "Movimiento de animales",

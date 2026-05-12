@@ -153,7 +153,7 @@ export default function WeightGrowthChart({
         <div className="w-full space-y-6">
             <style>{`
                 #${chartId} text {
-                    fill: ${colors.text} !important;
+                    fill: var(--foreground) !important;
                 }
                 .MuiChartsTooltip-paper {
                     background-color: ${colors.tooltipBg} !important;
@@ -185,7 +185,7 @@ export default function WeightGrowthChart({
                     }}
                     sx={{
                         '& .MuiChartsAxis-tickLabel': {
-                            fill: colors.text,
+                            fill: 'var(--foreground)',
                         },
                         '& .MuiChartsLegend-root': {
                             display: 'none',

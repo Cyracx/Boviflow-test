@@ -98,10 +98,10 @@ export default function CostAnalysisChart({
         <div className="w-full">
             <style>{`
                 #${chartId} text {
-                    fill: ${colors.text} !important;
+                    fill: var(--foreground) !important;
                 }
                 #${chartId} .MuiChartsLegend-label {
-                    fill: ${colors.text} !important;
+                    fill: var(--foreground) !important;
                 }
                 .MuiChartsTooltip-paper {
                     background-color: ${colors.tooltipBg} !important;
@@ -134,10 +134,10 @@ export default function CostAnalysisChart({
                     margin={{ top: 10, right: 20, left: 50, bottom: 80 }}
                     sx={{
                         '& .MuiChartsLegend-label': {
-                            fill: colors.text,
+                            fill: 'var(--foreground)',
                         },
                         '& .MuiChartsAxis-tickLabel': {
-                            fill: colors.text,
+                            fill: 'var(--foreground)',
                         },
                     }}
                 />
