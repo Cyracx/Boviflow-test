@@ -51,15 +51,15 @@ interface Props {
     corral: Corral;
 }
 
-const getTypeLabel = (type: string): string => {
+const getTypeLabel = (type: string, t: (key: string) => string): string => {
     const labels: Record<string, string> = {
-        breeding: 'Cría',
-        grazing: 'Pastoreo',
-        quarantine: 'Cuarentena',
-        hospital: 'Hospital',
-        weaning: 'Destete',
-        fattening: 'Engorde',
-        other: 'Otro',
+        breeding: t('corrals.type_breeding'),
+        grazing: t('corrals.type_grazing'),
+        quarantine: t('corrals.type_quarantine'),
+        hospital: t('corrals.type_hospital'),
+        weaning: t('corrals.type_weaning'),
+        fattening: t('corrals.type_fattening'),
+        other: t('corrals.type_other'),
     };
     return labels[type] || type;
 };
@@ -124,7 +124,7 @@ export default function Show({ corral }: Props) {
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Corrales', href: route('corrals.index') },
+                { title: t('nav.corrals'), href: route('corrals.index') },
                 { title: corral.name, href: '#' },
             ]}
         >
@@ -160,31 +160,34 @@ export default function Show({ corral }: Props) {
                     {/* Información General */}
                     <Card className="p-6">
                         <h3 className="mb-4 text-sm font-semibold text-muted-foreground uppercase">
-                            Información General
+                            {t('corrals.general_info')}
                         </h3>
                         <div className="space-y-4">
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    Tipo
+                                    {t('corrals.type_label')}
                                 </p>
                                 <Badge className={getTypeColor(corral.type)}>
-                                    {getTypeLabel(corral.type)}
+                                    {getTypeLabel(corral.type, t)}
                                 </Badge>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    Estado
+                                    {t('common.status')}
                                 </p>
                                 <p className="text-sm font-semibold">
-                                    {corral.is_active ? 'Activo' : 'Inactivo'}
+                                    {corral.is_active
+                                        ? t('corrals.status_active')
+                                        : t('corrals.status_inactive')}
                                 </p>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    Descripción
+                                    {t('corrals.description_label')}
                                 </p>
                                 <p className="text-sm">
-                                    {corral.description || 'Sin descripción'}
+                                    {corral.description ||
+                                        t('corrals.no_description')}
                                 </p>
                             </div>
                         </div>
@@ -193,23 +196,23 @@ export default function Show({ corral }: Props) {
                     {/* Capacidad */}
                     <Card className="p-6">
                         <h3 className="mb-4 text-sm font-semibold text-muted-foreground uppercase">
-                            Capacidad
+                            {t('corrals.capacity_label')}
                         </h3>
                         <div className="space-y-4">
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    Capacidad Total
+                                    {t('corrals.total_capacity')}
                                 </p>
                                 <p className="text-2xl font-bold text-foreground">
                                     {corral.capacity}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    animales
+                                    {t('corrals.animals_label')}
                                 </p>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    Disponible
+                                    {t('corrals.available_label')}
                                 </p>
                                 <p
                                     className={`text-lg font-bold ${corral.is_full ? 'text-red-600' : 'text-green-600'}`}
@@ -223,23 +226,23 @@ export default function Show({ corral }: Props) {
                     {/* Ocupación */}
                     <Card className="p-6">
                         <h3 className="mb-4 text-sm font-semibold text-muted-foreground uppercase">
-                            Ocupación
+                            {t('corrals.occupancy_label')}
                         </h3>
                         <div className="space-y-4">
                             <div>
                                 <p className="text-sm text-muted-foreground">
-                                    Ocupados
+                                    {t('corrals.occupied_label')}
                                 </p>
                                 <p className="text-2xl font-bold text-foreground">
                                     {corral.current_occupancy}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    de {corral.capacity}
+                                    {t('animals.of')} {corral.capacity}
                                 </p>
                             </div>
                             <div>
                                 <p className="mb-2 text-sm text-muted-foreground">
-                                    Porcentaje
+                                    {t('corrals.percentage_label')}
                                 </p>
                                 <div className="h-2 w-full rounded-full bg-gray-200">
                                     <div
@@ -264,14 +267,15 @@ export default function Show({ corral }: Props) {
                 {/* Animales en el Corral */}
                 <Card className="p-6">
                     <h2 className="mb-6 text-xl font-bold text-foreground">
-                        Animales en el Corral ({corral.animals.length})
+                        {t('corrals.animals_in_corral')} (
+                        {corral.animals.length})
                     </h2>
 
                     {corral.animals.length === 0 ? (
                         <div className="py-12 text-center">
                             <AlertCircle className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
                             <p className="text-muted-foreground">
-                                No hay animales en este corral
+                                {t('corrals.no_animals')}
                             </p>
                         </div>
                     ) : (
@@ -283,19 +287,19 @@ export default function Show({ corral }: Props) {
                                             {t('animals.arete')}
                                         </th>
                                         <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                                            Sexo
+                                            {t('animals.sex')}
                                         </th>
                                         <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                                            Edad
+                                            {t('animals.age')}
                                         </th>
                                         <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                                            Peso (kg)
+                                            {t('corrals.weight_kg')}
                                         </th>
                                         <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                                            Estado
+                                            {t('common.status')}
                                         </th>
                                         <th className="px-4 py-3 text-left font-semibold text-muted-foreground">
-                                            Acciones
+                                            {t('common.actions')}
                                         </th>
                                     </tr>
                                 </thead>
@@ -319,8 +323,8 @@ export default function Show({ corral }: Props) {
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {animal.sex === 'M'
-                                                        ? 'Macho'
-                                                        : 'Hembra'}
+                                                        ? t('animals.male')
+                                                        : t('animals.female')}
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {animal.formatted_age}
@@ -333,7 +337,10 @@ export default function Show({ corral }: Props) {
                                                     <Badge
                                                         className={`${statusBadge.bg} ${statusBadge.text}`}
                                                     >
-                                                        {animal.status}
+                                                        {t(
+                                                            'animals.' +
+                                                                animal.status,
+                                                        )}
                                                     </Badge>
                                                 </td>
                                                 <td className="px-4 py-3">

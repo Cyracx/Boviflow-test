@@ -661,7 +661,22 @@
         "description_label": "Descripción",
         "type_label": "Tipo de Corral",
         "active_label": "Corral activo",
-        "update_success": "Corral actualizado correctamente"
+        "update_success": "Corral actualizado correctamente",
+        "general_info": "Información General",
+        "total_capacity": "Capacidad Total",
+        "available_label": "Disponible",
+        "occupied_label": "Ocupados",
+        "percentage_label": "Porcentaje",
+        "animals_in_corral": "Animales en el Corral",
+        "no_animals": "No hay animales en este corral",
+        "status_active": "Activo",
+        "status_inactive": "Inactivo",
+        "no_description": "Sin descripción",
+        "create_title": "Nuevo Corral",
+        "create_description": "Completa los datos para agregar un nuevo corral",
+        "creating": "Creando...",
+        "create_success": "Corral creado correctamente",
+        "weight_kg": "Peso (kg)"
     },
     "pen_movements": {
         "title": "Movimiento de animales",

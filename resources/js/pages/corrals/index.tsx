@@ -81,6 +81,19 @@ export default function CorralsIndex({ corrals }: Props) {
     });
     const [editErrors, setEditErrors] = useState<Record<string, string>>({});
     const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
+    const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const [createForm, setCreateForm] = useState({
+        name: '',
+        location: '',
+        description: '',
+        capacity: '',
+        type: 'grazing',
+        is_active: true,
+    });
+    const [createErrors, setCreateErrors] = useState<Record<string, string>>(
+        {},
+    );
+    const [isSubmittingCreate, setIsSubmittingCreate] = useState(false);
 
     const handleEditOpen = (corral: Corral) => {
         setEditingCorral(corral);
@@ -118,6 +131,34 @@ export default function CorralsIndex({ corrals }: Props) {
                 });
             },
             onFinish: () => setIsSubmittingEdit(false),
+        });
+    };
+
+    const handleCreateSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSubmittingCreate(true);
+        setCreateErrors({});
+        router.post(route('corrals.store'), createForm, {
+            onSuccess: () => {
+                setIsCreateOpen(false);
+                setCreateForm({
+                    name: '',
+                    location: '',
+                    description: '',
+                    capacity: '',
+                    type: 'grazing',
+                    is_active: true,
+                });
+                toast({
+                    title: t('common.success'),
+                    description: t('corrals.create_success'),
+                });
+            },
+            onError: (errors) => {
+                setCreateErrors(errors as Record<string, string>);
+                toast({ title: t('common.error'), variant: 'destructive' });
+            },
+            onFinish: () => setIsSubmittingCreate(false),
         });
     };
 
@@ -159,12 +200,13 @@ export default function CorralsIndex({ corrals }: Props) {
                                 : t('corrals.corral_plural')}
                         </p>
                     </div>
-                    <Link href={route('corrals.create')}>
-                        <Button className="flex items-center gap-2">
-                            <Plus className="h-4 w-4" />
-                            {t('corrals.create_button')}
-                        </Button>
-                    </Link>
+                    <Button
+                        className="flex items-center gap-2"
+                        onClick={() => setIsCreateOpen(true)}
+                    >
+                        <Plus className="h-4 w-4" />
+                        {t('corrals.create_button')}
+                    </Button>
                 </div>
 
                 {corrals.length === 0 ? (
@@ -176,9 +218,9 @@ export default function CorralsIndex({ corrals }: Props) {
                         <p className="mb-6 text-muted-foreground">
                             {t('corrals.no_corrals_message')}
                         </p>
-                        <Link href={route('corrals.create')}>
-                            <Button>{t('corrals.create_button')}</Button>
-                        </Link>
+                        <Button onClick={() => setIsCreateOpen(true)}>
+                            {t('corrals.create_button')}
+                        </Button>
                     </Card>
                 ) : (
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -493,6 +535,191 @@ export default function CorralsIndex({ corrals }: Props) {
                                     {isSubmittingEdit
                                         ? t('common.loading')
                                         : t('common.save')}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+
+                {/* Create Corral Dialog */}
+                <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                    <DialogContent className="max-w-lg">
+                        <DialogHeader>
+                            <DialogTitle>
+                                {t('corrals.create_title')}
+                            </DialogTitle>
+                            <DialogDescription>
+                                {t('corrals.create_description')}
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form
+                            onSubmit={handleCreateSubmit}
+                            className="space-y-4"
+                        >
+                            <div className="space-y-2">
+                                <Label htmlFor="create-name">
+                                    {t('corrals.name_label')}
+                                </Label>
+                                <Input
+                                    id="create-name"
+                                    value={createForm.name}
+                                    onChange={(e) =>
+                                        setCreateForm({
+                                            ...createForm,
+                                            name: e.target.value,
+                                        })
+                                    }
+                                    required
+                                />
+                                {createErrors.name && (
+                                    <InputError message={createErrors.name} />
+                                )}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="create-location">
+                                    {t('corrals.location_label')}
+                                </Label>
+                                <Input
+                                    id="create-location"
+                                    value={createForm.location}
+                                    onChange={(e) =>
+                                        setCreateForm({
+                                            ...createForm,
+                                            location: e.target.value,
+                                        })
+                                    }
+                                />
+                                {createErrors.location && (
+                                    <InputError
+                                        message={createErrors.location}
+                                    />
+                                )}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="create-description">
+                                    {t('corrals.description_label')}
+                                </Label>
+                                <textarea
+                                    id="create-description"
+                                    className="block w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+                                    rows={3}
+                                    value={createForm.description}
+                                    onChange={(e) =>
+                                        setCreateForm({
+                                            ...createForm,
+                                            description: e.target.value,
+                                        })
+                                    }
+                                />
+                                {createErrors.description && (
+                                    <InputError
+                                        message={createErrors.description}
+                                    />
+                                )}
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="create-capacity">
+                                        {t('corrals.capacity_label')}
+                                    </Label>
+                                    <Input
+                                        id="create-capacity"
+                                        type="number"
+                                        min="1"
+                                        value={createForm.capacity}
+                                        onChange={(e) =>
+                                            setCreateForm({
+                                                ...createForm,
+                                                capacity: e.target.value,
+                                            })
+                                        }
+                                        required
+                                    />
+                                    {createErrors.capacity && (
+                                        <InputError
+                                            message={createErrors.capacity}
+                                        />
+                                    )}
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="create-type">
+                                        {t('corrals.type_label')}
+                                    </Label>
+                                    <select
+                                        id="create-type"
+                                        className="block w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+                                        value={createForm.type}
+                                        onChange={(e) =>
+                                            setCreateForm({
+                                                ...createForm,
+                                                type: e.target.value,
+                                            })
+                                        }
+                                    >
+                                        <option value="breeding">
+                                            {t('corrals.type_breeding')}
+                                        </option>
+                                        <option value="grazing">
+                                            {t('corrals.type_grazing')}
+                                        </option>
+                                        <option value="quarantine">
+                                            {t('corrals.type_quarantine')}
+                                        </option>
+                                        <option value="hospital">
+                                            {t('corrals.type_hospital')}
+                                        </option>
+                                        <option value="weaning">
+                                            {t('corrals.type_weaning')}
+                                        </option>
+                                        <option value="fattening">
+                                            {t('corrals.type_fattening')}
+                                        </option>
+                                        <option value="other">
+                                            {t('corrals.type_other')}
+                                        </option>
+                                    </select>
+                                    {createErrors.type && (
+                                        <InputError
+                                            message={createErrors.type}
+                                        />
+                                    )}
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <input
+                                    id="create-is_active"
+                                    type="checkbox"
+                                    checked={createForm.is_active}
+                                    onChange={(e) =>
+                                        setCreateForm({
+                                            ...createForm,
+                                            is_active: e.target.checked,
+                                        })
+                                    }
+                                    className="rounded border-border"
+                                />
+                                <Label
+                                    htmlFor="create-is_active"
+                                    className="cursor-pointer"
+                                >
+                                    {t('corrals.active_label')}
+                                </Label>
+                            </div>
+                            <DialogFooter>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setIsCreateOpen(false)}
+                                >
+                                    {t('common.cancel')}
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={isSubmittingCreate}
+                                >
+                                    {isSubmittingCreate
+                                        ? t('corrals.creating')
+                                        : t('corrals.create_button')}
                                 </Button>
                             </DialogFooter>
                         </form>

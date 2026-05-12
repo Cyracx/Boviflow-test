@@ -101,6 +101,7 @@ class CorralController extends Controller
                 'animals' => $corral->animals->map(function ($animal) {
                     return [
                         'id' => $animal->id,
+                        'uuid' => $animal->uuid,
                         'ear_number' => $animal->ear_number,
                         'sex' => $animal->sex,
                         'birth_date' => $animal->birth_date,
