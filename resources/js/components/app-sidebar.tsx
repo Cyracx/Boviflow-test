@@ -14,7 +14,6 @@ import {
     Pill,
     BarChart3,
     Settings,
-    AlertTriangle,
     Fence,
     Trash2,
 } from 'lucide-react';

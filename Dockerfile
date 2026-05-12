@@ -31,7 +31,7 @@ RUN npm install --prefer-offline --no-audit
 
 COPY --from=php-builder /app .
 
-RUN NODE_OPTIONS="--max-old-space-size=1024 --no-warnings" npm run build
+RUN NODE_OPTIONS="--max-old-space-size=4096 --no-warnings" npm run build
 
 FROM php:8.4-apache-bookworm
 
