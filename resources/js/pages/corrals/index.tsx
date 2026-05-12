@@ -66,7 +66,7 @@ const getTypeColor = (type: string): string => {
 
 export default function CorralsIndex({ corrals }: Props) {
     const { t } = useTranslation();
-    const { toast } = useToast();
+    const { addToast } = useToast();
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [editingCorral, setEditingCorral] = useState<Corral | null>(null);
@@ -118,17 +118,14 @@ export default function CorralsIndex({ corrals }: Props) {
             onSuccess: () => {
                 setIsEditOpen(false);
                 setEditingCorral(null);
-                toast({
-                    title: t('common.success'),
-                    description: t('corrals.update_success'),
+                addToast({
+                    message: t('corrals.update_success'),
+                    type: 'success',
                 });
             },
             onError: (errors) => {
                 setEditErrors(errors as Record<string, string>);
-                toast({
-                    title: t('common.error'),
-                    variant: 'destructive',
-                });
+                addToast({ message: t('common.error'), type: 'error' });
             },
             onFinish: () => setIsSubmittingEdit(false),
         });
@@ -149,14 +146,14 @@ export default function CorralsIndex({ corrals }: Props) {
                     type: 'grazing',
                     is_active: true,
                 });
-                toast({
-                    title: t('common.success'),
-                    description: t('corrals.create_success'),
+                addToast({
+                    message: t('corrals.create_success'),
+                    type: 'success',
                 });
             },
             onError: (errors) => {
                 setCreateErrors(errors as Record<string, string>);
-                toast({ title: t('common.error'), variant: 'destructive' });
+                addToast({ message: t('common.error'), type: 'error' });
             },
             onFinish: () => setIsSubmittingCreate(false),
         });
@@ -166,17 +163,16 @@ export default function CorralsIndex({ corrals }: Props) {
         setIsDeleting(true);
         router.delete(route('corrals.destroy', id), {
             onSuccess: () => {
-                toast({
-                    title: t('common.success'),
-                    description: t('corrals.delete_success'),
+                addToast({
+                    message: t('corrals.delete_success'),
+                    type: 'success',
                 });
                 setDeleteId(null);
             },
             onError: (error) => {
-                toast({
-                    title: t('common.error'),
-                    description: error.error || t('corrals.delete_error'),
-                    variant: 'destructive',
+                addToast({
+                    message: error.error || t('corrals.delete_error'),
+                    type: 'error',
                 });
             },
             onFinish: () => setIsDeleting(false),

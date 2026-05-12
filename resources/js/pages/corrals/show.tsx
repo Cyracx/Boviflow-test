@@ -88,7 +88,7 @@ const getStatusBadge = (status: string) => {
 
 export default function Show({ corral }: Props) {
     const { t } = useTranslation();
-    const { toast } = useToast();
+    const { addToast } = useToast();
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [editForm, setEditForm] = useState({
         name: corral.name,
@@ -108,14 +108,14 @@ export default function Show({ corral }: Props) {
         router.put(route('corrals.update', corral.id), editForm, {
             onSuccess: () => {
                 setIsEditOpen(false);
-                toast({
-                    title: t('common.success'),
-                    description: t('corrals.update_success'),
+                addToast({
+                    message: t('corrals.update_success'),
+                    type: 'success',
                 });
             },
             onError: (errors) => {
                 setEditErrors(errors as Record<string, string>);
-                toast({ title: t('common.error'), variant: 'destructive' });
+                addToast({ message: t('common.error'), type: 'error' });
             },
             onFinish: () => setIsSubmitting(false),
         });
