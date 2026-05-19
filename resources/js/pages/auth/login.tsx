@@ -179,15 +179,6 @@ export default function Login({ status, canResetPassword }: Props) {
                     <h3 className="text-base font-semibold text-blue-950 dark:text-blue-100">
                         {t('auth.demo_credentials')}
                     </h3>
-                    <Button
-                        type="button"
-                        onClick={loginAsDemo}
-                        disabled={processing}
-                        className="h-9 gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-                    >
-                        {processing ? <Spinner /> : null}
-                        {t('auth.access_as_demo')}
-                    </Button>
                 </div>
 
                 <div className="space-y-4">
