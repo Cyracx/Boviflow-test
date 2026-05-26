@@ -171,7 +171,10 @@ export default function CorralsIndex({ corrals }: Props) {
             },
             onError: (error) => {
                 addToast({
-                    message: error.error || t('corrals.delete_error'),
+                    message:
+                        error.corral ||
+                        Object.values(error)[0] ||
+                        t('corrals.delete_error'),
                     type: 'error',
                 });
             },

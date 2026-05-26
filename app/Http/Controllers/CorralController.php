@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Corral;
 use App\Models\Animal;
 use App\Traits\EnsureUserFarmAccess;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,8 +60,14 @@ class CorralController extends Controller
      */
     public function store(Request $request)
     {
+        $farmId = $this->getUserFarmId();
+
         $validated = $request->validate([
-            'name' => 'required|string|unique:corrals',
+            'name' => [
+                'required',
+                'string',
+                Rule::unique('corrals', 'name')->where(fn ($query) => $query->where('farm_id', $farmId)),
+            ],
             'location' => 'nullable|string',
             'description' => 'nullable|string',
             'capacity' => 'required|integer|min:1',
@@ -67,14 +75,11 @@ class CorralController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        // Add farm_id from session (required for multi-tenant)
-        if ($farmId = session('farm_id')) {
-            $validated['farm_id'] = $farmId;
-        }
+        $validated['farm_id'] = $farmId;
 
-        $corral = Corral::create($validated);
+        Corral::create($validated);
 
-        return redirect()->route('farm.corrals.show', ['farm' => session('farm_id'), 'corral' => $corral])
+        return redirect()->route('corrals.index')
             ->with('message', 'Corral creado exitosamente.');
     }
 
@@ -83,6 +88,8 @@ class CorralController extends Controller
      */
     public function show(Corral $corral): Response
     {
+        $this->ensureResourceBelongsToUserFarm($corral);
+
         $corral->load('animals');
 
         return Inertia::render('corrals/show', [
@@ -121,6 +128,8 @@ class CorralController extends Controller
      */
     public function edit(Corral $corral): Response
     {
+        $this->ensureResourceBelongsToUserFarm($corral);
+
         return Inertia::render('corrals/edit', [
             'corral' => [
                 'id' => $corral->id,
@@ -139,8 +148,17 @@ class CorralController extends Controller
      */
     public function update(Request $request, Corral $corral)
     {
+        $this->ensureResourceBelongsToUserFarm($corral);
+        $farmId = $this->getUserFarmId();
+
         $validated = $request->validate([
-            'name' => 'required|string|unique:corrals,name,' . $corral->id,
+            'name' => [
+                'required',
+                'string',
+                Rule::unique('corrals', 'name')
+                    ->where(fn ($query) => $query->where('farm_id', $farmId))
+                    ->ignore($corral->id),
+            ],
             'location' => 'nullable|string',
             'description' => 'nullable|string',
             'capacity' => 'required|integer|min:1',
@@ -159,12 +177,28 @@ class CorralController extends Controller
      */
     public function destroy(Corral $corral)
     {
+        $this->ensureResourceBelongsToUserFarm($corral);
+
         // Check if corral has animals
         if ($corral->animals()->count() > 0) {
-            return back()->with('error', 'No se puede eliminar un corral con animales. Mueve los animales primero.');
+            return back()->withErrors([
+                'corral' => 'No se puede eliminar un corral con animales. Mueve los animales primero.',
+            ]);
         }
 
-        $corral->delete();
+        if ($corral->penMovements()->count() > 0) {
+            return back()->withErrors([
+                'corral' => 'No se puede eliminar un corral con historial de movimientos.',
+            ]);
+        }
+
+        try {
+            $corral->delete();
+        } catch (QueryException) {
+            return back()->withErrors([
+                'corral' => 'No se pudo eliminar el corral porque tiene registros relacionados.',
+            ]);
+        }
 
         return redirect()->route('corrals.index')
             ->with('message', 'Corral eliminado exitosamente.');
@@ -175,6 +209,8 @@ class CorralController extends Controller
      */
     public function getCurrentAnimals(Corral $corral)
     {
+        $this->ensureResourceBelongsToUserFarm($corral);
+
         $animals = $corral->animals()->get();
 
         return response()->json($animals);
