@@ -1,7 +1,5 @@
-/**
- * Formatea números usando punto como separador de miles y coma como separador decimal
- * Ejemplo: 1234567.89 → "1.234.567,89"
- */
+
+
 export function formatNumber(
     value: number | string,
     decimals: number = 2,
@@ -16,10 +14,8 @@ export function formatNumber(
     }).format(num);
 }
 
-/**
- * Formatea moneda con símbolo ($)
- * Ejemplo: 1234.56 → "$1.234,56"
- */
+
+
 export function formatCurrency(
     value: number | string,
     decimals: number = 2,
@@ -36,10 +32,8 @@ export function formatCurrency(
     }).format(num);
 }
 
-/**
- * Formatea peso/kg con unidad
- * Ejemplo: 250.5 → "250,50 kg"
- */
+
+
 export function formatWeight(
     value: number | string,
     unit: string = 'kg',
@@ -48,9 +42,8 @@ export function formatWeight(
     return `${formatted} ${unit}`;
 }
 
-/**
- * Formatea para tooltip de gráficos
- */
+
+
 export function formatTooltipValue(
     value: any,
     type: 'currency' | 'number' | 'weight' = 'number',

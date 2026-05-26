@@ -18,27 +18,25 @@ use Illuminate\Support\Facades\Session;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
+
+
     public function register(): void
     {
-        //
+
     }
 
-    /**
-     * Bootstrap any application services.
-     */
+
+
     public function boot(): void
     {
         if (config('app.env') === 'production') {
             URL::forceScheme('https');
         }
 
-        // Registrar namespace para vistas de email
+
         View::addNamespace('mail', resource_path('views/mail'));
 
-        // Validar acceso de usuario al autenticarse
+
         Event::listen(Authenticated::class, function (Authenticated $event) {
             if ($event->user && !$event->user->can_access) {
                 \Illuminate\Support\Facades\Auth::logout();
@@ -56,17 +54,15 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
     }
 
-    /**
-     * Register authorization policies.
-     */
+
+
     protected function registerPolicies(): void
     {
         Gate::policy(User::class, UserPolicy::class);
     }
 
-    /**
-     * Configure default behaviors for production-ready applications.
-     */
+
+
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);

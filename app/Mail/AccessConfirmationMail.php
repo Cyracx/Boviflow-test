@@ -12,18 +12,16 @@ class AccessConfirmationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    /**
-     * Create a new message instance.
-     */
+
+
     public function __construct(
         public string $userName = 'Usuario',
         public string $email = '',
         public string $confirmationLink = ''
     ) {}
 
-    /**
-     * Get the message envelope.
-     */
+
+
     public function envelope(): Envelope
     {
         return new Envelope(
@@ -31,9 +29,8 @@ class AccessConfirmationMail extends Mailable
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
+
+
     public function content(): Content
     {
         return new Content(
@@ -46,11 +43,8 @@ class AccessConfirmationMail extends Mailable
         );
     }
 
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
+
+
     public function attachments(): array
     {
         return [];

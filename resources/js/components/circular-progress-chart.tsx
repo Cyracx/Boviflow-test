@@ -24,7 +24,7 @@ export default function CircularProgressChart({
                 className="mb-4 h-24 w-24 -rotate-90 transform md:h-28 md:w-28"
                 viewBox="0 0 36 36"
             >
-                {/* Background circle */}
+
                 <circle
                     cx="18"
                     cy="18"
@@ -34,7 +34,7 @@ export default function CircularProgressChart({
                     strokeWidth="1.2"
                     className="text-muted-foreground"
                 />
-                {/* Progress circle with animation */}
+
                 <circle
                     cx="18"
                     cy="18"
@@ -49,7 +49,7 @@ export default function CircularProgressChart({
                         transition: 'stroke-dashoffset 1s ease-out',
                     }}
                 />
-                {/* Center text */}
+
                 <text
                     x="18"
                     y="18"

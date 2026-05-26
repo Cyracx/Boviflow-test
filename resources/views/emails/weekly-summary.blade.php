@@ -9,8 +9,8 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             line-height: 1.6;
-            color: #333;
-            background-color: #f4f4f4;
+            color:
+            background-color:
             margin: 0;
             padding: 0;
         }
@@ -18,15 +18,15 @@
         .container {
             max-width: 600px;
             margin: 20px auto;
-            background-color: #ffffff;
+            background-color:
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             overflow: hidden;
         }
 
         .header {
-            background-color: #2c5aa0;
-            color: #ffffff;
+            background-color:
+            color:
             padding: 30px 20px;
             text-align: center;
         }
@@ -49,7 +49,7 @@
         .greeting {
             font-size: 16px;
             margin-bottom: 25px;
-            color: #333;
+            color:
         }
 
         .section {
@@ -59,8 +59,8 @@
         .section-title {
             font-size: 16px;
             font-weight: 600;
-            color: #2c5aa0;
-            border-bottom: 2px solid #e0e0e0;
+            color:
+            border-bottom: 2px solid
             padding-bottom: 8px;
             margin-bottom: 15px;
         }
@@ -69,7 +69,7 @@
             display: flex;
             justify-content: space-between;
             padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid
         }
 
         .stat-row:last-child {
@@ -77,31 +77,31 @@
         }
 
         .stat-label {
-            color: #666;
+            color:
             font-size: 14px;
         }
 
         .stat-value {
             font-weight: 600;
-            color: #2c5aa0;
+            color:
             font-size: 18px;
         }
 
         .stat-value.critical {
-            color: #d32f2f;
+            color:
         }
 
         .stat-value.warning {
-            color: #f57c00;
+            color:
         }
 
         .stat-value.success {
-            color: #388e3c;
+            color:
         }
 
         .alert-box {
-            background-color: #fff3cd;
-            border-left: 4px solid #ffc107;
+            background-color:
+            border-left: 4px solid
             padding: 12px;
             margin: 10px 0;
             border-radius: 4px;
@@ -109,33 +109,33 @@
         }
 
         .alert-box.critical {
-            background-color: #f8d7da;
-            border-left-color: #dc3545;
+            background-color:
+            border-left-color:
         }
 
         .alert-box.success {
-            background-color: #d4edda;
-            border-left-color: #28a745;
+            background-color:
+            border-left-color:
         }
 
         .footer {
-            background-color: #f9f9f9;
+            background-color:
             padding: 20px;
             text-align: center;
-            border-top: 1px solid #e0e0e0;
+            border-top: 1px solid
             font-size: 12px;
-            color: #999;
+            color:
         }
 
         .footer a {
-            color: #2c5aa0;
+            color:
             text-decoration: none;
         }
 
         .button {
             display: inline-block;
-            background-color: #2c5aa0;
-            color: #ffffff;
+            background-color:
+            color:
             padding: 10px 20px;
             border-radius: 4px;
             text-decoration: none;
@@ -148,19 +148,19 @@
 
 <body>
     <div class="container">
-        <!-- Header -->
+
         <div class="header">
             <h1>BoviFlow</h1>
             <p>Resumen Semanal de Tu Hato</p>
         </div>
 
-        <!-- Content -->
+
         <div class="content">
             <div class="greeting">
                 Hola {{ $user->name }},
             </div>
 
-            <!-- Overview Section -->
+
             <div class="section">
                 <div class="section-title">Resumen General</div>
 
@@ -175,7 +175,7 @@
                 </div>
             </div>
 
-            <!-- Vaccinations Section -->
+
             @if ($pendingVaccines > 0)
             <div class="section">
                 <div class="section-title">Vacunas Pendientes Esta Semana</div>
@@ -189,7 +189,7 @@
                     <strong>Detalles:</strong>
                     <ul style="margin: 8px 0; padding-left: 20px;">
                         @foreach ($upcomingVaccines as $vaccine)
-                        <li>Animal #{{ $vaccine['animal'] }}: {{ $vaccine['count'] }} {{ $vaccine['count'] === 1 ? 'dosis' : 'dosis' }}</li>
+                        <li>Animal
                         @endforeach
                     </ul>
                 </div>
@@ -197,7 +197,7 @@
             </div>
             @endif
 
-            <!-- Calvings Section -->
+
             @if ($expectedCalvings > 0)
             <div class="section">
                 <div class="section-title">Partos Esperados</div>
@@ -208,7 +208,7 @@
             </div>
             @endif
 
-            <!-- Low Performance Section -->
+
             @if ($lowPerformers > 0)
             <div class="section">
                 <div class="section-title">Animales Bajo Rendimiento</div>
@@ -223,7 +223,7 @@
             </div>
             @endif
 
-            <!-- Call to Action -->
+
             <div style="text-align: center; margin-top: 30px;">
                 <a href="{{ config('app.url') }}/dashboard" class="button">Ver Dashboard Completo</a>
             </div>
@@ -233,7 +233,7 @@
             </p>
         </div>
 
-        <!-- Footer -->
+
         <div class="footer">
             <p>
                 BoviFlow - Sistema Inteligente de Gestión Ganadera

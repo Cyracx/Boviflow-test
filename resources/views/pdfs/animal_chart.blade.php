@@ -8,7 +8,7 @@
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             font-size: 10pt;
-            color: #111827;
+            color:
             margin: 0;
             padding: 20px;
             line-height: 1.4;
@@ -16,7 +16,7 @@
 
         .header {
             width: 100%;
-            border-bottom: 2px solid #111827;
+            border-bottom: 2px solid
             padding-bottom: 15px;
             margin-bottom: 30px;
         }
@@ -27,12 +27,12 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             margin: 0;
-            color: #000;
+            color:
         }
 
         .report-subtitle {
             font-size: 11pt;
-            color: #4b5563;
+            color:
             margin: 5px 0 0 0;
         }
 
@@ -59,19 +59,19 @@
 
         .kv-table td {
             padding: 6px 0;
-            border-bottom: 1px dashed #e5e7eb;
+            border-bottom: 1px dashed
         }
 
         .kv-label {
             font-weight: bold;
-            color: #6b7280;
+            color:
             text-transform: uppercase;
             font-size: 8pt;
             width: 45%;
         }
 
         .kv-value {
-            color: #000;
+            color:
             font-weight: bold;
         }
 
@@ -79,7 +79,7 @@
             font-size: 10pt;
             font-weight: bold;
             text-transform: uppercase;
-            border-bottom: 1px solid #000;
+            border-bottom: 1px solid
             padding-bottom: 5px;
             margin: 0 0 15px 0;
             letter-spacing: 0.5px;
@@ -93,17 +93,17 @@
         }
 
         .data-table th {
-            border-bottom: 2px solid #111827;
+            border-bottom: 2px solid
             padding: 8px 5px;
             text-align: left;
             font-weight: bold;
             text-transform: uppercase;
             font-size: 8pt;
-            color: #000;
+            color:
         }
 
         .data-table td {
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid
             padding: 8px 5px;
             vertical-align: top;
         }
@@ -114,7 +114,7 @@
             font-size: 7pt;
             font-weight: bold;
             text-transform: uppercase;
-            border: 1px solid #111827;
+            border: 1px solid
         }
 
         .text-right {
@@ -122,10 +122,10 @@
         }
 
         .footer {
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid
             padding-top: 10px;
             font-size: 8pt;
-            color: #6b7280;
+            color:
             text-align: left;
             margin-top: 40px;
         }

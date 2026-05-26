@@ -8,9 +8,8 @@ use Illuminate\Support\Collection;
 
 class SpeciesComparisonService
 {
-    /**
-     * Comparar un animal contra otros de su especie
-     */
+
+
     public function compareAnimalToSpecies(Animal $animal): array
     {
         if (!$animal->species) {
@@ -53,9 +52,8 @@ class SpeciesComparisonService
         ];
     }
 
-    /**
-     * Ranking de animales en su especie
-     */
+
+
     public function getRankingInSpecies(Animal $animal): array
     {
         if (!$animal->species) {
@@ -81,16 +79,15 @@ class SpeciesComparisonService
         ];
     }
 
-    /**
-     * Identificar animales con características similares de diferente especie
-     */
+
+
     public function findComparableAnimalsAcrossSpecies(Animal $animal): Collection
     {
-        // Encontrar animales de otra especie con características similares
-        // (peso, edad, etc.)
+
+
 
         $targetWeight = $animal->current_weight;
-        $tolerance = $targetWeight * 0.15; // 15% de tolerancia
+        $tolerance = $targetWeight * 0.15;
 
         return Animal::whereNotNull('species_id')
             ->where('species_id', '!=', $animal->species_id)
@@ -113,9 +110,8 @@ class SpeciesComparisonService
             });
     }
 
-    /**
-     * Análisis de costo-efectividad por especie
-     */
+
+
     public function costEffectivenessAnalysis(Species $species): array
     {
         $animals = $species->animals()->where('status', 'active')->get();
@@ -143,9 +139,8 @@ class SpeciesComparisonService
         ];
     }
 
-    /**
-     * Predicción de performance basado en especie y parámetros
-     */
+
+
     public function predictPerformance(Animal $animal): array
     {
         if (!$animal->species) {
@@ -181,9 +176,8 @@ class SpeciesComparisonService
         ];
     }
 
-    /**
-     * Calcular percentil de un valor en una colección
-     */
+
+
     private function calculatePercentile($value, Collection $values): float
     {
         $sorted = $values->filter()->sort()->values();
@@ -195,7 +189,7 @@ class SpeciesComparisonService
         $position = $sorted->search($value);
 
         if ($position === false) {
-            // Si el valor exacto no existe, encontrar su posición
+
             $count = 0;
             foreach ($sorted as $v) {
                 if ($v < $value) $count++;

@@ -8,9 +8,8 @@ enum FarmRole: string
     case VETERINARIAN = 'veterinarian';
     case WORKER = 'worker';
 
-    /**
-     * Obtener permisos para este rol
-     */
+
+
     public function permissions(): array
     {
         return match ($this) {
@@ -55,7 +54,7 @@ enum FarmRole: string
                 'permissions.*',
             ],
 
-            // Veterinarian: Registros médicos, salud, alimentación y reproductivo
+
             self::VETERINARIAN => [
                 'animals.view',
                 'health.view',
@@ -72,7 +71,7 @@ enum FarmRole: string
                 'reports.view',
             ],
 
-            // Worker: Lectura de animales e ingreso básico de datos
+
             self::WORKER => [
                 'animals.view',
                 'animals.create',
@@ -85,19 +84,18 @@ enum FarmRole: string
         };
     }
 
-    /**
-     * Verificar si este rol tiene un permiso específico
-     */
+
+
     public function hasPermission(string $permission): bool
     {
         $permissions = $this->permissions();
 
-        // Soporte para wildcard (ej: 'permissions.*')
+
         if (in_array($permission, $permissions)) {
             return true;
         }
 
-        // Verificar wildcard (ej: si tiene 'permissions.*' y pide 'permissions.edit')
+
         foreach ($permissions as $perm) {
             if (str_ends_with($perm, '.*')) {
                 $prefix = substr($perm, 0, -2);
@@ -110,9 +108,8 @@ enum FarmRole: string
         return false;
     }
 
-    /**
-     * Obtener etiqueta legible del rol
-     */
+
+
     public function label(): string
     {
         return match ($this) {

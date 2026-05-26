@@ -6,13 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     * Add farm_id to inventory tables: food_inventory, medicine_inventory, inventory_movements
-     */
+
+
     public function up(): void
     {
-        // food_inventory table
+
         if (Schema::hasTable('food_inventory')) {
             Schema::table('food_inventory', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -21,7 +19,7 @@ return new class extends Migration
             });
         }
 
-        // medicine_inventory table
+
         if (Schema::hasTable('medicine_inventory')) {
             Schema::table('medicine_inventory', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -30,7 +28,7 @@ return new class extends Migration
             });
         }
 
-        // inventory_movements table
+
         if (Schema::hasTable('inventory_movements')) {
             Schema::table('inventory_movements', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -40,9 +38,8 @@ return new class extends Migration
         }
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
+
     public function down(): void
     {
         $tables = ['food_inventory', 'medicine_inventory', 'inventory_movements'];

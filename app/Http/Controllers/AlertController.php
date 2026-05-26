@@ -9,12 +9,11 @@ use Illuminate\Support\Facades\Auth;
 
 class AlertController extends Controller
 {
-    /**
-     * Obtener alertas no leídas del usuario autenticado
-     */
+
+
     public function unread(): JsonResponse
     {
-        // Cache de 10 segundos
+
         $cacheKey = 'alerts.unread.' . Auth::id();
 
         $alerts = cache()->remember($cacheKey, 10, function () {
@@ -22,8 +21,8 @@ class AlertController extends Controller
                 ->whereNull('read_at')
                 ->orderByDesc('created_at')
                 ->limit(50)
-                ->select(['id', 'animal_id', 'level', 'title', 'message', 'type', 'created_at']) // Solo columnas necesarias
-                ->with('animal:id,ear_number') // Eager load solo lo necesario
+                ->select(['id', 'animal_id', 'level', 'title', 'message', 'type', 'created_at'])
+                ->with('animal:id,ear_number')
                 ->get()
                 ->map(function ($alert) {
                     return [
@@ -45,25 +44,24 @@ class AlertController extends Controller
         ]);
     }
 
-    /**
-     * Obtener todas las alertas con paginación
-     */
+
+
     public function index(Request $request): JsonResponse
     {
         $query = AlertNotification::where('user_id', Auth::id())
             ->orderByDesc('created_at');
 
-        // Filtrar por nivel
+
         if ($request->has('level')) {
             $query->where('level', $request->get('level'));
         }
 
-        // Filtrar por tipo
+
         if ($request->has('type')) {
             $query->where('type', $request->get('type'));
         }
 
-        // Mostrar solo no leídas
+
         if ($request->boolean('unread_only')) {
             $query->whereNull('read_at');
         }
@@ -73,9 +71,8 @@ class AlertController extends Controller
         return response()->json($alerts);
     }
 
-    /**
-     * Marcar alerta como leída
-     */
+
+
     public function markAsRead(AlertNotification $alert): JsonResponse
     {
         if ($alert->user_id !== Auth::id()) {
@@ -90,9 +87,8 @@ class AlertController extends Controller
         ]);
     }
 
-    /**
-     * Marcar todas las alertas como leídas
-     */
+
+
     public function markAllAsRead(): JsonResponse
     {
         AlertNotification::where('user_id', Auth::id() ?? 1)
@@ -105,9 +101,8 @@ class AlertController extends Controller
         ]);
     }
 
-    /**
-     * Obtener estadísticas de alertas
-     */
+
+
     public function stats(): JsonResponse
     {
         $userId = Auth::id() ?? 1;
@@ -132,9 +127,8 @@ class AlertController extends Controller
         return response()->json($stats);
     }
 
-    /**
-     * Eliminar alerta
-     */
+
+
     public function destroy(AlertNotification $alert): JsonResponse
     {
         if ($alert->user_id !== Auth::id()) {

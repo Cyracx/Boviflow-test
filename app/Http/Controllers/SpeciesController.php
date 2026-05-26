@@ -9,10 +9,8 @@ use Inertia\Response;
 
 class SpeciesController extends Controller
 {
-    /**
-     * Obtener todas las especies activas con sus parámetros
-     * Endpoint: GET /api/species
-     */
+
+
     public function index(): JsonResponse
     {
         $species = Species::active()
@@ -47,10 +45,8 @@ class SpeciesController extends Controller
         return response()->json($species);
     }
 
-    /**
-     * Obtener una especie específica con todos sus parámetros
-     * Endpoint: GET /api/species/{id}
-     */
+
+
     public function show(Species $species): JsonResponse
     {
         $species->load('parameters');
@@ -83,11 +79,8 @@ class SpeciesController extends Controller
         ]);
     }
 
-    /**
-     * Obtener solo los datos de selector para formularios
-     * Endpoint: GET /api/species/selector/list
-     * Retorna lista simplificada para dropdowns
-     */
+
+
     public function selectorList(): JsonResponse
     {
         $species = Species::active()

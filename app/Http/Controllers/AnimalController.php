@@ -25,12 +25,12 @@ class AnimalController extends Controller
     use EnsureUserFarmAccess;
     public function index()
     {
-        // ✅ Obtener farm_id y verificar acceso (usando trait)
+
         $farmId = $this->getUserFarmId();
 
-        // Optimizado: Solo cargar campos específicos + cachés, no accessors caros
+
         $animals = Animal::query()
-            ->where('farm_id', $farmId) // ✅ FILTRO MULTI-TENANT
+            ->where('farm_id', $farmId)
             ->select([
                 'id',
                 'uuid',
@@ -60,7 +60,7 @@ class AnimalController extends Controller
             ->withSum('feedRecords', 'cost')
             ->get()
             ->map(function ($animal) {
-                // Calcular total de inversión de salud + alimentación
+
                 $totalCost = ($animal->health_records_sum_cost ?? 0) +
                     ($animal->feed_records_sum_cost ?? 0);
 
@@ -90,7 +90,7 @@ class AnimalController extends Controller
                     'cached_health_score' => $animal->cached_health_score,
                     'is_pregnant' => $animal->is_pregnant,
                     'gestation_days' => $animal->gestation_days,
-                    // Información de Corral
+
                     'current_corral_id' => $animal->current_corral_id,
                     'current_corral' => $animal->currentCorral ? [
                         'id' => $animal->currentCorral->id,
@@ -101,7 +101,7 @@ class AnimalController extends Controller
                 ];
             });
 
-        // Format as paginated response for frontend compatibility
+
         return Inertia::render('animals/index', [
             'animals' => [
                 'data' => $animals,
@@ -121,7 +121,7 @@ class AnimalController extends Controller
 
     public function create(): Response
     {
-        // Cargar todas las especies activas para el selector
+
         $species = Species::active()->get()->map(fn($s) => [
             'id' => $s->id,
             'name' => $s->name,
@@ -137,7 +137,7 @@ class AnimalController extends Controller
     {
         $validated = $request->validated();
 
-        // Add farm_id from session (required for multi-tenant)
+
         if ($farmId = session('farm_id')) {
             $validated['farm_id'] = $farmId;
         }
@@ -156,7 +156,7 @@ class AnimalController extends Controller
 
     public function show(Animal $animal): Response
     {
-        // ✅ Verificar acceso a la granja del animal (usando trait)
+
         $this->ensureResourceBelongsToUserFarm($animal);
         $animal = $animal
             ->load([
@@ -169,34 +169,34 @@ class AnimalController extends Controller
             ->loadSum('healthRecords', 'cost')
             ->loadSum('feedRecords', 'cost');
 
-        // Calcular costo total
+
         $healthCost = $animal->health_records_sum_cost ?? 0;
         $feedCost = $animal->feed_records_sum_cost ?? 0;
         $totalCost = $healthCost + $feedCost;
 
-        // Calcular peso ganado
+
         $weightGained = ($animal->current_weight ?? 0) - ($animal->birth_weight ?? 0);
 
-        // Calcular costo por kg ganado
+
         $costPerKgGained = 0;
         if ($weightGained > 0) {
             $costPerKgGained = round($totalCost / $weightGained, 2);
         }
 
-        // Calcular índice de rentabilidad
+
         $profitabilityScore = 0;
         if ($animal->daily_weight_gain && $animal->daily_weight_gain > 0) {
             $profitabilityScore = round($costPerKgGained / $animal->daily_weight_gain, 2);
         }
 
-        // Mapear datos - el health_score se calcula en tiempo real del accessor
+
         $animalData = $animal->toArray();
         $animalData['total_cost'] = $totalCost;
         $animalData['total_cost_formatted'] = '$' . number_format($totalCost, 2, ',', '.') . ' MXN';
         $animalData['cost_per_kg_gained'] = $costPerKgGained;
         $animalData['cost_per_kg_formatted'] = '$' . number_format($costPerKgGained, 2, ',', '.') . ' MXN';
         $animalData['profitability_score'] = $profitabilityScore;
-        // Agregar health_score calculado en tiempo real
+
         $animalData['health_score'] = $animal->health_score;
 
         return Inertia::render('animals/show', [
@@ -204,9 +204,8 @@ class AnimalController extends Controller
         ]);
     }
 
-    /**
-     * Exportar tabla de animales a Excel
-     */
+
+
     public function export()
     {
         try {
@@ -263,9 +262,8 @@ class AnimalController extends Controller
         }
     }
 
-    /**
-     * Import animals from Excel or CSV file
-     */
+
+
     public function import(Request $request): JsonResponse
     {
         try {
@@ -295,9 +293,8 @@ class AnimalController extends Controller
         }
     }
 
-    /**
-     * Download a template for importing animals
-     */
+
+
     public function importTemplate(): SymfonyResponse
     {
         try {
@@ -353,10 +350,8 @@ class AnimalController extends Controller
         }
     }
 
-    /**
-     * NIVEL 1.2: Obtener ranking de rentabilidad del hato
-     * Ordena animales por costo/kg ganado
-     */
+
+
     public function profitabilityRanking(): JsonResponse
     {
         try {
@@ -376,9 +371,8 @@ class AnimalController extends Controller
         }
     }
 
-    /**
-     * NIVEL 1.3: Obtener progreso de gestación de un animal
-     */
+
+
     public function gestationProgress(Animal $animal): JsonResponse
     {
         try {
@@ -397,10 +391,8 @@ class AnimalController extends Controller
         }
     }
 
-    /**
-     * NIVEL 1.3: Generar QR code para un animal
-     * Retorna imagen PNG del QR
-     */
+
+
     public function qrCode(Animal $animal): SymfonyResponse
     {
         try {
@@ -420,10 +412,8 @@ class AnimalController extends Controller
         }
     }
 
-    /**
-     * NIVEL 1.3: Descargar JSON de QR URLs para todos los animales
-     * Útil para la UI frontend o impresoras
-     */
+
+
     public function qrDownloadJson(): JsonResponse
     {
         try {
@@ -451,9 +441,8 @@ class AnimalController extends Controller
         }
     }
 
-    /**
-     * Update reproductive dates for an animal (for reproductive control)
-     */
+
+
     public function updateReproductiveDates(Request $request, Animal $animal): RedirectResponse
     {
         $request->validate([
@@ -469,7 +458,7 @@ class AnimalController extends Controller
 
     public function destroy(Animal $animal): JsonResponse
     {
-        // Solo admins pueden eliminar animales
+
         if (Auth::user()->role !== 'admin') {
             return response()->json(
                 ['message' => 'No tienes permiso para eliminar animales.'],

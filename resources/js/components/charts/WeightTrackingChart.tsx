@@ -141,7 +141,7 @@ export default function WeightTrackingChart({
 
     return (
         <div className="space-y-6">
-            {/* Controles */}
+
             <div className="flex flex-wrap gap-2">
                 <button
                     onClick={() => setSortBy('recent')}
@@ -181,7 +181,7 @@ export default function WeightTrackingChart({
                 </button>
             </div>
 
-            {/* Estadísticas - Responsivas */}
+
             {stats && (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 md:gap-4">
                     <div
@@ -266,9 +266,9 @@ export default function WeightTrackingChart({
                 </div>
             )}
 
-            {/* Tabla de datos con paginación */}
+
             <div className="space-y-4">
-                {/* Indicador de datos */}
+
                 <div
                     className="flex items-center justify-between text-xs sm:text-sm"
                     style={{ color: colors.legend }}
@@ -283,7 +283,7 @@ export default function WeightTrackingChart({
                     </span>
                 </div>
 
-                {/* Tabla responsiva */}
+
                 <div
                     className="overflow-x-auto rounded-lg border"
                     style={{ borderColor: colors.gridLines }}
@@ -408,7 +408,7 @@ export default function WeightTrackingChart({
                                                           const date = new Date(
                                                               item.current_weight_date,
                                                           );
-                                                          // Validar que la fecha sea válida
+
                                                           if (
                                                               isNaN(
                                                                   date.getTime(),
@@ -446,7 +446,7 @@ export default function WeightTrackingChart({
                     </table>
                 </div>
 
-                {/* Controles de paginación */}
+
                 {totalPages > 1 && (
                     <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-between">
                         <div

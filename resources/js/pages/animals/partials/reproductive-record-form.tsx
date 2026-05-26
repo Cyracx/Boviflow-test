@@ -27,41 +27,41 @@ export default function ReproductiveRecordForm({ animalId }: { animalId: number 
                 <Baby className="w-5 h-5 text-muted-foreground" />
                 <h2 className="text-base font-semibold text-foreground">{t('reproductive.title')}</h2>
             </div>
-            
+
             <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label htmlFor="mating_date" className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('reproductive.table_mating_date')}</label>
-                        <input 
-                            id="mating_date" 
-                            type="date" 
+                        <input
+                            id="mating_date"
+                            type="date"
                             className="w-full px-3 py-2.5 text-sm border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background"
-                            value={data.mating_date} 
-                            onChange={e => setData('mating_date', e.target.value)} 
+                            value={data.mating_date}
+                            onChange={e => setData('mating_date', e.target.value)}
                         />
                         <InputError message={errors.mating_date} className="mt-1 text-xs" />
                     </div>
 
                     <div>
                         <label htmlFor="insemination_date" className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('reproductive.table_insemination_date')}</label>
-                        <input 
-                            id="insemination_date" 
-                            type="date" 
+                        <input
+                            id="insemination_date"
+                            type="date"
                             className="w-full px-3 py-2.5 text-sm border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background"
-                            value={data.insemination_date} 
-                            onChange={e => setData('insemination_date', e.target.value)} 
+                            value={data.insemination_date}
+                            onChange={e => setData('insemination_date', e.target.value)}
                         />
                         <InputError message={errors.insemination_date} className="mt-1 text-xs" />
                     </div>
 
                     <div>
                         <label htmlFor="calving_date" className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('reproductive.table_calving_date')}</label>
-                        <input 
-                            id="calving_date" 
-                            type="date" 
+                        <input
+                            id="calving_date"
+                            type="date"
                             className="w-full px-3 py-2.5 text-sm border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background"
-                            value={data.calving_date} 
-                            onChange={e => setData('calving_date', e.target.value)} 
+                            value={data.calving_date}
+                            onChange={e => setData('calving_date', e.target.value)}
                         />
                         <InputError message={errors.calving_date} className="mt-1 text-xs" />
                     </div>
@@ -69,8 +69,8 @@ export default function ReproductiveRecordForm({ animalId }: { animalId: number 
             </div>
 
             <div className="flex justify-end pt-2">
-                <Button 
-                    type="submit" 
+                <Button
+                    type="submit"
                     disabled={processing}
                     className="text-sm"
                 >

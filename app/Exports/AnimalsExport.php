@@ -4,16 +4,16 @@ namespace App\Exports;
 
 use App\Models\Animal;
 
-class AnimalsExport 
+class AnimalsExport
 {
     public function export()
     {
         try {
             $animals = Animal::with(['healthRecords', 'feedRecords'])->get();
-            
+
             $rows = [];
-            
-            // Add animal data
+
+
             foreach ($animals as $animal) {
                 try {
                     $totalHealthCost = (float) ($animal->healthRecords->sum('cost') ?? 0);
@@ -43,7 +43,7 @@ class AnimalsExport
                     \Illuminate\Support\Facades\Log::error('Error exporting animal ' . ($animal->id ?? 'unknown') . ': ' . $e->getMessage());
                 }
             }
-            
+
             return $rows;
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Error in AnimalsExport: ' . $e->getMessage());

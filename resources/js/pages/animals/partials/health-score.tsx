@@ -17,7 +17,7 @@ export default function HealthScore({ animal }: HealthScoreProps) {
     const healthScore = Number(animal.health_score) || 0;
     const [expandedFactors, setExpandedFactors] = useState(false);
 
-    // Determine status based on score
+
     const getStatusColor = (score: number) => {
         if (score >= 80) return 'text-green-600';
         if (score >= 60) return 'text-yellow-600';
@@ -59,7 +59,7 @@ export default function HealthScore({ animal }: HealthScoreProps) {
             </div>
 
             <div className="space-y-4">
-                {/* Score Display */}
+
                 <div className="rounded-lg border border-border p-4">
                     <div className="flex items-end justify-between">
                         <div>
@@ -91,7 +91,7 @@ export default function HealthScore({ animal }: HealthScoreProps) {
                     </div>
                 </div>
 
-                {/* Progress Bar */}
+
                 <div>
                     <div className="mb-2 flex items-center justify-between">
                         <p className="text-sm font-medium text-foreground">
@@ -111,7 +111,7 @@ export default function HealthScore({ animal }: HealthScoreProps) {
                     </div>
                 </div>
 
-                {/* Health Factors - Collapsible */}
+
                 <div className="border-t border-border pt-4">
                     <button
                         onClick={() => setExpandedFactors(!expandedFactors)}
@@ -191,7 +191,7 @@ export default function HealthScore({ animal }: HealthScoreProps) {
                     </div>
                 </div>
 
-                {/* Status Message */}
+
                 <div className="rounded-lg border border-border p-3">
                     {healthScore >= 80 ? (
                         <>

@@ -5,16 +5,12 @@ namespace Database\Factories;
 use App\Models\Animal;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\HealthRecord>
- */
+
+
 class HealthRecordFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+
+
     public function definition(): array
     {
         $recordTypes = ['vaccine', 'dewormer', 'vitamin', 'treatment'];
@@ -39,9 +35,8 @@ class HealthRecordFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate the health record is a checkup.
-     */
+
+
     public function checkup(): static
     {
         return $this->state(fn(array $attributes) => [
@@ -49,9 +44,8 @@ class HealthRecordFactory extends Factory
         ]);
     }
 
-    /**
-     * Indicate the health record is a vaccination.
-     */
+
+
     public function vaccination(): static
     {
         return $this->state(fn(array $attributes) => [

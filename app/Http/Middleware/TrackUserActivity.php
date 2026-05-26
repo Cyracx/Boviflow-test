@@ -11,17 +11,14 @@ use Symfony\Component\HttpFoundation\Response;
 
 class TrackUserActivity
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
+
+
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check()) {
             $user = Auth::user();
             if ($user) {
-                // Solo actualiza la actividad del usuario cada 30 segundos para evitar queries innecesarias
+
                 $cacheKey = "user_activity_throttle.{$user->id}";
 
                 if (!Cache::has($cacheKey)) {
@@ -33,7 +30,7 @@ class TrackUserActivity
                             'current_ip' => $request->ip(),
                         ]);
 
-                    // Throttle para los próximos 30 segundos
+
                     Cache::put($cacheKey, true, 30);
                 }
             }

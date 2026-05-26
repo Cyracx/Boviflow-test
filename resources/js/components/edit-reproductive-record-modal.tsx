@@ -80,7 +80,7 @@ export default function EditReproductiveRecordModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Mating Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="mating_date">
                             {t('reproductive.mating_date')}
@@ -100,7 +100,7 @@ export default function EditReproductiveRecordModal({
                         )}
                     </div>
 
-                    {/* Insemination Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="insemination_date">
                             {t('reproductive.insemination_date')}
@@ -120,7 +120,7 @@ export default function EditReproductiveRecordModal({
                         )}
                     </div>
 
-                    {/* Calving Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="calving_date">
                             {t('reproductive.calving_date')}
@@ -140,7 +140,7 @@ export default function EditReproductiveRecordModal({
                         )}
                     </div>
 
-                    {/* Notes */}
+
                     <div className="space-y-2">
                         <Label htmlFor="notes">{t('common.notes')}</Label>
                         <textarea
@@ -155,7 +155,7 @@ export default function EditReproductiveRecordModal({
                         {errors.notes && <InputError message={errors.notes} />}
                     </div>
 
-                    {/* Submit Button */}
+
                     <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"

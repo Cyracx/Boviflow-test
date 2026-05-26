@@ -11,23 +11,16 @@ use App\Models\MilkRecord;
 
 class ViewDeletedRecordsCommand extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+
+
     protected $signature = 'deleted:summary';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
+
+
     protected $description = 'Ver resumen de todos los registros eliminados en el sistema';
 
-    /**
-     * Execute the console command.
-     */
+
+
     public function handle(): int
     {
         $this->newLine();
@@ -38,7 +31,7 @@ class ViewDeletedRecordsCommand extends Command
 
         $totalDeleted = 0;
 
-        // Animales
+
         $deletedAnimals = Animal::onlyTrashed()->count();
         $totalDeleted += $deletedAnimals;
         $this->line("🐄 Animales eliminados:         <fg=red>{$deletedAnimals}</>");
@@ -50,7 +43,7 @@ class ViewDeletedRecordsCommand extends Command
         }
         $this->newLine();
 
-        // Registros de Salud
+
         $deletedHealth = HealthRecord::onlyTrashed()->count();
         $totalDeleted += $deletedHealth;
         $this->line("🏥 Registros de Salud eliminados: <fg=red>{$deletedHealth}</>");
@@ -66,7 +59,7 @@ class ViewDeletedRecordsCommand extends Command
         }
         $this->newLine();
 
-        // Registros de Alimentación
+
         $deletedFeed = FeedRecord::onlyTrashed()->count();
         $totalDeleted += $deletedFeed;
         $this->line("🌾 Registros de Alimentación eliminados: <fg=red>{$deletedFeed}</>");
@@ -82,7 +75,7 @@ class ViewDeletedRecordsCommand extends Command
         }
         $this->newLine();
 
-        // Registros Reproductivos
+
         $deletedReproductive = ReproductiveRecord::onlyTrashed()->count();
         $totalDeleted += $deletedReproductive;
         $this->line("👶 Registros Reproductivos eliminados: <fg=red>{$deletedReproductive}</>");
@@ -98,7 +91,7 @@ class ViewDeletedRecordsCommand extends Command
         }
         $this->newLine();
 
-        // Registros de Ordeño
+
         $deletedMilk = MilkRecord::onlyTrashed()->count();
         $totalDeleted += $deletedMilk;
         $this->line("🥛 Registros de Ordeño eliminados: <fg=red>{$deletedMilk}</>");
@@ -114,7 +107,7 @@ class ViewDeletedRecordsCommand extends Command
         }
         $this->newLine();
 
-        // Total
+
         $this->info('═══════════════════════════════════════════════════════');
         if ($totalDeleted === 0) {
             $this->info('✓ No hay registros eliminados en el sistema');

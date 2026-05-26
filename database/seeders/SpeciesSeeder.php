@@ -8,12 +8,11 @@ use Illuminate\Database\Seeder;
 
 class SpeciesSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+
+
     public function run(): void
     {
-        // BOVINO - Ganado vacuno
+
         $bovine = Species::updateOrCreate(
             ['name' => 'bovine'],
             [
@@ -48,7 +47,7 @@ class SpeciesSeeder extends Seeder
             ]
         );
 
-        // OVINO - Ovejas
+
         $ovine = Species::updateOrCreate(
             ['name' => 'ovine'],
             [
@@ -83,7 +82,7 @@ class SpeciesSeeder extends Seeder
             ]
         );
 
-        // CAPRINO - Cabras
+
         $caprine = Species::updateOrCreate(
             ['name' => 'caprine'],
             [
@@ -118,7 +117,7 @@ class SpeciesSeeder extends Seeder
             ]
         );
 
-        // PORCINO - Cerdos
+
         $porcine = Species::updateOrCreate(
             ['name' => 'porcine'],
             [

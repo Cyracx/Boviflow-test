@@ -52,7 +52,7 @@ export default function HealthAlertsWidget() {
 
     return (
         <div className="space-y-4">
-            {/* Alertas de chequeos pendientes */}
+
             {alerts.animals_without_checkup.length > 0 && (
                 <div className="rounded border-l-4 border-yellow-400 bg-yellow-50 p-4">
                     <h3 className="mb-3 text-lg font-semibold text-yellow-800">
@@ -84,7 +84,7 @@ export default function HealthAlertsWidget() {
                 </div>
             )}
 
-            {/* Alertas de partos próximos */}
+
             {alerts.upcoming_births.length > 0 && (
                 <div className="rounded border-l-4 border-blue-400 bg-blue-50 p-4">
                     <h3 className="mb-3 text-lg font-semibold text-blue-800">

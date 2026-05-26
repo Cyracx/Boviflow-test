@@ -42,57 +42,50 @@ class Corral extends Model
         static::addGlobalScope(new TenantScope());
     }
 
-    /**
-     * Get the farm this corral belongs to
-     */
+
+
     public function farm(): BelongsTo
     {
         return $this->belongsTo(Farm::class);
     }
 
-    /**
-     * Get all animals currently in this corral
-     */
+
+
     public function animals(): HasMany
     {
         return $this->hasMany(Animal::class, 'current_corral_id');
     }
 
-    /**
-     * Get all pen movements for this corral
-     */
+
+
     public function penMovements(): HasMany
     {
         return $this->hasMany(AnimalPenMovement::class, 'corral_id');
     }
 
-    /**
-     * Get current occupancy
-     */
+
+
     public function getCurrentOccupancyAttribute(): int
     {
         return $this->animals()->count();
     }
 
-    /**
-     * Get available capacity
-     */
+
+
     public function getAvailableCapacityAttribute(): int
     {
         return max(0, $this->capacity - $this->getCurrentOccupancyAttribute());
     }
 
-    /**
-     * Check if corral is at full capacity
-     */
+
+
     public function isFullAttribute(): bool
     {
         return $this->getCurrentOccupancyAttribute() >= $this->capacity;
     }
 
-    /**
-     * Get occupancy percentage
-     */
+
+
     public function getOccupancyPercentageAttribute(): float
     {
         if ($this->capacity === 0) {
@@ -101,9 +94,8 @@ class Corral extends Model
         return round(($this->getCurrentOccupancyAttribute() / $this->capacity) * 100, 2);
     }
 
-    /**
-     * ACCESSORS FORMATEADOS CON UNIDADES
-     */
+
+
 
     public function getCapacityFormattedAttribute(): string
     {

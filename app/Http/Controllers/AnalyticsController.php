@@ -11,16 +11,15 @@ use Illuminate\Support\Facades\DB;
 
 class AnalyticsController extends Controller
 {
-    /**
-     * Obtener todos los datos de analítica en una sola request (cacheado)
-     */
+
+
     public function getAllAnalytics(): JsonResponse
     {
         try {
             $farmId = session('farm_id');
             $cacheKey = 'analytics.all_data.' . ($farmId ?? 'global');
 
-            // Cache de 5 minutos
+
             $data = cache()->remember($cacheKey, 300, function () use ($farmId) {
                 return [
                     'dashboard_stats' => $this->getDashboardStatsData($farmId),
@@ -153,11 +152,8 @@ class AnalyticsController extends Controller
     {
         try {
             return cache()->remember('analytics.weight_growth.' . ($farmId ?? 'global'), 600, function () use ($farmId) {
-                /**
-                 * Trackeamiento de pesos en los últimos 30 días
-                 * Muestra los 15 animales con pesajes más recientes
-                 * Incluye: peso actual, fecha de medición, ganancia diaria estimada
-                 */
+
+
                 $thirtyDaysAgo = now()->subDays(30);
 
                 return Animal::select(
@@ -205,11 +201,8 @@ class AnalyticsController extends Controller
     {
         try {
             return cache()->remember('analytics.weight_evolution.' . ($farmId ?? 'global'), 600, function () use ($farmId) {
-                /**
-                 * Agregación de pesos por etapa de crecimiento
-                 * Retorna array con pesos en cada etapa para que el componente
-                 * WeightGrowthChart calcule promedios
-                 */
+
+
                 return Animal::when($farmId, fn($q) => $q->where('farm_id', $farmId))
                     ->where('status', 'active')
                     ->select(
@@ -268,8 +261,8 @@ class AnalyticsController extends Controller
     {
         try {
             return cache()->remember('analytics.monthly_expenses.' . ($farmId ?? 'global'), 3600, function () use ($farmId) {
-                // Últimos 12 meses de datos en una sola query
-                // Usando date_trunc para PostgreSQL
+
+
                 $healthData = HealthRecord::selectRaw("DATE_TRUNC('month', record_date)::date as month, SUM(cost) as total")
                     ->when($farmId, fn($q) => $q->whereIn('animal_id', function ($sub) use ($farmId) {
                         $sub->select('id')->from('animals')->where('farm_id', $farmId);
@@ -288,14 +281,14 @@ class AnalyticsController extends Controller
                     ->orderBy('month')
                     ->pluck('total', 'month');
 
-                // Generar últimos 12 meses
+
                 $months = [];
                 $healthExpenses = [];
                 $feedExpenses = [];
 
                 for ($i = 11; $i >= 0; $i--) {
                     $date = now()->subMonths($i);
-                    $monthKey = $date->format('Y-m-01'); // Primero del mes
+                    $monthKey = $date->format('Y-m-01');
                     $months[] = $date->format('M y');
                     $healthExpenses[] = (float)($healthData[$monthKey] ?? 0);
                     $feedExpenses[] = (float)($feedData[$monthKey] ?? 0);
@@ -317,9 +310,8 @@ class AnalyticsController extends Controller
         }
     }
 
-    /**
-     * Obtener estadísticas del dashboard
-     */
+
+
     public function getDashboardStats(): JsonResponse
     {
         try {
@@ -342,9 +334,8 @@ class AnalyticsController extends Controller
         }
     }
 
-    /**
-     * Obtener data para gráfico de crecimiento de peso
-     */
+
+
     public function getWeightGrowth(): JsonResponse
     {
         try {
@@ -355,9 +346,8 @@ class AnalyticsController extends Controller
         }
     }
 
-    /**
-     * Obtener datos de distribución por especie/raza
-     */
+
+
     public function getSpeciesDistribution(): JsonResponse
     {
         try {
@@ -368,9 +358,8 @@ class AnalyticsController extends Controller
         }
     }
 
-    /**
-     * Obtener análisis de costos por animal
-     */
+
+
     public function getCostAnalysis(): JsonResponse
     {
         try {
@@ -381,9 +370,8 @@ class AnalyticsController extends Controller
         }
     }
 
-    /**
-     * Obtener gastos mensuales (últimos 12 meses)
-     */
+
+
     public function getMonthlyExpenses(): JsonResponse
     {
         try {
@@ -398,13 +386,12 @@ class AnalyticsController extends Controller
         }
     }
 
-    /**
-     * Obtener alertas de salud
-     */
+
+
     public function getHealthAlerts(): JsonResponse
     {
         try {
-            // Animales sin chequeo en más de 3 meses
+
             $threeMonthsAgo = now()->subMonths(3);
             $animalsWithoutCheckup = Animal::where('status', 'active')
                 ->where(function ($q) use ($threeMonthsAgo) {
@@ -416,7 +403,7 @@ class AnalyticsController extends Controller
                 ->select('id', 'ear_number', 'sex', 'status')
                 ->get();
 
-            // Próximos partos (próximos 30 días)
+
             $upcomingBirths = Animal::whereNotNull('calving_date')
                 ->where('calving_date', '>=', now())
                 ->where('calving_date', '<=', now()->addDays(30))

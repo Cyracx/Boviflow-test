@@ -106,7 +106,7 @@ export default function AnimalImportDialog({
             const formData = new FormData();
             formData.append('file', selectedFile);
 
-            // Get CSRF token from meta tag
+
             const csrfToken = document
                 .querySelector('meta[name="csrf-token"]')
                 ?.getAttribute('content');
@@ -128,7 +128,7 @@ export default function AnimalImportDialog({
             if (response.ok) {
                 setResult(data);
                 if (data.success) {
-                    // Reset form and close after 2 seconds
+
                     setTimeout(() => {
                         setSelectedFile(null);
                         onSuccess();
@@ -136,12 +136,12 @@ export default function AnimalImportDialog({
                     }, 2000);
                 }
             } else {
-                // Check if this is an import result with partial success (422)
+
                 if (data.imported !== undefined || data.failed !== undefined) {
-                    // This is a partial import result - show as result
+
                     setResult(data);
                 } else {
-                    // This is a validation error or other error
+
                     setError(data.message || t('animals.import_upload_failed'));
                 }
             }
@@ -170,7 +170,7 @@ export default function AnimalImportDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                {/* Instructions */}
+
                 {!result && (
                     <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
                         <div className="flex gap-3">
@@ -210,7 +210,7 @@ export default function AnimalImportDialog({
                     </div>
                 )}
 
-                {/* File Selection */}
+
                 {!result && (
                     <>
                         <div className="mt-4">
@@ -271,7 +271,7 @@ export default function AnimalImportDialog({
                             </div>
                         </div>
 
-                        {/* Error Message */}
+
                         {error && (
                             <div className="mt-4 flex gap-3 rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-900/20">
                                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
@@ -281,7 +281,7 @@ export default function AnimalImportDialog({
                             </div>
                         )}
 
-                        {/* Buttons */}
+
                         <div className="mt-6 flex gap-3">
                             <Button
                                 onClick={onClose}
@@ -312,7 +312,7 @@ export default function AnimalImportDialog({
                     </>
                 )}
 
-                {/* Result Message */}
+
                 {result && (
                     <div
                         className={`mt-4 rounded-lg border p-4 ${

@@ -8,7 +8,7 @@
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             font-size: 10pt;
-            color: #111827;
+            color:
             margin: 0;
             padding: 20px;
             line-height: 1.4;
@@ -16,7 +16,7 @@
 
         .header {
             width: 100%;
-            border-bottom: 2px solid #111827;
+            border-bottom: 2px solid
             padding-bottom: 15px;
             margin-bottom: 30px;
         }
@@ -27,12 +27,12 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             margin: 0;
-            color: #000;
+            color:
         }
 
         .report-subtitle {
             font-size: 11pt;
-            color: #4b5563;
+            color:
             margin: 5px 0 0 0;
         }
 
@@ -40,7 +40,7 @@
             width: 100%;
             margin-top: 15px;
             font-size: 9pt;
-            color: #374151;
+            color:
         }
 
         .meta-table td {
@@ -51,15 +51,15 @@
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 35px;
-            border-top: 1px solid #111827;
-            border-bottom: 1px solid #111827;
+            border-top: 1px solid
+            border-bottom: 1px solid
         }
 
         .metrics-table td {
             width: 33.33%;
             padding: 15px;
             text-align: center;
-            border-right: 1px solid #e5e7eb;
+            border-right: 1px solid
         }
 
         .metrics-table td:last-child {
@@ -69,14 +69,14 @@
         .metric-label {
             font-size: 8pt;
             text-transform: uppercase;
-            color: #6b7280;
+            color:
             font-weight: bold;
             letter-spacing: 0.5px;
         }
 
         .metric-value {
             font-size: 16pt;
-            color: #000;
+            color:
             margin-top: 5px;
             font-weight: bold;
         }
@@ -85,7 +85,7 @@
             font-size: 10pt;
             font-weight: bold;
             text-transform: uppercase;
-            border-bottom: 1px solid #000;
+            border-bottom: 1px solid
             padding-bottom: 5px;
             margin: 0 0 15px 0;
             letter-spacing: 0.5px;
@@ -99,17 +99,17 @@
         }
 
         .data-table th {
-            border-bottom: 2px solid #111827;
+            border-bottom: 2px solid
             padding: 8px 5px;
             text-align: left;
             font-weight: bold;
             text-transform: uppercase;
             font-size: 8pt;
-            color: #000;
+            color:
         }
 
         .data-table td {
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid
             padding: 8px 5px;
             vertical-align: top;
         }
@@ -124,17 +124,17 @@
 
         .total-row td {
             font-weight: bold;
-            border-top: 2px solid #111827;
-            border-bottom: 2px solid #111827;
-            color: #000;
-            background-color: #f9fafb;
+            border-top: 2px solid
+            border-bottom: 2px solid
+            color:
+            background-color:
         }
 
         .footer {
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid
             padding-top: 10px;
             font-size: 8pt;
-            color: #6b7280;
+            color:
             text-align: left;
         }
     </style>

@@ -5,12 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-/**
- * Modelo para auditar cambios sensibles en la plataforma
- * - Cambios de estado de granja
- * - Cambios de roles de usuario
- * - Acceso admin a datos
- */
+
+
 class AuditLog extends Model
 {
     use HasFactory;
@@ -33,17 +29,15 @@ class AuditLog extends Model
         'created_at' => 'datetime',
     ];
 
-    /**
-     * El usuario que realizó la acción
-     */
+
+
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Crear registro de auditoría
-     */
+
+
     public static function log(
         User $user,
         string $action,
@@ -64,9 +58,8 @@ class AuditLog extends Model
         ]);
     }
 
-    /**
-     * Acciones típicas
-     */
+
+
     public const ACTION_CREATE = 'create';
     public const ACTION_UPDATE = 'update';
     public const ACTION_DELETE = 'delete';

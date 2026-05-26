@@ -16,20 +16,18 @@ class ProcessHealthAlerts implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    /**
-     * Execute the job - Run automated alert checks
-     * Optimizado: Primero cachea health scores, luego evalúa alertas
-     */
+
+
     public function handle(AlertService $alertService, HealthScoreCacheService $cacheService): void
     {
         try {
             Log::info('Starting health alerts job...');
 
-            // 1. Actualizar cachés de health_score primero (en chunks)
+
             $updated = $cacheService->updateAllHealthScores();
             Log::info("Health scores cached for {$updated} animals");
 
-            // 2. Ejecutar todas las verificaciones de alertas (sin N+1 queries)
+
             $alertService->checkHealthAlerts();
             $alertService->checkBreedingAlerts();
             $alertService->checkVaccineAlerts();

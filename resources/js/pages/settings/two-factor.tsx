@@ -66,11 +66,11 @@ export default function TwoFactor({
             });
 
             if (response.ok) {
-                // 2FA enabled — load QR and show setup modal
+
                 await fetchSetupData();
                 setShowSetupModal(true);
             }
-            // opaqueredirect (status 0) shouldn't occur with Accept: application/json
+
         } catch (error) {
             console.error('Error enabling 2FA:', error);
         } finally {
@@ -79,8 +79,8 @@ export default function TwoFactor({
     };
 
     const handleEnableClick = () => {
-        // Password is already confirmed by the page-level `password.confirm` middleware.
-        // If the session expired, doEnableTwoFactor handles the 423 response.
+
+
         doEnableTwoFactor();
     };
 

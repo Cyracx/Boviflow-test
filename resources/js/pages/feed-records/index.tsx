@@ -130,7 +130,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
         return sorted;
     }, [feedRecords.data, searchTerm, sortOrder, sexFilter]);
 
-    // Pagination
+
     const totalPages = Math.ceil(filteredRecords.length / itemsPerPage);
     const paginatedRecords = filteredRecords.slice(
         (currentPage - 1) * itemsPerPage,
@@ -175,7 +175,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
             <Head title={t('nav.feed_tracking')} />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-center justify-between gap-4">
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('nav.feed_tracking')}
@@ -196,7 +196,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                     </div>
                 </div>
 
-                {/* Summary Cards */}
+
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div className="rounded-lg border border-border p-6">
                         <p className="text-xs font-medium text-muted-foreground uppercase">
@@ -226,7 +226,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                     </div>
                 </div>
 
-                {/* Search Bar, Sort and Sex Filter */}
+
                 <div className="space-y-4">
                     <div className="flex gap-3">
                         <div className="relative flex-1">
@@ -256,7 +256,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                             )}
                         </div>
 
-                        {/* Sort Selector */}
+
                         <select
                             value={sortOrder}
                             onChange={(e) => {
@@ -278,7 +278,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                             </option>
                         </select>
 
-                        {/* Sex Filter Selector */}
+
                         <select
                             value={sexFilter}
                             onChange={(e) => {
@@ -298,7 +298,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                     </div>
                 </div>
 
-                {/* Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border">
                     <div className="overflow-x-auto">
                         <table className="w-full">
@@ -435,7 +435,7 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                     </div>
                 </div>
 
-                {/* Pagination */}
+
                 {filteredRecords.length > itemsPerPage && (
                     <div className="flex items-center justify-between gap-4 border-t border-border bg-muted/50 px-4 py-3">
                         <p className="text-sm text-muted-foreground">
@@ -485,21 +485,21 @@ export default function FeedRecordsIndex({ feedRecords, animals }: Props) {
                     </div>
                 )}
 
-                {/* Add Feed Record Modal */}
+
                 <AddFeedRecordModal
                     open={openModal}
                     onOpenChange={setOpenModal}
                     animals={animals}
                 />
 
-                {/* Edit Feed Record Modal */}
+
                 <EditFeedRecordModal
                     open={openEditModal}
                     onOpenChange={setOpenEditModal}
                     record={selectedRecord}
                 />
 
-                {/* Delete Confirmation Dialog */}
+
                 <Dialog
                     open={deleteId !== null}
                     onOpenChange={() => setDeleteId(null)}

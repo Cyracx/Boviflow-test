@@ -19,9 +19,8 @@ use App\Models\Alert;
 
 class ScopeTenantQueries
 {
-    /**
-     * List of models that should be scoped to farm_id
-     */
+
+
     protected $scopedModels = [
         Animal::class,
         Corral::class,
@@ -36,18 +35,15 @@ class ScopeTenantQueries
         Alert::class,
     ];
 
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
+
+
     public function handle(Request $request, Closure $next): Response
     {
         $farmId = session('farm_id');
 
-        // Only apply scopes if farm_id is set
+
         if ($farmId) {
-            // Register global scopes for all tenant models
+
             foreach ($this->scopedModels as $modelClass) {
                 $modelClass::addGlobalScope('farm', function ($query) use ($farmId) {
                     return $query->where('farm_id', $farmId);

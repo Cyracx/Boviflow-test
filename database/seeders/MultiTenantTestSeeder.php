@@ -11,14 +11,13 @@ use Illuminate\Support\Str;
 
 class MultiTenantTestSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+
+
     public function run(): void
     {
         echo "\n=== CREANDO DATOS MULTI-TENANT DE PRUEBA ===\n";
 
-        // === CLIENTE 1: AGROTECH ===
+
         echo "\n📍 Creando Cliente 1: AGROTECH...\n";
         $client1_owner = User::create([
             'email' => 'dueno@agrotech.com',
@@ -48,7 +47,7 @@ class MultiTenantTestSeeder extends Seeder
         ]);
         $agrotech->users()->attach($client1_user2, ['role' => 'veterinarian']);
 
-        // Animales de Agrotech
+
         Animal::create([
             'farm_id' => $agrotech->id,
             'ear_number' => 'TECH-001',
@@ -67,7 +66,7 @@ class MultiTenantTestSeeder extends Seeder
             'created_by' => $client1_owner->id
         ]);
 
-        // === CLIENTE 2: RANCHO GANADERO ===
+
         echo "📍 Creando Cliente 2: RANCHO GANADERO...\n";
         $client2_owner = User::create([
             'email' => 'dueno@ranchoganadero.com',
@@ -97,7 +96,7 @@ class MultiTenantTestSeeder extends Seeder
         ]);
         $rancho->users()->attach($client2_user2, ['role' => 'manager']);
 
-        // Animales de Rancho Ganadero
+
         Animal::create([
             'farm_id' => $rancho->id,
             'ear_number' => 'RANCHO-001',
@@ -116,7 +115,7 @@ class MultiTenantTestSeeder extends Seeder
             'created_by' => $client2_owner->id
         ]);
 
-        // === CLIENTE 3: GRANJA LAS FLORES ===
+
         echo "📍 Creando Cliente 3: GRANJA LAS FLORES...\n";
         $client3_owner = User::create([
             'email' => 'dueno@lasflores.com',
@@ -146,7 +145,7 @@ class MultiTenantTestSeeder extends Seeder
         ]);
         $lasflores->users()->attach($client3_user2, ['role' => 'worker']);
 
-        // Animales de Las Flores
+
         Animal::create([
             'farm_id' => $lasflores->id,
             'ear_number' => 'FLORES-001',
@@ -174,7 +173,7 @@ class MultiTenantTestSeeder extends Seeder
             'created_by' => $client3_owner->id
         ]);
 
-        // === RESUMEN ===
+
         echo "\n✅ === DATOS MULTI-TENANT CREADOS EXITOSAMENTE ===\n\n";
 
         echo "📊 ESTADÍSTICAS GLOBALES DEL SISTEMA:\n";

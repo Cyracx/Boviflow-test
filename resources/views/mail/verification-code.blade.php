@@ -8,7 +8,7 @@
         body {
             font-family: Arial, sans-serif;
             line-height: 1.6;
-            color: #333;
+            color:
         }
 
         .container {
@@ -18,7 +18,7 @@
         }
 
         .header {
-            background-color: #f5f5f5;
+            background-color:
             padding: 20px;
             text-align: center;
         }
@@ -28,8 +28,8 @@
         }
 
         .code-box {
-            background-color: #f0f0f0;
-            border: 1px solid #ddd;
+            background-color:
+            border: 1px solid
             padding: 15px;
             text-align: center;
             font-size: 24px;
@@ -40,11 +40,11 @@
         }
 
         .footer {
-            background-color: #f5f5f5;
+            background-color:
             padding: 15px;
             text-align: center;
             font-size: 12px;
-            color: #666;
+            color:
         }
 
         .list {

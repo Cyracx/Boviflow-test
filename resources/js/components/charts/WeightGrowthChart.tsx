@@ -168,7 +168,7 @@ export default function WeightGrowthChart({
                 }
             `}</style>
 
-            {/* Gráfico limpio */}
+
             <div id={chartId} style={{ width: '100%', height: '280px' }}>
                 <BarChart
                     series={[
@@ -194,7 +194,7 @@ export default function WeightGrowthChart({
                 />
             </div>
 
-            {/* Números grandes - Quick View - Responsivo */}
+
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
                 {data.map((stage, idx) => (
                     <div

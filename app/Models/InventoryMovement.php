@@ -32,9 +32,8 @@ class InventoryMovement extends Model
         'movement_date' => 'datetime',
     ];
 
-    /**
-     * Relación con User
-     */
+
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

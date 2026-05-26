@@ -148,7 +148,7 @@ export default function Analytics() {
                     </p>
                 </div>
 
-                {/* Main Statistics */}
+
                 <div>
                     <h2 className="mb-4 text-2xl font-bold text-foreground">
                         {t('analytics.general_statistics')}
@@ -158,15 +158,15 @@ export default function Analytics() {
                     />
                 </div>
 
-                {/* Charts Section */}
+
                 <div>
                     <h2 className="mb-4 text-2xl font-bold text-foreground">
                         {t('analytics.production_metrics')}
                     </h2>
 
-                    {/* Charts Row 1 - Two columns */}
+
                     <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        {/* Species Distribution */}
+
                         <div className="flex flex-col overflow-hidden rounded-lg border border-border p-6">
                             <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
                                 {t('analytics.species_distribution')}
@@ -183,7 +183,7 @@ export default function Analytics() {
                             </div>
                         </div>
 
-                        {/* Cost Analysis */}
+
                         <div className="flex flex-col overflow-hidden rounded-lg border border-border p-6">
                             <h3 className="mb-4 shrink-0 text-lg font-bold text-foreground">
                                 {t('analytics.cost_analysis')}
@@ -201,9 +201,9 @@ export default function Analytics() {
                         </div>
                     </div>
 
-                    {/* Charts Row 2 - Weight Growth (Graph) + Tracking (Table) Side by Side */}
+
                     <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                        {/* Weight Evolution Chart */}
+
                         <div className="rounded-lg border border-border p-6">
                             <h3 className="mb-4 text-lg font-bold text-foreground">
                                 {t('analytics.average_weight_evolution')}
@@ -220,7 +220,7 @@ export default function Analytics() {
                             />
                         </div>
 
-                        {/* Weight Tracking Table */}
+
                         <div className="rounded-lg border border-border p-6">
                             <h3 className="mb-4 text-lg font-bold text-foreground">
                                 {t('analytics.weight_growth')}
@@ -238,7 +238,7 @@ export default function Analytics() {
                         </div>
                     </div>
 
-                    {/* Charts Row 3 - Monthly Expenses */}
+
                     <div className="rounded-lg border border-border p-6">
                         <h3 className="mb-4 text-lg font-bold text-foreground">
                             {t('analytics.monthly_expenses')}

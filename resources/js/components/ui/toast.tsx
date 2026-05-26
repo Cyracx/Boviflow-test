@@ -10,12 +10,12 @@ interface ToastProps {
     onClose: (id: string) => void;
 }
 
-export const Toast: React.FC<ToastProps> = ({ 
-    id, 
-    message, 
-    type, 
-    duration = 10000, 
-    onClose 
+export const Toast: React.FC<ToastProps> = ({
+    id,
+    message,
+    type,
+    duration = 10000,
+    onClose
 }) => {
     useEffect(() => {
         if (duration > 0) {
@@ -92,13 +92,13 @@ export const Toast: React.FC<ToastProps> = ({
     };
 
     const styles: Record<ToastType, string> = {
-        success: 
+        success:
             'bg-green-100 dark:bg-green-900 border-l-4 border-green-500 dark:border-green-700 text-green-900 dark:text-green-100',
-        error: 
+        error:
             'bg-red-100 dark:bg-red-900 border-l-4 border-red-500 dark:border-red-700 text-red-900 dark:text-red-100',
-        info: 
+        info:
             'bg-blue-100 dark:bg-blue-900 border-l-4 border-blue-500 dark:border-blue-700 text-blue-900 dark:text-blue-100',
-        warning: 
+        warning:
             'bg-yellow-100 dark:bg-yellow-900 border-l-4 border-yellow-500 dark:border-yellow-700 text-yellow-900 dark:text-yellow-100',
     };
 

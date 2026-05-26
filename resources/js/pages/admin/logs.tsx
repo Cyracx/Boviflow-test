@@ -85,7 +85,7 @@ export default function AdminLogs({ logs: initialLogs }: LogsProps) {
     const [copied, setCopied] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);
 
-    // Sincronizar logs cuando Inertia refresca la página (recarga parcial)
+
     useEffect(() => {
         setLogs(props.logs);
     }, [props.logs]);
@@ -93,7 +93,7 @@ export default function AdminLogs({ logs: initialLogs }: LogsProps) {
     useEffect(() => {
         if (!autoRefresh) return;
         const interval = setInterval(() => {
-            // Recarga parcial Inertia: sólo actualiza la prop 'logs' sin navegar
+
             router.reload({ only: ['logs'], preserveScroll: true });
         }, 5000);
         return () => clearInterval(interval);
@@ -164,7 +164,7 @@ export default function AdminLogs({ logs: initialLogs }: LogsProps) {
             <Head title={t('admin.logs')} />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-start justify-between">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -264,7 +264,7 @@ export default function AdminLogs({ logs: initialLogs }: LogsProps) {
                     </div>
                 </div>
 
-                {/* Filters */}
+
                 <div className="flex flex-wrap items-center gap-3">
                     <div className="relative max-w-md flex-1">
                         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -300,9 +300,9 @@ export default function AdminLogs({ logs: initialLogs }: LogsProps) {
                     </select>
                 </div>
 
-                {/* Terminal */}
+
                 <div className="overflow-hidden rounded-lg border border-border bg-card">
-                    {/* Terminal bar */}
+
                     <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
                         <div className="flex items-center gap-1.5">
                             <span className="h-3 w-3 rounded-full border border-border bg-muted" />
@@ -316,7 +316,7 @@ export default function AdminLogs({ logs: initialLogs }: LogsProps) {
                         <div className="w-16" />
                     </div>
 
-                    {/* Log content */}
+
                     <div className="h-130 overflow-y-auto p-4 font-mono text-xs leading-5">
                         {filteredLogs.length === 0 ? (
                             <p className="py-8 text-center text-muted-foreground">

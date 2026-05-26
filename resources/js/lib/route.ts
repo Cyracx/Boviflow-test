@@ -1,7 +1,5 @@
-/**
- * Generate a route URL using Laravel route names and parameters
- * This provides a simple route helper for client-side navigation
- */
+
+
 
 interface RouteParams {
     [key: string]: string | number;
@@ -14,13 +12,13 @@ export function route(
     const routes: {
         [key: string]: (params?: RouteParams | string | number) => string;
     } = {
-        // Animals Module
+
         'animals.index': () => '/animals',
         'animals.store': () => '/animals',
         'animals.export': () => '/animals/export',
         'animals.show': (animalId) => `/animals/${animalId}`,
 
-        // Health Records
+
         'health-records.store': (animalId) =>
             `/animals/${animalId}/health-records`,
         'health-records.update': (healthRecordId) =>
@@ -28,14 +26,14 @@ export function route(
         'health-records.destroy': (healthRecordId) =>
             `/health-records/${healthRecordId}`,
 
-        // Feed Records
+
         'feed-records.store': (animalId) => `/animals/${animalId}/feed-records`,
         'feed-records.update': (feedRecordId) =>
             `/feed-records/${feedRecordId}`,
         'feed-records.destroy': (feedRecordId) =>
             `/feed-records/${feedRecordId}`,
 
-        // Reproductive Records
+
         'reproductive-records.store': (animalId) =>
             `/animals/${animalId}/reproductive-records`,
         'reproductive-records.update': (reproductiveRecordId) =>
@@ -43,7 +41,7 @@ export function route(
         'reproductive-records.destroy': (reproductiveRecordId) =>
             `/reproductive-records/${reproductiveRecordId}`,
 
-        // Users Module
+
         'users.index': () => '/users',
         'users.store': () => '/users',
         'users.edit': (userId) => `/users/${userId}/edit`,
@@ -51,7 +49,7 @@ export function route(
         'users.destroy': (userId) => `/users/${userId}`,
         'users.updateRole': (userId) => `/users/${userId}/update-role`,
 
-        // Food Inventory
+
         'food-inventory.index': () => '/food-inventory',
         'food-inventory.create': () => '/food-inventory/create',
         'food-inventory.store': () => '/food-inventory',
@@ -62,7 +60,7 @@ export function route(
         'food-inventory.destroy': (foodInventoryId) =>
             `/food-inventory/${foodInventoryId}`,
 
-        // Medicine Inventory
+
         'medicine-inventory.index': () => '/medicine-inventory',
         'medicine-inventory.create': () => '/medicine-inventory/create',
         'medicine-inventory.store': () => '/medicine-inventory',
@@ -73,7 +71,7 @@ export function route(
         'medicine-inventory.destroy': (medicineInventoryId) =>
             `/medicine-inventory/${medicineInventoryId}`,
 
-        // Corrals
+
         'corrals.index': () => '/corrals',
         'corrals.create': () => '/corrals/create',
         'corrals.store': () => '/corrals',
@@ -82,7 +80,7 @@ export function route(
         'corrals.update': (corralId) => `/corrals/${corralId}`,
         'corrals.destroy': (corralId) => `/corrals/${corralId}`,
 
-        // Pen Movements
+
         'pen-movements.index': () => '/pen-movements',
         'pen-movements.animal-history': (animalId) =>
             `/animals/${animalId}/pen-movements`,
@@ -90,7 +88,7 @@ export function route(
             `/animals/${animalId}/move-to-corral`,
         'pen-movements.exit': (animalId) => `/animals/${animalId}/exit-corral`,
 
-        // API Analytics
+
         'api.users': () => '/api/users',
         'api.analytics.dashboard-stats': () => '/api/analytics/dashboard-stats',
         'api.analytics.species-distribution': () =>
@@ -101,7 +99,7 @@ export function route(
             '/api/analytics/monthly-expenses',
         'api.analytics.health-alerts': () => '/api/analytics/health-alerts',
 
-        // Deleted Records
+
         'deleted-records.index': () => '/deleted-records',
         'deleted-records.restore': () => '/deleted-records/restore',
         'deleted-records.restore-multiple': () =>
@@ -116,7 +114,7 @@ export function route(
     throw new Error(`Route '${name}' not found`);
 }
 
-// Make route function available globally
+
 declare global {
     function route(
         name: string,
@@ -124,7 +122,7 @@ declare global {
     ): string;
 }
 
-// Assign to window for global access
+
 if (typeof window !== 'undefined') {
     (window as unknown as Record<string, unknown>).route = route;
 }

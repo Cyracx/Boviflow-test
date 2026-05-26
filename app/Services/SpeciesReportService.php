@@ -9,9 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class SpeciesReportService
 {
-    /**
-     * Obtener estadísticas resumen de una especie
-     */
+
+
     public function getSpeciesSummary(Species $species): array
     {
         $animals = $species->animals()->where('status', 'active')->get();
@@ -30,9 +29,8 @@ class SpeciesReportService
         ];
     }
 
-    /**
-     * Obtener reportes de todas las especies
-     */
+
+
     public function getAllSpeciesReports(): Collection
     {
         return Species::active()
@@ -41,9 +39,8 @@ class SpeciesReportService
             ->map(fn($species) => $this->getSpeciesSummary($species));
     }
 
-    /**
-     * Obtener animales de una especie con estadísticas comparativas
-     */
+
+
     public function getSpeciesAnimalsWithStats(Species $species): Collection
     {
         $animals = $species->animals()
@@ -72,9 +69,8 @@ class SpeciesReportService
         });
     }
 
-    /**
-     * Comparar métricas entre especies
-     */
+
+
     public function compareSpeciesMetrics(): array
     {
         $species = Species::active()->get();
@@ -101,9 +97,8 @@ class SpeciesReportService
         })->toArray();
     }
 
-    /**
-     * Obtener animales con bajo rendimiento en su especie
-     */
+
+
     public function getUnderperformingAnimals(Species $species, float $threshold = 0.8): Collection
     {
         $animals = $species->animals()->where('status', 'active')->get();
@@ -115,9 +110,8 @@ class SpeciesReportService
         });
     }
 
-    /**
-     * Obtener mejores animales en su especie
-     */
+
+
     public function getTopPerformingAnimals(Species $species, int $limit = 10): Collection
     {
         return $species->animals()
@@ -134,15 +128,14 @@ class SpeciesReportService
             ]);
     }
 
-    /**
-     * Pronóstico de producción por especie
-     */
+
+
     public function getSpeciesProductionForecast(Species $species): array
     {
         $animals = $species->animals()->where('status', 'active')->get();
         $params = $species->parameters;
 
-        $totalExpectedGain = $animals->count() * $params->expected_daily_weight_gain_max * 30; // 30 días
+        $totalExpectedGain = $animals->count() * $params->expected_daily_weight_gain_max * 30;
         $totalExpectedCost = $animals->sum('cached_total_cost');
 
         return [

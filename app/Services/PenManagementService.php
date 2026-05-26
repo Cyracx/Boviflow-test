@@ -9,9 +9,8 @@ use Carbon\Carbon;
 
 class PenManagementService
 {
-    /**
-     * Move an animal to a corral
-     */
+
+
     public function moveAnimal(
         Animal $animal,
         int $corralId,
@@ -41,9 +40,8 @@ class PenManagementService
         return $movement;
     }
 
-    /**
-     * Exit animal from current corral
-     */
+
+
     public function exitCorral(Animal $animal, ?string $notes = null): void
     {
         if (!$animal->current_corral_id) {
@@ -64,25 +62,22 @@ class PenManagementService
         $animal->update(['current_corral_id' => null]);
     }
 
-    /**
-     * Get animal's current corral
-     */
+
+
     public function getCurrentCorral(Animal $animal): ?Corral
     {
         return $animal->currentCorral;
     }
 
-    /**
-     * Get animals in a specific corral
-     */
+
+
     public function getCorralAnimals(Corral $corral)
     {
         return $corral->animals()->get();
     }
 
-    /**
-     * Get movement history for an animal
-     */
+
+
     public function getMovementHistory(Animal $animal)
     {
         return $animal->penMovements()
@@ -91,9 +86,8 @@ class PenManagementService
             ->get();
     }
 
-    /**
-     * Check if corral needs attention
-     */
+
+
     public function getCorralStatus(Corral $corral): array
     {
         return [
@@ -108,9 +102,8 @@ class PenManagementService
         ];
     }
 
-    /**
-     * Get all corrals status
-     */
+
+
     public function getAllCorralsStatus()
     {
         return Corral::where('is_active', true)
@@ -120,9 +113,8 @@ class PenManagementService
             });
     }
 
-    /**
-     * Get animal movement time in current corral
-     */
+
+
     public function getTimeInCurrentCorral(Animal $animal): ?int
     {
         if (!$animal->current_corral_id) {
@@ -140,9 +132,8 @@ class PenManagementService
         return $currentMovement->entry_date->diffInDays(now());
     }
 
-    /**
-     * Move multiple animals to a corral
-     */
+
+
     public function moveMultipleAnimals(array $animalIds, int $corralId, string $reason = 'transfer'): int
     {
         $moved = 0;
@@ -153,7 +144,7 @@ class PenManagementService
                 $this->moveAnimal($animal, $corralId, $reason);
                 $moved++;
             } catch (\Exception $e) {
-                // Continue with next animal
+
                 continue;
             }
         }

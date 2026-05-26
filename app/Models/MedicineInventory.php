@@ -42,49 +42,44 @@ class MedicineInventory extends Model
         'total_value' => 'decimal:2',
     ];
 
-    /**
-     * Relación con User (propietario)
-     */
+
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Relación con User (creador)
-     */
+
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /**
-     * Relación con User (último editor)
-     */
+
+
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    /**
-     * Relación con InventoryMovements
-     */
+
+
     public function inventoryMovements()
     {
         return $this->hasMany(InventoryMovement::class, 'inventory_id')
             ->where('inventory_type', 'medicine');
     }
 
-    /**
-     * Calcular total_value automáticamente
-     */
+
+
     protected static function booted(): void
     {
         static::saving(function ($model) {
             $model->total_value = $model->quantity * $model->unit_price;
         });
 
-        // Eliminar movimientos de inventario relacionados antes de borrar
+
         static::deleting(function ($model) {
             $model->inventoryMovements()->delete();
         });

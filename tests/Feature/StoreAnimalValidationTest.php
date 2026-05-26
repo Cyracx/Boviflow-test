@@ -14,7 +14,7 @@ class StoreAnimalValidationTest extends TestCase
     {
         parent::setUp();
         $this->seed(\Database\Seeders\SpeciesSeeder::class);
-        // Crear usuario autenticado con acceso confirmado
+
         $user = \App\Models\User::factory()->create([
             'role' => 'admin',
             'email_verified_at' => now(),
@@ -32,7 +32,7 @@ class StoreAnimalValidationTest extends TestCase
             'ear_number' => 'B-001',
             'sex' => 'M',
             'birth_date' => now()->subMonths(6)->format('Y-m-d'),
-            'birth_weight' => 50, // Válido para bovino (20-80)
+            'birth_weight' => 50,
             'status' => 'active',
         ]);
 
@@ -53,7 +53,7 @@ class StoreAnimalValidationTest extends TestCase
             'ear_number' => 'B-002',
             'sex' => 'M',
             'birth_date' => now()->subMonths(6)->format('Y-m-d'),
-            'birth_weight' => 5, // Inválido para bovino (mínimo 20)
+            'birth_weight' => 5,
             'status' => 'active',
         ]);
 
@@ -69,7 +69,7 @@ class StoreAnimalValidationTest extends TestCase
             'ear_number' => 'B-003',
             'sex' => 'M',
             'birth_date' => now()->subMonths(6)->format('Y-m-d'),
-            'birth_weight' => 100, // Inválido para bovino (máximo 80)
+            'birth_weight' => 100,
             'status' => 'active',
         ]);
 
@@ -85,7 +85,7 @@ class StoreAnimalValidationTest extends TestCase
             'ear_number' => 'O-001',
             'sex' => 'F',
             'birth_date' => now()->subMonths(2)->format('Y-m-d'),
-            'birth_weight' => 5, // Válido para ovino (2-8)
+            'birth_weight' => 5,
             'status' => 'active',
         ]);
 
@@ -105,7 +105,7 @@ class StoreAnimalValidationTest extends TestCase
             'ear_number' => 'O-002',
             'sex' => 'F',
             'birth_date' => now()->subMonths(2)->format('Y-m-d'),
-            'birth_weight' => 50, // Inválido para ovino (máximo 8)
+            'birth_weight' => 50,
             'status' => 'active',
         ]);
 
@@ -120,7 +120,7 @@ class StoreAnimalValidationTest extends TestCase
             'birth_date' => now()->subMonths(6)->format('Y-m-d'),
             'birth_weight' => 50,
             'status' => 'active',
-            // species_id falta
+
         ]);
 
         $response->assertSessionHasErrors('species_id');
@@ -129,7 +129,7 @@ class StoreAnimalValidationTest extends TestCase
     public function test_species_id_must_exist()
     {
         $response = $this->post('/animals', [
-            'species_id' => 999, // No existe
+            'species_id' => 999,
             'ear_number' => 'TEST-002',
             'sex' => 'M',
             'birth_date' => now()->subMonths(6)->format('Y-m-d'),
@@ -149,7 +149,7 @@ class StoreAnimalValidationTest extends TestCase
             'ear_number' => 'P-001',
             'sex' => 'M',
             'birth_date' => now()->subMonths(1)->format('Y-m-d'),
-            'birth_weight' => 1.5, // Válido para porcino (1-2)
+            'birth_weight' => 1.5,
             'status' => 'active',
         ]);
 
@@ -169,7 +169,7 @@ class StoreAnimalValidationTest extends TestCase
             'ear_number' => 'C-001',
             'sex' => 'F',
             'birth_date' => now()->subMonths(2)->format('Y-m-d'),
-            'birth_weight' => 3, // Válido para caprino (2-5)
+            'birth_weight' => 3,
             'status' => 'active',
         ]);
 

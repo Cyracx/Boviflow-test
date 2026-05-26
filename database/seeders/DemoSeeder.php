@@ -14,13 +14,11 @@ use Illuminate\Support\Str;
 
 class DemoSeeder extends Seeder
 {
-    /**
-     * Crea el usuario demo con una granja completa lista para explorar.
-     * Credenciales: demo@boviflow.test / Demo1234
-     */
+
+
     public function run(): void
     {
-        // 1. Usuario demo
+
         $demoUser = User::updateOrCreate(
             ['email' => 'demo@boviflow.test'],
             [
@@ -32,7 +30,7 @@ class DemoSeeder extends Seeder
             ]
         );
 
-        // 2. Granja demo
+
         $farm = Farm::updateOrCreate(
             ['name' => 'Rancho Demo Boviflow'],
             [
@@ -47,18 +45,18 @@ class DemoSeeder extends Seeder
             ]
         );
 
-        // Asociar usuario a la granja en la tabla pivot (owner implícito + miembro explícito)
+
         $farm->users()->syncWithoutDetaching([
             $demoUser->id => ['role' => 'owner', 'invited_at' => now(), 'accepted_at' => now()],
         ]);
 
-        // 3. Especie bovinos (reusa si ya existe)
+
         $bovino = Species::firstOrCreate(
             ['name' => 'bovino'],
             ['name' => 'bovino', 'display_name' => 'Bovino']
         );
 
-        // 4. Corrales de la granja demo
+
         $corralesData = [
             ['name' => 'Pastoreo Principal', 'type' => 'grazing',     'capacity' => 80,  'location' => 'Potrero Norte'],
             ['name' => 'Reproducción',        'type' => 'breeding',    'capacity' => 30,  'location' => 'Galpón A'],
@@ -75,28 +73,28 @@ class DemoSeeder extends Seeder
             );
         }
 
-        // 5. Animales de la granja demo
+
         $animalesData = [
-            // Vacas lecheras
+
             ['ear_number' => 'DEMO-001', 'sex' => 'F', 'breed' => 'Holstein',    'purpose' => 'dairy',        'status' => 'active', 'birth_date' => '-3 years', 'current_weight' => 560, 'corral' => 'Reproducción'],
             ['ear_number' => 'DEMO-002', 'sex' => 'F', 'breed' => 'Holstein',    'purpose' => 'dairy',        'status' => 'active', 'birth_date' => '-4 years', 'current_weight' => 590, 'corral' => 'Reproducción'],
             ['ear_number' => 'DEMO-003', 'sex' => 'F', 'breed' => 'Jersey',      'purpose' => 'dairy',        'status' => 'active', 'birth_date' => '-2 years', 'current_weight' => 420, 'corral' => 'Pastoreo Principal'],
             ['ear_number' => 'DEMO-004', 'sex' => 'F', 'breed' => 'Guernsey',    'purpose' => 'dairy',        'status' => 'active', 'birth_date' => '-5 years', 'current_weight' => 510, 'corral' => 'Pastoreo Principal'],
-            // Toros/toretes de engorde
+
             ['ear_number' => 'DEMO-005', 'sex' => 'M', 'breed' => 'Angus',       'purpose' => 'meat',         'status' => 'active', 'birth_date' => '-18 months', 'current_weight' => 480, 'corral' => 'Engorde'],
             ['ear_number' => 'DEMO-006', 'sex' => 'M', 'breed' => 'Brahman',     'purpose' => 'meat',         'status' => 'active', 'birth_date' => '-20 months', 'current_weight' => 510, 'corral' => 'Engorde'],
             ['ear_number' => 'DEMO-007', 'sex' => 'M', 'breed' => 'Hereford',    'purpose' => 'meat',         'status' => 'active', 'birth_date' => '-14 months', 'current_weight' => 395, 'corral' => 'Engorde'],
-            // Doble propósito
+
             ['ear_number' => 'DEMO-008', 'sex' => 'F', 'breed' => 'Simmental',   'purpose' => 'dual_purpose', 'status' => 'active', 'birth_date' => '-3 years', 'current_weight' => 530, 'corral' => 'Pastoreo Principal'],
             ['ear_number' => 'DEMO-009', 'sex' => 'F', 'breed' => 'Charolais',   'purpose' => 'dual_purpose', 'status' => 'active', 'birth_date' => '-2 years', 'current_weight' => 490, 'corral' => 'Pastoreo Principal'],
-            // Terneros
+
             ['ear_number' => 'DEMO-010', 'sex' => 'M', 'breed' => 'Angus',       'purpose' => 'meat',         'status' => 'active', 'birth_date' => '-4 months', 'current_weight' => 120, 'corral' => 'Destete'],
             ['ear_number' => 'DEMO-011', 'sex' => 'F', 'breed' => 'Holstein',    'purpose' => 'dairy',        'status' => 'active', 'birth_date' => '-5 months', 'current_weight' => 130, 'corral' => 'Destete'],
             ['ear_number' => 'DEMO-012', 'sex' => 'M', 'breed' => 'Brahman',     'purpose' => 'meat',         'status' => 'active', 'birth_date' => '-3 months', 'current_weight' => 95,  'corral' => 'Destete'],
-            // Vendidos/fallecidos para mostrar historial
+
             ['ear_number' => 'DEMO-013', 'sex' => 'M', 'breed' => 'Hereford',    'purpose' => 'meat',         'status' => 'sold',   'birth_date' => '-30 months', 'current_weight' => 550, 'corral' => null],
             ['ear_number' => 'DEMO-014', 'sex' => 'F', 'breed' => 'Jersey',      'purpose' => 'dairy',        'status' => 'deceased', 'birth_date' => '-6 years', 'current_weight' => 410, 'corral' => null],
-            // En cuarentena
+
             ['ear_number' => 'DEMO-015', 'sex' => 'F', 'breed' => 'Brahman x Angus', 'purpose' => 'dual_purpose', 'status' => 'active', 'birth_date' => '-1 year', 'current_weight' => 280, 'corral' => 'Cuarentena'],
         ];
 

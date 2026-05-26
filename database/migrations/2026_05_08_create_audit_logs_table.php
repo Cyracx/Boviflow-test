@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('set null')->nullable();
 
-            // Qué acción se realizó
+
             $table->enum('action', [
                 'create',
                 'update',
@@ -25,21 +25,21 @@ return new class extends Migration
                 'permission_change',
             ]);
 
-            // Qué modelo se afectó
-            $table->string('model_type');      // p.ej. "Farm", "User", "Animal"
+
+            $table->string('model_type');
             $table->unsignedBigInteger('model_id');
 
-            // Detalles
-            $table->json('changes')->nullable();  // old => new values
+
+            $table->json('changes')->nullable();
             $table->string('description')->nullable();
 
-            // Información del request
+
             $table->string('ip_address')->nullable();
             $table->string('user_agent')->nullable();
 
             $table->timestamps();
 
-            // Índices para queries
+
             $table->index(['user_id', 'created_at']);
             $table->index(['model_type', 'model_id']);
             $table->index(['action', 'created_at']);

@@ -19,9 +19,8 @@ class SendAccessConfirmationJob
     public string $userName;
     public string $token;
 
-    /**
-     * Create a new job instance.
-     */
+
+
     public function __construct(string $email, string $userName = 'Usuario', string $token = '')
     {
         $this->email = $email;
@@ -29,9 +28,8 @@ class SendAccessConfirmationJob
         $this->token = $token;
     }
 
-    /**
-     * Execute the job.
-     */
+
+
     public function handle(): void
     {
         Log::info('SendAccessConfirmationJob: Iniciando envío para email: ' . $this->email);
@@ -52,7 +50,7 @@ class SendAccessConfirmationJob
             Log::info('SendAccessConfirmationJob: Email enviado exitosamente a ' . $this->email);
         } catch (\Exception $e) {
             Log::error('SendAccessConfirmationJob: Error al enviar email a ' . $this->email . ': ' . $e->getMessage());
-            // No relanzamos la excepción para que el flujo continúe aunque falle el correo
+
         }
     }
 }

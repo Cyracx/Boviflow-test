@@ -65,7 +65,7 @@ export default function SpeciesSelector({
                     const data = await response.json();
                     setSpecies(data);
 
-                    // Si hay un valor seleccionado, buscar la especie correspondiente
+
                     if (value) {
                         const selected = data.find(
                             (s: Species) => s.id === parseInt(String(value)),
@@ -139,7 +139,7 @@ export default function SpeciesSelector({
 
             {error && <InputError message={error} />}
 
-            {/* Mostrar información de la especie seleccionada */}
+
             {selectedSpecies && selectedSpecies.parameters && (
                 <div className="mt-3 rounded-md border border-muted bg-muted/50 p-3 text-sm">
                     <p className="mb-2 font-semibold">

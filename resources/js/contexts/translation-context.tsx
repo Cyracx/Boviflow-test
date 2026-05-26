@@ -38,7 +38,7 @@ export function TranslationProvider({
 
         let result = typeof value === 'string' ? value : (defaultValue || key);
 
-        // Replace {{variable}} with values from params
+
         if (params && typeof result === 'string') {
             Object.keys(params).forEach((paramKey) => {
                 const paramValue = params[paramKey];

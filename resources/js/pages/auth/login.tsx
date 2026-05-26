@@ -34,7 +34,7 @@ export default function Login({ status, canResetPassword }: Props) {
     const copyToClipboard = (text: string, fieldName: string) => {
         navigator.clipboard.writeText(text).then(() => {
             setCopiedField(fieldName);
-            setTimeout(() => setCopiedField(null), 2000); // Resetear estado tras 2 segundos
+            setTimeout(() => setCopiedField(null), 2000);
         });
     };
 
@@ -49,7 +49,7 @@ export default function Login({ status, canResetPassword }: Props) {
             password: demoCredentials.password,
             remember: false,
         });
-        // Enviar en el siguiente tick para que el estado se aplique antes del submit
+
         setTimeout(() => {
             (
                 document.getElementById('demo-login-form') as HTMLFormElement
@@ -173,7 +173,7 @@ export default function Login({ status, canResetPassword }: Props) {
                 </div>
             </form>
 
-            {/* Sección de Credenciales de Demo integrada */}
+
             <div className="mb-8 rounded-2xl border border-blue-100 bg-blue-50/50 p-6 dark:border-blue-900 dark:bg-blue-950/20">
                 <div className="mb-5 flex items-center justify-between">
                     <h3 className="text-base font-semibold text-blue-950 dark:text-blue-100">
@@ -182,7 +182,7 @@ export default function Login({ status, canResetPassword }: Props) {
                 </div>
 
                 <div className="space-y-4">
-                    {/* Fila de Email */}
+
                     <div className="flex items-center justify-between gap-4">
                         <div>
                             <p className="text-sm font-medium text-blue-900 dark:text-blue-200">
@@ -212,7 +212,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         </Button>
                     </div>
 
-                    {/* Fila de Contraseña */}
+
                     <div className="flex items-center justify-between gap-4">
                         <div>
                             <p className="text-sm font-medium text-blue-900 dark:text-blue-200">

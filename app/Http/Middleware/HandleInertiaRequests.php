@@ -32,14 +32,14 @@ class HandleInertiaRequests extends Middleware
             }
         );
 
-        // Determinar el rol del usuario en su granja activa
+
         $farmRole = null;
         $activeFarmId = null;
         $user = $request->user();
 
         if ($user) {
             if ($user->is_super_admin && !session('impersonator_id')) {
-                // Super admin puro (sin impersonar): no necesita farmRole
+
                 $farmRole = 'super_admin';
             } else {
                 $farmId = session('farm_id');
@@ -57,7 +57,7 @@ class HandleInertiaRequests extends Middleware
                     }
                 }
 
-                // Fallback: si no hay farm en sesión, buscar la primera granja del usuario
+
                 if (!$farmRole) {
                     $ownedFarm = Farm::where('owner_id', $user->id)->first();
                     if ($ownedFarm) {

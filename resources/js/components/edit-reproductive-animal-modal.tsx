@@ -82,7 +82,7 @@ export default function EditReproductiveAnimalModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Mating Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="mating_date">
                             {t('reproductive.mating_date')}
@@ -102,7 +102,7 @@ export default function EditReproductiveAnimalModal({
                         )}
                     </div>
 
-                    {/* Insemination Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="insemination_date">
                             {t('reproductive.insemination_date')}
@@ -122,7 +122,7 @@ export default function EditReproductiveAnimalModal({
                         )}
                     </div>
 
-                    {/* Calving Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="calving_date">
                             {t('reproductive.calving_date')}
@@ -142,7 +142,7 @@ export default function EditReproductiveAnimalModal({
                         )}
                     </div>
 
-                    {/* Submit Button */}
+
                     <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"

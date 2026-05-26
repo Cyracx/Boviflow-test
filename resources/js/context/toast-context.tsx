@@ -34,7 +34,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
 
         setToasts((prev) => [...prev, newToast]);
 
-        // Auto remove after duration
+
         if (options.duration !== 0) {
             const duration = options.duration ?? 5000;
             setTimeout(() => {

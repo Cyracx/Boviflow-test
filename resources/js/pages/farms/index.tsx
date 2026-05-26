@@ -47,7 +47,7 @@ export default function FarmsIndex({
     return (
         <div className="min-h-screen bg-background p-6">
             <div className="mx-auto max-w-7xl">
-                {/* Header */}
+
                 <div className="mb-8">
                     <div>
                         <h1 className="text-3xl font-bold">Mis Granjas</h1>
@@ -58,7 +58,7 @@ export default function FarmsIndex({
                     </div>
                 </div>
 
-                {/* Si no hay granjas */}
+
                 {farms.length === 0 && (
                     <Card className="py-12 text-center">
                         <CardContent>
@@ -70,7 +70,7 @@ export default function FarmsIndex({
                     </Card>
                 )}
 
-                {/* Grid de granjas */}
+
                 {farms.length > 0 && (
                     <div className="space-y-4">
                         {farms.map((farm) => (

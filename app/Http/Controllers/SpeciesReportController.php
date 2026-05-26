@@ -18,9 +18,8 @@ class SpeciesReportController extends Controller
         private SpeciesComparisonService $comparisonService
     ) {}
 
-    /**
-     * Dashboard de reportes por especie
-     */
+
+
     public function index(): Response
     {
         $allReports = $this->reportService->getAllSpeciesReports();
@@ -32,17 +31,16 @@ class SpeciesReportController extends Controller
         ]);
     }
 
-    /**
-     * Reporte detallado de una especie
-     */
+
+
     public function show(Request $request, $species)
     {
-        // Validar que el parámetro sea un ID numérico válido
+
         if (!is_numeric($species)) {
             return redirect()->route('species-reports.index');
         }
 
-        // Buscar la especie
+
         $speciesModel = Species::find($species);
         if (!$speciesModel) {
             return redirect()->route('species-reports.index');
@@ -64,9 +62,8 @@ class SpeciesReportController extends Controller
         ]);
     }
 
-    /**
-     * API: Comparación de animales en su especie
-     */
+
+
     public function compareAnimal(Animal $animal): JsonResponse
     {
         return response()->json(
@@ -74,9 +71,8 @@ class SpeciesReportController extends Controller
         );
     }
 
-    /**
-     * API: Ranking en especie
-     */
+
+
     public function ranking(Animal $animal): JsonResponse
     {
         return response()->json(
@@ -84,9 +80,8 @@ class SpeciesReportController extends Controller
         );
     }
 
-    /**
-     * API: Análisis de costo-efectividad
-     */
+
+
     public function costAnalysis(Species $species): JsonResponse
     {
         return response()->json(
@@ -94,9 +89,8 @@ class SpeciesReportController extends Controller
         );
     }
 
-    /**
-     * API: Predicción de performance
-     */
+
+
     public function predictPerformance(Animal $animal): JsonResponse
     {
         return response()->json(
@@ -104,9 +98,8 @@ class SpeciesReportController extends Controller
         );
     }
 
-    /**
-     * API: Comparar animales similares en diferentes especies
-     */
+
+
     public function comparableAnimals(Animal $animal): JsonResponse
     {
         return response()->json(

@@ -8,7 +8,7 @@ use Laravel\Fortify\Features;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
-// Modelos y Controladores
+
 use App\Models\Animal;
 use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\CorralController;
@@ -30,7 +30,7 @@ use App\Http\Controllers\SpeciesController;
 use App\Http\Controllers\SpeciesReportController;
 use App\Http\Controllers\DeletedRecordsController;
 
-// --- Home Route ---
+
 Route::get('/', function () {
     return redirect()->route('dashboard');
 })->middleware('auth');
@@ -39,7 +39,7 @@ Route::get('/welcome', function () {
     return redirect()->route('login');
 })->name('welcome');
 
-// --- Fortify Password Reset Routes ---
+
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', function () {
         return Inertia::render('auth/forgot-password');
@@ -84,25 +84,25 @@ Route::middleware('guest')->group(function () {
     })->name('password.update');
 });
 
-// --- CSRF Token Route ---
+
 Route::get('/api/csrf-token', function (\Illuminate\Http\Request $request) {
     return response()->json([
         'csrf_token' => csrf_token(),
     ]);
 });
 
-// --- Email Verification Routes (Nuevos usuarios) ---
+
 Route::middleware('guest')->group(function () {
     Route::get('/verify-email', function () {
         return Inertia::render('auth/verify-email');
     })->name('verify.email');
 });
 
-// ✅ Email Verification Routes CON CSRF PROTECTION
-// El frontend envía X-CSRF-Token en el header, así que ahora sí la chequeamos
+
+
 Route::middleware([
     'guest',
-    'throttle:3,5'  // ✅ Rate limiting activo
+    'throttle:3,5'
 ])->group(function () {
     Route::post('/api/resend-code', function (\Illuminate\Http\Request $request) {
         $request->validate([
@@ -118,10 +118,10 @@ Route::middleware([
             );
         }
 
-        // Generar nuevo código de verificación
+
         $verificationCode = \App\Models\VerificationCode::createForEmail($request->email);
 
-        // Enviar correo con el código (el job busca el código desde BD)
+
         \App\Jobs\SendVerificationCodeJob::dispatch($request->email, $user->name);
 
         return response()->json([
@@ -159,7 +159,7 @@ Route::middleware([
             'password' => 'required|min:8|confirmed',
         ]);
 
-        // Verificar que el código fue validado
+
         $verified = \App\Models\VerificationCode::where('email', $request->email)
             ->where('verified', true)
             ->latest()
@@ -181,21 +181,21 @@ Route::middleware([
             );
         }
 
-        // Generar token seguro de acceso
+
         $accessToken = \Illuminate\Support\Str::random(60);
 
-        // Establecer contraseña, marcar como verificado y guardar token
+
         $user->update([
             'password' => Hash::make($request->password),
             'email_verified_at' => now(),
             'access_token' => $accessToken,
-            'can_access' => false, // Requiere confirmación de email
+            'can_access' => false,
         ]);
 
-        // Marcar todos los códigos como usados
+
         \App\Models\VerificationCode::where('email', $request->email)->delete();
 
-        // Enviar email de confirmación de acceso después de responder al cliente
+
         \App\Jobs\SendAccessConfirmationJob::dispatchAfterResponse($request->email, $user->name, $accessToken);
 
         return response()->json([
@@ -204,9 +204,9 @@ Route::middleware([
     })->name('api.set-password');
 });
 
-// --- Access Confirmation Routes (Sin protección, accesibles por token) ---
+
 Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class)->group(function () {
-    // Ruta compatible para emails antiguos con /api/confirm-access
+
     Route::get('/api/confirm-access/{token}', function (\Illuminate\Http\Request $request, string $token) {
         $user = \App\Models\User::where('access_token', $token)->first();
 
@@ -217,7 +217,7 @@ Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken:
             ]);
         }
 
-        // Activar acceso y limpiar token
+
         $user->update([
             'access_token' => null,
             'can_access' => true,
@@ -239,7 +239,7 @@ Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken:
             ]);
         }
 
-        // Activar acceso y limpiar token
+
         $user->update([
             'access_token' => null,
             'can_access' => true,
@@ -252,42 +252,42 @@ Route::withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken:
     })->name('confirm-access');
 });
 
-// --- Rutas Protegidas (Requieren autenticación) ---
+
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // =============== RUTAS DE ADMINISTRACIÓN ===============
+
     Route::middleware(['admin', 'throttle:60,1'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/farms', [AdminController::class, 'farms'])->name('farms');
         Route::get('/logs', [AdminController::class, 'logs'])->name('logs');
 
-        // Gestión de usuarios
+
         Route::get('/users', [AdminController::class, 'users'])->name('users');
         Route::post('/users/{user}/make-super-admin', [AdminController::class, 'makeUserSuperAdmin'])->name('users.make-super-admin');
         Route::post('/users/{user}/remove-super-admin', [AdminController::class, 'removeSuperAdminFromUser'])->name('users.remove-super-admin');
 
-        // Configuración del super admin
+
         Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
         Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
 
-        // ✅ RATE LIMITING más estricto para cambios de estado (acción sensible)
+
         Route::patch('/farms/{farm}/status', [AdminController::class, 'updateFarmStatus'])
-            ->middleware('throttle:10,1')  // 10 cambios por minuto máximo
+            ->middleware('throttle:10,1')
             ->name('farms.update-status');
 
-        // Impersonación de granjas
+
         Route::post('/farms/{farm}/impersonate', [AdminController::class, 'impersonateFarm'])
             ->middleware('throttle:20,1')
             ->name('farms.impersonate');
     });
 
-    // Salir de impersonación (sin middleware admin, el usuario ya es el propietario)
+
     Route::post('/admin/impersonate/leave', [AdminController::class, 'leaveImpersonation'])
         ->name('admin.impersonate.leave');
 
-    // 1. Dashboard (Centro de Comando de la Granja)
+
     Route::get('dashboard', function () {
-        // Redirigir super admin a panel admin
+
         if (Auth::user()?->is_super_admin) {
             return redirect()->route('admin.dashboard');
         }
@@ -343,27 +343,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return Inertia::render('dashboard', ['animals' => $animals]);
     })->name('dashboard');
 
-    // ================ FARM MANAGEMENT & SCOPED ROUTES ================
+
     require __DIR__ . '/farm-routes.php';
 
-    // 1.5 Analytics Module (Gráficos y Estadísticas)
+
     Route::get('analytics', function () {
         return Inertia::render('analytics');
     })->name('analytics');
 
-    // 1.6 Reports Module (Reportes PDF)
+
     Route::get('reports', function () {
         return Inertia::render('reports');
     })->name('reports.index');
 
-    // NIVEL 2.1: Calendar Route
+
     Route::get('/calendar', function () {
         return Inertia::render('calendar/index');
     })->name('calendar.index');
 
     Route::get('/api/calendar/events', [CalendarController::class, 'getEvents'])->name('calendar.events');
 
-    // NIVEL 2.2: Genealogy Tree Route
+
     Route::get('/genealogy', function () {
         $animals = Animal::query()
             ->withSum('healthRecords', 'cost')
@@ -393,20 +393,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('genealogy.tree');
 
-    // API Genealogy Routes
+
     Route::get('/api/genealogy/{animal}/tree', [GenealogyController::class, 'getTree'])->name('genealogy.api.tree');
     Route::get('/api/genealogy/{animal}/parents', [GenealogyController::class, 'getParents'])->name('genealogy.api.parents');
     Route::get('/api/genealogy/{animal}/children', [GenealogyController::class, 'getChildren'])->name('genealogy.api.children');
     Route::get('/api/genealogy/{animal}/siblings', [GenealogyController::class, 'getSiblings'])->name('genealogy.api.siblings');
     Route::post('/api/genealogy/{animal}/relations', [GenealogyController::class, 'updateRelations'])->name('genealogy.api.update');
-    // NIVEL 2.3: Alert System Routes (WhatsApp + Push)
+
     Route::get('/api/alerts/unread', [AlertController::class, 'unread'])->name('alerts.unread');
     Route::get('/api/alerts', [AlertController::class, 'index'])->name('alerts.index');
     Route::get('/api/alerts/stats', [AlertController::class, 'stats'])->name('alerts.stats');
     Route::post('/api/alerts/{alert}/read', [AlertController::class, 'markAsRead'])->name('alerts.mark-read');
     Route::post('/api/alerts/read-all', [AlertController::class, 'markAllAsRead'])->name('alerts.mark-all-read');
     Route::delete('/api/alerts/{alert}', [AlertController::class, 'destroy'])->name('alerts.destroy');
-    // 2. Tu módulo actual de inventario
+
     Route::get('/animals', [AnimalController::class, 'index'])->name('animals.index');
     Route::get('/animals/export', [AnimalController::class, 'export'])->name('animals.export');
     Route::get('/animals/import-template', [AnimalController::class, 'importTemplate'])->name('animals.import-template');
@@ -416,7 +416,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/animals/{animal}', [AnimalController::class, 'update'])->name('animals.update');
     Route::delete('/animals/{animal}', [AnimalController::class, 'destroy'])->name('animals.destroy');
 
-    // 3. Módulo de control individual (Ver detalles y agregar registros)
+
     Route::get('/animals/{animal}', [AnimalController::class, 'show'])->name('animals.show');
     Route::get('/animals/{animal}/qrcode', [AnimalController::class, 'qrCode'])->name('animals.qrcode');
     Route::put('/animals/{animal}/reproductive-dates', [AnimalController::class, 'updateReproductiveDates'])->name('animals.update-reproductive-dates');
@@ -430,7 +430,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/reproductive-records/{reproductiveRecord}', [ReproductiveRecordController::class, 'update'])->name('reproductive-records.update');
     Route::delete('/reproductive-records/{reproductiveRecord}', [ReproductiveRecordController::class, 'destroy'])->name('reproductive-records.destroy');
 
-    // 3.5 Corral Management Module (Gestión de Corrales y Movimientos)
+
     Route::get('/corrals', [CorralController::class, 'index'])->name('corrals.index');
     Route::get('/corrals/create', [CorralController::class, 'create'])->name('corrals.create');
     Route::post('/corrals', [CorralController::class, 'store'])->name('corrals.store');
@@ -440,7 +440,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/corrals/{corral}', [CorralController::class, 'destroy'])->name('corrals.destroy');
     Route::get('/api/corrals/{corral}/animals', [CorralController::class, 'getCurrentAnimals'])->name('corrals.api.animals');
 
-    // Pen Movements Routes
+
     Route::get('/pen-movements', [AnimalPenMovementController::class, 'index'])->name('pen-movements.index');
     Route::get('/animals/{animal}/pen-movements', [AnimalPenMovementController::class, 'animalHistory'])->name('pen-movements.animal-history');
     Route::post('/animals/{animal}/move-to-corral', [AnimalPenMovementController::class, 'moveAnimal'])->name('pen-movements.move');
@@ -448,17 +448,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/api/animals/{animal}/pen-movements', [AnimalPenMovementController::class, 'getAnimalMovements'])->name('pen-movements.api.animal');
     Route::get('/api/corrals/{corral}/movements', [AnimalPenMovementController::class, 'getCorralHistory'])->name('pen-movements.api.corral');
 
-    // 3.6 Inventory Module (Inventarios de Alimentos y Medicamentos)
+
     Route::resource('food-inventory', FoodInventoryController::class);
     Route::resource('medicine-inventory', MedicineInventoryController::class);
 
-    // Species Management - API Routes
+
     Route::prefix('api')->group(function () {
         Route::get('/species', [SpeciesController::class, 'index'])->name('api.species.index');
         Route::get('/species/{species}', [SpeciesController::class, 'show'])->name('api.species.show');
         Route::get('/species/selector/list', [SpeciesController::class, 'selectorList'])->name('api.species.selector');
 
-        // Species Reports - API Routes
+
         Route::get('/animal/{animal}/compare', [SpeciesReportController::class, 'compareAnimal'])->name('api.animal.compare');
         Route::get('/animal/{animal}/ranking', [SpeciesReportController::class, 'ranking'])->name('api.animal.ranking');
         Route::get('/animal/{animal}/predict', [SpeciesReportController::class, 'predictPerformance'])->name('api.animal.predict');
@@ -466,13 +466,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/species/{species}/cost-analysis', [SpeciesReportController::class, 'costAnalysis'])->name('api.species.cost-analysis');
     });
 
-    // Species Reports Routes
+
     Route::prefix('species-reports')->group(function () {
         Route::get('/', [SpeciesReportController::class, 'index'])->name('species-reports.index');
         Route::get('/{species}', [SpeciesReportController::class, 'show'])->where('species', '[0-9]+')->name('species-reports.show');
     });
 
-    // 4. Health Records Module
+
     Route::get('/health-records', function () {
         $healthRecords = \App\Models\HealthRecord::with(['animal' => function ($q) {
             $q->select('id', 'uuid', 'ear_number', 'sex');
@@ -494,7 +494,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('health-records.index');
 
-    // 5. Feed Records Module
+
     Route::get('/feed-records', function () {
         $feedRecords = \App\Models\FeedRecord::with(['animal' => function ($q) {
             $q->select('id', 'uuid', 'ear_number', 'sex');
@@ -516,7 +516,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('feed-records.index');
 
-    // 5.5 Reproductive Records Module (Standalone)
+
     Route::get('/reproductive-records', function () {
         $reproductiveRecords = \App\Models\ReproductiveRecord::with(['animal' => function ($q) {
             $q->select('id', 'uuid', 'ear_number', 'sex');
@@ -538,7 +538,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('reproductive-records.index');
 
-    // 6. Reproductive Control Module
+
     Route::get('/reproductive-control', function () {
         $animals = Animal::where(function ($query) {
             $query->whereNotNull('mating_date')
@@ -563,12 +563,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]);
     })->name('reproductive-control.index');
 
-    // 7. PDF Reports Module
+
     Route::get('/animals/{animal}/pdf', [PDFController::class, 'animalChart'])->name('animals.pdf');
     Route::get('/reports/feed-costs', [PDFController::class, 'feedCostsReport'])->name('reports.feed-costs');
     Route::get('/reports/health-inventory', [PDFController::class, 'healthInventory'])->name('reports.health-inventory');
 
-    // Test PDF route
+
     Route::get('/test-pdf', function () {
         try {
             $html = '<html><body><h1>Test PDF</h1><p>If you see this, PDF generation works!</p></body></html>';
@@ -583,7 +583,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         }
     })->name('test.pdf');
 
-    // 8. Analytics API Endpoints
+
     Route::middleware('api.json', 'throttle:30,1')->group(function () {
         Route::get('/api/analytics/all', [AnalyticsController::class, 'getAllAnalytics'])->name('api.analytics.all');
         Route::get('/api/analytics/dashboard-stats', [AnalyticsController::class, 'getDashboardStats'])->name('api.analytics.dashboard-stats');
@@ -598,7 +598,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return Animal::withoutTrashed()->orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex', 'status']);
     })->name('api.animals.list');
 
-    // Admin routes (only admin role)
+
     Route::middleware('admin')->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');

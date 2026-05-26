@@ -15,8 +15,8 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             line-height: 1.6;
-            color: #374151;
-            background-color: #ffffff;
+            color:
+            background-color:
         }
 
         .container {
@@ -26,17 +26,17 @@
         }
 
         .header {
-            background: #ffffff;
+            background:
             padding: 32px 24px;
             text-align: center;
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid
         }
 
         .header h1 {
             font-size: 20px;
             font-weight: 600;
             margin: 0;
-            color: #111827;
+            color:
         }
 
         .content {
@@ -46,24 +46,24 @@
         .greeting {
             font-size: 15px;
             margin-bottom: 16px;
-            color: #374151;
+            color:
             line-height: 1.6;
         }
 
         .greeting strong {
-            color: #111827;
+            color:
         }
 
         .description {
             font-size: 14px;
-            color: #6b7280;
+            color:
             margin-bottom: 28px;
             line-height: 1.7;
         }
 
         .button {
             display: inline-block;
-            background: #111827;
+            background:
             color: white;
             padding: 12px 32px;
             text-decoration: none;
@@ -80,62 +80,62 @@
         }
 
         .info-box {
-            background: #f1f3ff;
-            border-left: 4px solid #667eea;
+            background:
+            border-left: 4px solid
             padding: 20px;
             border-radius: 8px;
             margin: 24px 0;
             font-size: 14px;
-            color: #2c3e50;
+            color:
         }
 
         .info-box strong {
-            color: #667eea;
+            color:
         }
 
         .warning {
-            background: #fff3e0;
-            border-left: 4px solid #ff9800;
+            background:
+            border-left: 4px solid
             padding: 20px;
             border-radius: 8px;
             margin: 24px 0;
             font-size: 13px;
-            color: #6d4c41;
+            color:
         }
 
         .warning strong {
-            color: #f57c00;
+            color:
             display: block;
             margin-bottom: 12px;
         }
 
         .info-box {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
+            background:
+            border: 1px solid
             padding: 16px;
             border-radius: 4px;
             margin: 20px 0;
             font-size: 14px;
-            color: #6b7280;
+            color:
             line-height: 1.6;
         }
 
         .info-box strong {
-            color: #374151;
+            color:
         }
 
         .divider {
             height: 1px;
-            background: #e5e7eb;
+            background:
             margin: 28px 0;
         }
 
         .footer {
-            background: #f9fafb;
+            background:
             padding: 20px 24px;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid
             font-size: 12px;
-            color: #9ca3af;
+            color:
             text-align: center;
         }
     </style>

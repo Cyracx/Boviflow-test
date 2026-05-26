@@ -32,7 +32,7 @@ interface Props {
     animals: Animal[];
 }
 
-// Función para formatear números con comas de miles
+
 const formatNumber = (value: number | string, decimals = 0): string => {
     const num = typeof value === 'string' ? parseFloat(value) : value;
     if (isNaN(num)) return '0';
@@ -77,7 +77,7 @@ export default function Dashboard({ animals }: Props) {
         const maleProportion = animals.filter((a) => a.sex === 'M').length;
         const femaleProportion = animals.filter((a) => a.sex === 'F').length;
 
-        // Upcoming important dates
+
         const upcomingEvents = animals
             .filter((a) => a.insemination_date || a.calving_date)
             .map((a) => ({
@@ -105,7 +105,7 @@ export default function Dashboard({ animals }: Props) {
             <Head title={t('nav.dashboard')} />
 
             <div className="space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('nav.dashboard')}
@@ -115,9 +115,9 @@ export default function Dashboard({ animals }: Props) {
                     </p>
                 </div>
 
-                {/* Global Metrics Cards */}
+
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    {/* Total Inventory */}
+
                     <div className="rounded-lg border border-border bg-card p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <p className="text-xs font-medium text-muted-foreground uppercase">
@@ -133,7 +133,7 @@ export default function Dashboard({ animals }: Props) {
                         </p>
                     </div>
 
-                    {/* Active Animals */}
+
                     <div className="rounded-lg border border-border bg-card p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <p className="text-xs font-medium text-muted-foreground uppercase">
@@ -155,7 +155,7 @@ export default function Dashboard({ animals }: Props) {
                         </p>
                     </div>
 
-                    {/* Health Costs */}
+
                     <div className="rounded-lg border border-border bg-card p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <p className="text-xs font-medium text-muted-foreground uppercase">
@@ -178,7 +178,7 @@ export default function Dashboard({ animals }: Props) {
                         </p>
                     </div>
 
-                    {/* Feed Costs */}
+
                     <div className="rounded-lg border border-border bg-card p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <p className="text-xs font-medium text-muted-foreground uppercase">
@@ -200,9 +200,9 @@ export default function Dashboard({ animals }: Props) {
                     </div>
                 </div>
 
-                {/* Herd Composition & Quick Actions */}
+
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    {/* Gender Distribution */}
+
                     <div className="rounded-lg border border-border bg-card p-6 lg:col-span-2">
                         <h3 className="mb-6 text-lg font-bold text-foreground">
                             {t('dashboard.herd_composition')}
@@ -234,7 +234,7 @@ export default function Dashboard({ animals }: Props) {
                         )}
                     </div>
 
-                    {/* Quick Actions */}
+
                     <div className="rounded-lg border border-border bg-card p-6">
                         <h3 className="mb-4 text-lg font-bold text-foreground">
                             {t('dashboard.quick_actions')}
@@ -270,7 +270,7 @@ export default function Dashboard({ animals }: Props) {
                     </div>
                 </div>
 
-                {/* Upcoming Events & Alerts */}
+
                 {upcomingEvents.length > 0 && (
                     <div className="rounded-lg border border-border bg-card p-6">
                         <h3 className="mb-4 text-lg font-bold text-foreground">
@@ -315,7 +315,7 @@ export default function Dashboard({ animals }: Props) {
                     </div>
                 )}
 
-                {/* Recent Animals */}
+
                 <div className="overflow-hidden rounded-lg border border-border bg-card p-6">
                     <div className="mb-6 flex items-center justify-between">
                         <h3 className="text-lg font-bold text-foreground">

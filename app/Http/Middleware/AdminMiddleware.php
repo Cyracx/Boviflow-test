@@ -17,12 +17,12 @@ class AdminMiddleware
             abort(403, 'Acceso denegado.');
         }
 
-        // Super admin: acceso total
+
         if ($user->is_super_admin) {
             return $next($request);
         }
 
-        // Admin de granja (owner): acceso a módulos de gestión de su granja
+
         $farmId = session('farm_id');
         if ($farmId) {
             $farm = Farm::find($farmId);

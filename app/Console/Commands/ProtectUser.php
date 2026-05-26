@@ -7,23 +7,16 @@ use Illuminate\Console\Command;
 
 class ProtectUser extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+
+
     protected $signature = 'app:protect-user {user_id} {--unprotect}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
+
+
     protected $description = 'Proteger o desproteger un usuario de ser eliminado';
 
-    /**
-     * Execute the console command.
-     */
+
+
     public function handle()
     {
         $userId = $this->argument('user_id');

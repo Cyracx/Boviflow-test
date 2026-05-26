@@ -92,7 +92,7 @@ export default function EditFoodInventoryModal({
                 '¿Estás seguro de que deseas eliminar este registro?',
             )
         ) {
-            // Delete logic - use router.delete or similar
+
             const form = new FormData();
             fetch(`/food-inventory/${foodItem.id}`, {
                 method: 'DELETE',
@@ -125,7 +125,7 @@ export default function EditFoodInventoryModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Name */}
+
                     <div className="space-y-2">
                         <Label htmlFor="name">
                             {t('food_inventory.name')} *
@@ -143,7 +143,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.name} />
                     </div>
 
-                    {/* Type */}
+
                     <div className="space-y-2">
                         <Label htmlFor="type">
                             {t('food_inventory.type')} *
@@ -179,7 +179,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.type} />
                     </div>
 
-                    {/* Quantity */}
+
                     <div className="space-y-2">
                         <Label htmlFor="quantity_kg">
                             {t('food_inventory.quantity_kg')} *
@@ -199,7 +199,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.quantity_kg} />
                     </div>
 
-                    {/* Unit Price */}
+
                     <div className="space-y-2">
                         <Label htmlFor="unit_price">
                             {t('food_inventory.unit_price')} *
@@ -219,7 +219,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.unit_price} />
                     </div>
 
-                    {/* Supplier */}
+
                     <div className="space-y-2">
                         <Label htmlFor="supplier">
                             {t('food_inventory.supplier')}
@@ -237,7 +237,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.supplier} />
                     </div>
 
-                    {/* Purchase Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="purchase_date">
                             {t('food_inventory.purchase_date')}
@@ -255,7 +255,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.purchase_date} />
                     </div>
 
-                    {/* Expiration Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="expiration_date">
                             {t('food_inventory.expiration_date')}
@@ -273,7 +273,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.expiration_date} />
                     </div>
 
-                    {/* Status */}
+
                     <div className="space-y-2">
                         <Label htmlFor="status">
                             {t('food_inventory.status')}
@@ -303,7 +303,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.status} />
                     </div>
 
-                    {/* Notes */}
+
                     <div className="space-y-2">
                         <Label htmlFor="notes">
                             {t('food_inventory.notes')}
@@ -319,7 +319,7 @@ export default function EditFoodInventoryModal({
                         <InputError message={errors.notes} />
                     </div>
 
-                    {/* Buttons */}
+
                     <div className="flex justify-between gap-3 pt-4">
                         <Button
                             type="button"

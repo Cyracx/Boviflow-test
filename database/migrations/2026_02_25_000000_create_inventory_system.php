@@ -6,13 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     * MIGRACIÓN: M25 (inventory system - ya estaba bien consolidada)
-     * - food_inventory
-     * - medicine_inventory
-     * - inventory_movements
-     */
+
+
     public function up(): void
     {
         Schema::create('food_inventory', function (Blueprint $table) {
@@ -20,7 +15,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->string('name');
             $table->text('description')->nullable();
-            $table->string('type'); // hay, grano, ensilaje, etc.
+            $table->string('type');
             $table->decimal('quantity_kg', 10, 2);
             $table->decimal('unit_price', 10, 2);
             $table->decimal('total_value', 10, 2);
@@ -30,18 +25,18 @@ return new class extends Migration
             $table->enum('status', ['available', 'used', 'expired', 'discarded'])->default('available');
             $table->text('notes')->nullable();
 
-            // Audit
+
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
 
             $table->timestamps();
 
-            // Foreign keys
+
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
             $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');
 
-            // Indexes
+
             $table->index('status');
             $table->index('user_id');
             $table->index('expiration_date');
@@ -52,10 +47,10 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->string('name');
             $table->text('description')->nullable();
-            $table->string('type'); // vaccine, antibiotic, vitamin, etc.
+            $table->string('type');
             $table->string('active_ingredient')->nullable();
             $table->decimal('quantity', 10, 2);
-            $table->string('unit'); // ml, tablets, vials, etc.
+            $table->string('unit');
             $table->decimal('unit_price', 10, 2);
             $table->decimal('total_value', 10, 2);
             $table->string('supplier')->nullable();
@@ -66,18 +61,18 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->text('side_effects')->nullable();
 
-            // Audit
+
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
 
             $table->timestamps();
 
-            // Foreign keys
+
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
             $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');
 
-            // Indexes
+
             $table->index('status');
             $table->index('user_id');
             $table->index('type');
@@ -93,16 +88,16 @@ return new class extends Migration
             $table->decimal('quantity_change', 10, 2);
             $table->decimal('quantity_before', 10, 2);
             $table->decimal('quantity_after', 10, 2);
-            $table->string('reference')->nullable(); // ID de venta, uso, etc.
+            $table->string('reference')->nullable();
             $table->text('notes')->nullable();
             $table->date('movement_date');
 
             $table->timestamps();
 
-            // Foreign keys
+
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
 
-            // Indexes
+
             $table->index('movement_date');
             $table->index('inventory_type');
             $table->index('user_id');
@@ -110,9 +105,8 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
+
     public function down(): void
     {
         Schema::dropIfExists('inventory_movements');

@@ -5,18 +5,14 @@ namespace Database\Factories;
 use App\Models\Corral;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Corral>
- */
+
+
 class CorralFactory extends Factory
 {
     protected $model = Corral::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+
+
     public function definition(): array
     {
         $types = ['breeding', 'grazing', 'quarantine', 'hospital', 'weaning', 'fattening'];

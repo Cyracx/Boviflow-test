@@ -31,6 +31,8 @@ export default defineConfig({
             ? [
                   wayfinder({
                       formVariants: true,
+                      command:
+                          'php artisan wayfinder:generate && node scripts/strip-wayfinder-comments.mjs',
                   }),
               ]
             : []),

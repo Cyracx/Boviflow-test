@@ -28,7 +28,7 @@ export default function ProfitabilityMetrics({
         (Number(animal.current_weight) || 0) -
         (Number(animal.birth_weight) || 0);
 
-    // Determine if profitability is good (lower score is better)
+
     const isProfitable = profitabilityScore < 5 && profitabilityScore > 0;
 
     return (
@@ -41,7 +41,7 @@ export default function ProfitabilityMetrics({
             </div>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                {/* Cost per KG */}
+
                 <div className="rounded-lg border border-border p-4">
                     <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         Costo/kg
@@ -54,7 +54,7 @@ export default function ProfitabilityMetrics({
                     </p>
                 </div>
 
-                {/* Daily Gain */}
+
                 <div className="rounded-lg border border-border p-4">
                     <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         Ganancia Diaria
@@ -71,7 +71,7 @@ export default function ProfitabilityMetrics({
                     </p>
                 </div>
 
-                {/* Weight Gained */}
+
                 <div className="rounded-lg border border-border p-4">
                     <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         Peso Total
@@ -89,7 +89,7 @@ export default function ProfitabilityMetrics({
                 </div>
             </div>
 
-            {/* Profitability Score */}
+
             <div className="mt-6 space-y-3 border-t border-border pt-6">
                 <div>
                     <div className="flex items-center justify-between">
@@ -107,7 +107,7 @@ export default function ProfitabilityMetrics({
                     </p>
                 </div>
 
-                {/* Score breakdown */}
+
                 {profitabilityScore > 0 && (
                     <div className="grid grid-cols-3 gap-3 rounded-lg bg-muted/50 p-4">
                         <div>
@@ -149,7 +149,7 @@ export default function ProfitabilityMetrics({
                     </div>
                 )}
 
-                {/* Assessment */}
+
                 {profitabilityScore > 0 && (
                     <div className="space-y-1 rounded-lg border border-border p-3">
                         <div className="flex items-center gap-2">

@@ -90,7 +90,7 @@ class SpeciesControllerTest extends TestCase
                 '*' => ['id', 'name', 'display_name']
             ]);
 
-        // Verify that parameters are NOT included in the selector list
+
         $data = $response->json();
         foreach ($data as $species) {
             $this->assertArrayNotHasKey('parameters', $species);
@@ -110,7 +110,7 @@ class SpeciesControllerTest extends TestCase
     public function test_only_active_species_returned()
     {
         $this->authenticateUser();
-        // Desactivar una especie
+
         $species = Species::first();
         $species->update(['active' => false]);
 

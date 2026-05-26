@@ -7,9 +7,8 @@ use Illuminate\Notifications\Messages\MailMessage;
 
 class ResetPasswordNotification extends ResetPassword
 {
-    /**
-     * Build the mail representation of the notification.
-     */
+
+
     public function toMail($notifiable)
     {
         $url = url(

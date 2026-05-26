@@ -18,7 +18,7 @@ class InventorySeeder extends Seeder
             return;
         }
 
-        // Food Inventory
+
         $foodNames = ['Heno de alfalfa', 'Grano de maíz', 'Ensilaje de maíz', 'Concentrado balanceado', 'Paja', 'Heno de pasto mixto', 'Sorgo forrajero', 'Avena'];
         $foodTypes = ['hay', 'grain', 'silage', 'supplement', 'formula', 'other'];
         $foodSuppliers = ['Granja Del Valle', 'Agrocomercial S.A.', 'Distributora Agrícola', 'Proveedora del Campo', 'La Mejor Cosecha'];
@@ -44,7 +44,7 @@ class InventorySeeder extends Seeder
             ]);
         }
 
-        // Medicine Inventory
+
         $medicineNames = ['Vacuna contra Fiebre Aftosa', 'Antibiótico (Oxitetraciclina)', 'Desparasitante (Albendazol)', 'Vitaminas A, D, E', 'Inyectable antiinflamatorio', 'Pomada cicatrizante', 'Solución bucal'];
         $medicineTypes = ['vaccine', 'antibiotic', 'dewormer', 'vitamin', 'treatment', 'treatment', 'other'];
         $medicineSuppliers = ['Farmacéutica Veterinaria', 'Laboratorio de Salud Animal', 'Distribuidora de Medicinas', 'Suministros Veterinarios S.A.', 'La Botica del Rancho'];

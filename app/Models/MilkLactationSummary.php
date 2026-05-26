@@ -36,26 +36,23 @@ class MilkLactationSummary extends Model
         'avg_quality_score' => 'decimal:2',
     ];
 
-    /**
-     * Relación: Un resumen pertenece a un Animal
-     */
+
+
     public function animal(): BelongsTo
     {
         return $this->belongsTo(Animal::class);
     }
 
-    /**
-     * Relación: Un resumen tiene muchos registros de leche
-     */
+
+
     public function milkRecords(): HasMany
     {
         return $this->hasMany(MilkRecord::class, 'animal_id', 'animal_id')
             ->where('lactation_cycle', $this->lactation_cycle);
     }
 
-    /**
-     * Determinar si la lactancia sigue activa
-     */
+
+
     public function isActive(): bool
     {
         return $this->end_date === null;

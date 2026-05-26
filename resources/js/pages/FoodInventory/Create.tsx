@@ -36,7 +36,7 @@ export default function FoodInventoryCreate() {
             <Head title="Crear Alimento" />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-center gap-4">
                     <Link href="/food-inventory">
                         <Button variant="outline" size="icon">
@@ -53,7 +53,7 @@ export default function FoodInventoryCreate() {
                     </div>
                 </div>
 
-                {/* Form */}
+
                 <div className="max-w-2xl rounded-lg border border-border p-6">
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

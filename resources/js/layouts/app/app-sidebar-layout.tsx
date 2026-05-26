@@ -1,5 +1,5 @@
 import { usePage, router } from '@inertiajs/react';
-import { ShieldAlert } from 'lucide-react'; 
+import { ShieldAlert } from 'lucide-react';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';

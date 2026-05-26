@@ -96,8 +96,8 @@ export default function EditAnimalModal({
                         <SpeciesSelector
                             value={data.species_id}
                             onChange={(value, species) => {
-                                // No permitir cambiar la especie en edición
-                                // setData('species_id', String(value));
+
+
                             }}
                             error={errors.species_id as string}
                             disabled={true}

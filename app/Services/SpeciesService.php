@@ -6,69 +6,54 @@ use App\Models\Species;
 use App\Models\Animal;
 use Illuminate\Support\Collection;
 
-/**
- * SpeciesService
- * 
- * Servicio para manejar lógica relacionada con especies.
- * Proporciona métodos para validar, comparar y trabajar con parámetros de especies.
- */
+
+
 class SpeciesService
 {
-    /**
-     * Obtener todas las especies activas
-     */
+
+
     public function getActiveSpecies(): Collection
     {
         return Species::active()->get();
     }
 
-    /**
-     * Obtener especies con sus parámetros
-     */
+
+
     public function getSpeciesWithParameters(): Collection
     {
         return Species::active()->with('parameters')->get();
     }
 
-    /**
-     * Obtener una especie por nombre
-     */
+
+
     public function getSpeciesByName(string $name): ?Species
     {
         return Species::where('name', $name)->first();
     }
 
-    /**
-     * Obtener una especie por ID
-     */
+
+
     public function getSpeciesById(int $id): ?Species
     {
         return Species::find($id);
     }
 
-    /**
-     * Validar si un peso está en rango para el nacimiento en esta especie
-     */
+
+
     public function isValidBirthWeight(Species $species, float $weight): bool
     {
         return $species->isValidBirthWeight($weight);
     }
 
-    /**
-     * Validar si una ganancia diaria de peso es normal para la especie
-     */
+
+
     public function isNormalDailyWeightGain(Species $species, float $gain): bool
     {
         return $species->isNormalDailyWeightGain($gain);
     }
 
-    /**
-     * Obtener rango de pesos para una especie en una etapa
-     * 
-     * @param Species $species
-     * @param string $stage 'birth', 'weaning', 'one_year', 'current'
-     * @return array|null
-     */
+
+
     public function getWeightRangeForStage(Species $species, string $stage): ?array
     {
         $params = $species->getParameters();
@@ -91,9 +76,8 @@ class SpeciesService
         };
     }
 
-    /**
-     * Comparar ganancia diaria de peso de un animal con su especie
-     */
+
+
     public function compareWeightGainToSpecies(Animal $animal): array
     {
         if (!$animal->species || !$animal->daily_weight_gain) {
@@ -135,9 +119,8 @@ class SpeciesService
         ];
     }
 
-    /**
-     * Validar gestación basada en la especie
-     */
+
+
     public function validateGestation(Animal $animal, ?\DateTime $referenceDate = null): array
     {
         if (!$animal->species || (!$animal->mating_date && !$animal->insemination_date)) {
@@ -193,9 +176,8 @@ class SpeciesService
         ];
     }
 
-    /**
-     * Obtener capacidades de una especie
-     */
+
+
     public function getCapabilities(Species $species): array
     {
         return [
@@ -205,9 +187,8 @@ class SpeciesService
         ];
     }
 
-    /**
-     * Formatear rango de valores para mostrar
-     */
+
+
     public function formatRange(array $range, int $decimals = 2): string
     {
         return number_format($range['min'], $decimals) . ' - ' . number_format($range['max'], $decimals);

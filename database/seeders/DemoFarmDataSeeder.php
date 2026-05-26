@@ -17,15 +17,13 @@ use Illuminate\Support\Str;
 
 class DemoFarmDataSeeder extends Seeder
 {
-    /**
-     * Llena todos los módulos de la granja demo con datos realistas.
-     * Usa DB::table() para inserciones masivas (evita hooks de caché por animal).
-     */
+
+
     public function run(): void
     {
         $now = now();
 
-        // ── 1. Usuario + Granja demo ─────────────────────────────────────────
+
         $demoUser = User::updateOrCreate(
             ['email' => 'demo@boviflow.test'],
             [
@@ -60,7 +58,7 @@ class DemoFarmDataSeeder extends Seeder
             ['name' => 'bovino', 'display_name' => 'Bovino']
         );
 
-        // ── 2. Corrales ──────────────────────────────────────────────────────
+
         $corralesData = [
             ['name' => 'Pastoreo Principal', 'type' => 'grazing',   'capacity' => 80, 'location' => 'Potrero Norte',  'description' => 'Corral de pastoreo principal'],
             ['name' => 'Reproducción',        'type' => 'breeding',  'capacity' => 30, 'location' => 'Galpón A',       'description' => 'Vacas en período reproductivo'],
@@ -78,7 +76,7 @@ class DemoFarmDataSeeder extends Seeder
             );
         }
 
-        // ── 3. Animales ──────────────────────────────────────────────────────
+
         $animalesData = [
             ['ear' => 'DEMO-001', 'sex' => 'F', 'breed' => 'Holstein',        'purpose' => 'dairy',        'status' => 'active',   'birth' => '-3 years',   'bw' => 38, 'ww' => 165, 'yw' => 320, 'cw' => 560, 'corral' => 'Reproducción',      'father' => null,       'mother' => null],
             ['ear' => 'DEMO-002', 'sex' => 'F', 'breed' => 'Holstein',        'purpose' => 'dairy',        'status' => 'active',   'birth' => '-4 years',   'bw' => 40, 'ww' => 170, 'yw' => 330, 'cw' => 590, 'corral' => 'Reproducción',      'father' => null,       'mother' => null],
@@ -102,7 +100,7 @@ class DemoFarmDataSeeder extends Seeder
             ['ear' => 'DEMO-020', 'sex' => 'M', 'breed' => 'Charolais',       'purpose' => 'meat',         'status' => 'active',   'birth' => '-22 months', 'bw' => 45, 'ww' => 192,  'yw' => 390, 'cw' => 525, 'corral' => 'Engorde',           'father' => null,       'mother' => null],
         ];
 
-        // Primera pasada: crear sin relaciones padre/madre
+
         $animalesCreados = [];
         foreach ($animalesData as $data) {
             $corralModel = ($data['corral'] && isset($corrales[$data['corral']])) ? $corrales[$data['corral']] : null;
@@ -133,7 +131,7 @@ class DemoFarmDataSeeder extends Seeder
             $animalesCreados[$data['ear']] = $animal;
         }
 
-        // Segunda pasada: padre / madre
+
         foreach ($animalesData as $data) {
             $updates = [];
             if ($data['father'] && isset($animalesCreados[$data['father']])) {
@@ -149,8 +147,8 @@ class DemoFarmDataSeeder extends Seeder
 
         $animalIds = collect($animalesCreados)->pluck('id', 'ear_number');
 
-        // ── 4. Registros de Salud (bulk via DB::table) ───────────────────────
-        // Omitir si ya existen registros para estos animales
+
+
         $yaHaySalud = DB::table('health_records')
             ->whereIn('animal_id', $animalIds->values())
             ->exists();
@@ -202,7 +200,7 @@ class DemoFarmDataSeeder extends Seeder
             $this->command->line('  → Registros de salud ya existían, omitidos.');
         }
 
-        // ── 5. Registros de Alimentación (bulk) ─────────────────────────────
+
         $yaHayAlimentacion = DB::table('feed_records')
             ->whereIn('animal_id', $animalIds->values())
             ->exists();
@@ -219,7 +217,7 @@ class DemoFarmDataSeeder extends Seeder
 
             $feedRows = [];
             foreach ($animalesCreados as $animal) {
-                // Un registro mensual × 12 meses → 240 filas total
+
                 for ($month = 0; $month < 12; $month++) {
                     $ft = $feedTypes[array_rand($feedTypes)];
                     $qty = rand($ft['kg_min'], $ft['kg_max']);
@@ -245,7 +243,7 @@ class DemoFarmDataSeeder extends Seeder
             $this->command->line('  → Registros de alimentación ya existían, omitidos.');
         }
 
-        // ── 6. Registros Reproductivos (bulk) ────────────────────────────────
+
         $yaHayRepro = DB::table('reproductive_records')
             ->whereIn('animal_id', $animalIds->values())
             ->exists();
@@ -255,7 +253,7 @@ class DemoFarmDataSeeder extends Seeder
             foreach ($animalesCreados as $animal) {
                 if ($animal->sex !== 'F' || $animal->status !== 'active') continue;
 
-                // 1-2 ciclos pasados (partos ya ocurridos)
+
                 $cycles = rand(1, 2);
                 for ($c = 0; $c < $cycles; $c++) {
                     $matingDate = Carbon::now()->subMonths(rand(14, 36))->subDays(rand(0, 30));
@@ -272,7 +270,7 @@ class DemoFarmDataSeeder extends Seeder
                     ];
                 }
 
-                // Ciclo en progreso para algunas vacas
+
                 if (rand(0, 1)) {
                     $latestMating = Carbon::now()->subDays(rand(20, 200));
                     $gestDays = $latestMating->diffInDays(now());
@@ -300,7 +298,7 @@ class DemoFarmDataSeeder extends Seeder
             $this->command->line('  → Registros reproductivos ya existían, omitidos.');
         }
 
-        // ── 7. Inventario de Alimentos ───────────────────────────────────────
+
         $alimentos = [
             ['name' => 'Alfalfa Premium Seca',     'type' => 'hay',        'qty' => 2500, 'price' => 3.50, 'supplier' => 'Agrocomercial del Norte'],
             ['name' => 'Heno de Pasto Mixto',       'type' => 'hay',        'qty' => 1800, 'price' => 2.80, 'supplier' => 'Rancho El Nogal'],
@@ -335,7 +333,7 @@ class DemoFarmDataSeeder extends Seeder
             );
         }
 
-        // ── 8. Inventario de Medicamentos ────────────────────────────────────
+
         $medicamentos = [
             ['name' => 'Vacuna Fiebre Aftosa',         'type' => 'vaccine',    'ing' => 'Virus FMD atenuado',       'qty' => 100, 'unit' => 'dose', 'price' => 85,  'supplier' => 'BioPharma Veterinaria'],
             ['name' => 'Vacuna Brucelosis RB51',        'type' => 'vaccine',    'ing' => 'Brucella abortus RB51',    'qty' => 50,  'unit' => 'dose', 'price' => 120, 'supplier' => 'Laboratorio de Salud Animal'],
@@ -376,7 +374,7 @@ class DemoFarmDataSeeder extends Seeder
             );
         }
 
-        // ── 9. Movimientos de Corrales (bulk) ────────────────────────────────
+
         $yaHayMovimientos = DB::table('animal_pen_movements')
             ->whereIn('animal_id', $animalIds->values())
             ->exists();
@@ -386,7 +384,7 @@ class DemoFarmDataSeeder extends Seeder
             foreach ($animalesCreados as $animal) {
                 if (!$animal->current_corral_id) continue;
 
-                // Movimiento actual (entrada al corral vigente, sin exit_date)
+
                 $movRows[] = [
                     'animal_id'  => $animal->id,
                     'farm_id'    => $farm->id,
@@ -402,7 +400,7 @@ class DemoFarmDataSeeder extends Seeder
                     'updated_at' => $now,
                 ];
 
-                // 1 movimiento histórico previo
+
                 $otrosCorrales = array_values(
                     array_filter($corrales, fn($c) => $c->id !== $animal->current_corral_id)
                 );

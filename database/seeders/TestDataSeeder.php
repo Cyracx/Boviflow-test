@@ -23,8 +23,8 @@ class TestDataSeeder extends Seeder
     {
         Schema::disableForeignKeyConstraints();
 
-        // En PostgreSQL, el Truncate requiere CASCADE si hay llaves foráneas.
-        // También reiniciamos los IDs porque el for loop de abajo asume que los IDs empiezan en 1.
+
+
         DB::statement('TRUNCATE TABLE health_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE feed_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE milk_records RESTART IDENTITY CASCADE;');
@@ -34,12 +34,12 @@ class TestDataSeeder extends Seeder
         DB::statement('TRUNCATE TABLE farms RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE users RESTART IDENTITY CASCADE;');
 
-        // Reactivamos restricciones
+
         Schema::enableForeignKeyConstraints();
 
-        // ===== CREAR USUARIOS CON DIFERENTES ROLES =====
 
-        // SUPER ADMINS
+
+
         $superAdmin1 = User::factory()->create([
             'name' => 'Super Admin 1',
             'email' => 'superadmin1@test.com',
@@ -54,7 +54,7 @@ class TestDataSeeder extends Seeder
             'role' => 'super_admin',
         ]);
 
-        // FARM OWNERS
+
         $owner1 = User::factory()->create([
             'name' => 'Javier García',
             'email' => 'javier@ganaderia1.com',
@@ -69,7 +69,7 @@ class TestDataSeeder extends Seeder
             'role' => 'farm_owner',
         ]);
 
-        // ===== CREAR GRANJAS =====
+
         $farm1 = Farm::factory()->create([
             'owner_id' => $owner1->id,
             'name' => 'La Verde',
@@ -84,9 +84,9 @@ class TestDataSeeder extends Seeder
             'status' => 'trial',
         ]);
 
-        // ===== AGREGAR USUARIOS A GRANJAS =====
 
-        // Farm 1: La Verde
+
+
         $manager1 = User::factory()->create([
             'name' => 'Juan Pérez',
             'email' => 'juan@laverde.com',
@@ -108,7 +108,7 @@ class TestDataSeeder extends Seeder
         ]);
         $farm1->users()->attach($worker1, ['role' => 'worker']);
 
-        // Farm 2: El Horizonte
+
         $admin2 = User::factory()->create([
             'name' => 'Ana Martínez',
             'email' => 'ana@horizonte.com',
@@ -123,7 +123,7 @@ class TestDataSeeder extends Seeder
         ]);
         $farm2->users()->attach($vet2, ['role' => 'veterinarian']);
 
-        // Crear 50 animales (reducido de 120 para performance en desarrollo)
+
         $statuses = ['active', 'sold', 'deceased'];
         $sexes = ['M', 'F'];
         $feedTypes = ['Alfalfa', 'Concentrado', 'Ensilaje', 'Heno', 'Grano', 'Paja'];
@@ -137,7 +137,7 @@ class TestDataSeeder extends Seeder
         $breeds = ['Angus', 'Brahman', 'Brahman x Angus', 'Hereford', 'Charolais', 'Simmental', 'Guernsey', 'Jersey', 'Holstein'];
         $purposes = ['meat', 'dairy', 'dual_purpose'];
 
-        // Crear 15 animales para Farm 1
+
         for ($i = 1; $i <= 15; $i++) {
             $birthDate = Carbon::now()->subMonths(rand(6, 36));
             $sex = $sexes[array_rand($sexes)];
@@ -147,7 +147,7 @@ class TestDataSeeder extends Seeder
             $purpose = $purposes[array_rand($purposes)];
 
             $animal = Animal::create([
-                'farm_id' => $farm1->id,  // ✅ Asociar a Farm 1
+                'farm_id' => $farm1->id,
                 'ear_number' => $earNumber,
                 'sex' => $sex,
                 'breed' => $breed,
@@ -163,7 +163,7 @@ class TestDataSeeder extends Seeder
                 'reason_for_removal' => $status !== 'active' ? 'Venta para abasto' : null,
             ]);
 
-            // Crear 2-4 registros de salud por animal
+
             for ($j = 0; $j < rand(2, 4); $j++) {
                 $healthType = $healthTypes[array_rand($healthTypes)];
                 HealthRecord::create([
@@ -178,7 +178,7 @@ class TestDataSeeder extends Seeder
                 ]);
             }
 
-            // Crear 2-5 registros de alimentación por animal
+
             for ($k = 0; $k < rand(2, 5); $k++) {
                 FeedRecord::create([
                     'animal_id' => $animal->id,
@@ -190,17 +190,17 @@ class TestDataSeeder extends Seeder
                 ]);
             }
 
-            // Crear MilkRecords para animales lecheros (si purpose es dairy o dual_purpose)
-            // OPTIMIZACIÓN DRÁSTICA: Solo 5-10 registros por ciclo
+
+
             if (($animal->purpose === 'dairy' || $animal->purpose === 'dual_purpose') && $animal->sex === 'F') {
                 $lactationCycle = 1;
-                // Solo 1 ciclo
+
                 $lactationStartDate = now()->subDays(rand(90, 300));
-                // Solo 5-10 registros (reducido de 20-40)
+
                 for ($n = 0; $n < rand(5, 10); $n++) {
                     MilkRecord::create([
                         'animal_id' => $animal->id,
-                        'farm_id' => $farm1->id,  // ✅ Agregar farm_id
+                        'farm_id' => $farm1->id,
                         'record_date' => $lactationStartDate->copy()->addDays($n),
                         'quantity_liters' => (float) number_format(rand(8, 25), 1),
                         'protein_percentage' => (float) number_format(rand(30, 38) / 100, 2),
@@ -214,11 +214,11 @@ class TestDataSeeder extends Seeder
                 }
             }
 
-            // Crear ReproductiveRecords para hembras
+
             if ($animal->sex === 'F' && rand(0, 1) === 1) {
                 ReproductiveRecord::create([
                     'animal_id' => $animal->id,
-                    'farm_id' => $farm1->id,  // ✅ Agregar farm_id
+                    'farm_id' => $farm1->id,
                     'mating_date' => Carbon::now()->subMonths(rand(3, 9)),
                     'insemination_date' => Carbon::now()->subMonths(rand(4, 10)),
                     'calving_date' => Carbon::now()->addMonths(rand(1, 6)),
@@ -232,7 +232,7 @@ class TestDataSeeder extends Seeder
             }
         }
 
-        // Crear 15 animales para Farm 2
+
         for ($i = 1; $i <= 15; $i++) {
             $birthDate = Carbon::now()->subMonths(rand(6, 36));
             $sex = $sexes[array_rand($sexes)];
@@ -242,7 +242,7 @@ class TestDataSeeder extends Seeder
             $purpose = $purposes[array_rand($purposes)];
 
             $animal = Animal::create([
-                'farm_id' => $farm2->id,  // ✅ Asociar a Farm 2
+                'farm_id' => $farm2->id,
                 'ear_number' => $earNumber,
                 'sex' => $sex,
                 'breed' => $breed,
@@ -258,7 +258,7 @@ class TestDataSeeder extends Seeder
                 'reason_for_removal' => $status !== 'active' ? 'Venta para abasto' : null,
             ]);
 
-            // Crear 2-4 registros de salud por animal
+
             for ($j = 0; $j < rand(2, 4); $j++) {
                 $healthType = $healthTypes[array_rand($healthTypes)];
                 HealthRecord::create([
@@ -274,7 +274,7 @@ class TestDataSeeder extends Seeder
             }
         }
 
-        // Crear Food Inventory
+
         $adminUser = User::where('role', 'admin')->first();
         if (!$adminUser) {
             $this->command->error('No se encontró un usuario admin. Corre el DatabaseSeeder primero.');
@@ -306,7 +306,7 @@ class TestDataSeeder extends Seeder
             ]);
         }
 
-        // Crear Medicine Inventory
+
         $medicineNames = ['Vacuna contra Fiebre Aftosa', 'Antibiótico (Oxitetraciclina)', 'Desparasitante (Albendazol)', 'Vitaminas A, D, E', 'Inyectable antiinflamatorio', 'Pomada cicatrizante', 'Solución bucal'];
         $medicineTypes = ['vaccine', 'antibiotic', 'dewormer', 'vitamin', 'treatment', 'treatment', 'other'];
         $medicineSuppliers = ['Farmacéutica Veterinaria', 'Laboratorio de Salud Animal', 'Distribuidora de Medicinas', 'Suministros Veterinarios S.A.', 'La Botica del Rancho'];
@@ -336,7 +336,7 @@ class TestDataSeeder extends Seeder
             ]);
         }
 
-        // Crear movimientos de inventario
+
         $foodItems = FoodInventory::all();
         $medicineItems = MedicineInventory::all();
 
@@ -376,31 +376,31 @@ class TestDataSeeder extends Seeder
             }
         }
 
-        // Asignar animales a corrales (comentado para performance en desarrollo)
-        // $this->command->info('Asignando animales a corrales...');
-        // $corrals = \App\Models\Corral::all();
-        // $allAnimals = Animal::all();
-        // $animalIndex = 0;
-        //
-        // foreach ($corrals as $corral) {
-        //     $animalsPerCorral = rand(8, 20);
-        //     for ($i = 0; $i < $animalsPerCorral && $animalIndex < $allAnimals->count(); $i++) {
-        //         $animal = $allAnimals[$animalIndex];
-        //         $animal->update(['current_corral_id' => $corral->id]);
-        //
-        //         \App\Models\AnimalPenMovement::create([
-        //             'animal_id' => $animal->id,
-        //             'corral_id' => $corral->id,
-        //             'entry_date' => now()->subDays(rand(5, 90)),
-        //             'exit_date' => null,
-        //             'duration_days' => rand(10, 90),
-        //             'reason' => ['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'][array_rand(['Ingreso inicial', 'Rotación de pastoreo', 'Crianza', 'Recuperación'])],
-        //             'status' => 'active',
-        //         ]);
-        //
-        //         $animalIndex++;
-        //     }
-        // }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         $this->command->info('✅ Base de datos poblada con éxito en PostgreSQL (Supabase).');
         $this->command->newLine();

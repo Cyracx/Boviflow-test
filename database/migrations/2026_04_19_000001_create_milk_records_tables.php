@@ -6,9 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+
+
     public function up(): void
     {
         Schema::create('milk_records', function (Blueprint $table) {
@@ -26,13 +25,13 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            // Indexes
+
             $table->index(['animal_id', 'record_date']);
             $table->index(['animal_id', 'lactation_cycle']);
             $table->index('record_date');
         });
 
-        // Milk production aggregate table for performance
+
         Schema::create('milk_lactation_summaries', function (Blueprint $table) {
             $table->id();
             $table->foreignId('animal_id')->constrained('animals')->cascadeOnDelete();
@@ -48,15 +47,14 @@ return new class extends Migration
             $table->decimal('avg_quality_score', 5, 2)->nullable()->comment('Average quality score');
             $table->timestamps();
 
-            // Indexes
+
             $table->unique(['animal_id', 'lactation_cycle']);
             $table->index(['animal_id', 'start_date']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
+
     public function down(): void
     {
         Schema::dropIfExists('milk_lactation_summaries');

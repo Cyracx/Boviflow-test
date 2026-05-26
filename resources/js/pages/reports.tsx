@@ -133,7 +133,7 @@ export default function Reports() {
             return;
         }
 
-        // Asegurar que selectedAnimal es un UUID válido (contiene guiones)
+
         if (!selectedAnimal.includes('-')) {
             addToast({
                 message: 'Por favor selecciona un animal válido',
@@ -169,7 +169,7 @@ export default function Reports() {
             <Head title={t('reports.title')} />
 
             <div className="space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('reports.title')}
@@ -179,7 +179,7 @@ export default function Reports() {
                     </p>
                 </div>
 
-                {/* Reports Grid */}
+
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     {reports.map((report) => {
                         const Icon = report.icon;
@@ -223,7 +223,7 @@ export default function Reports() {
                 </div>
             </div>
 
-            {/* Animal Selection Modal */}
+
             {showAnimalModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-lg">

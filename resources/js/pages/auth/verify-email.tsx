@@ -36,7 +36,7 @@ export default function VerifyEmail() {
         password_confirmation: '',
     });
 
-    // Obtener token CSRF al cargar el componente
+
     React.useEffect(() => {
         fetch('/api/csrf-token')
             .then((res) => res.json())
@@ -44,7 +44,7 @@ export default function VerifyEmail() {
             .catch((err) => console.error('Error fetching CSRF token:', err));
     }, []);
 
-    // Manejar countdown para reenviar código
+
     React.useEffect(() => {
         if (resendCountdown <= 0) {
             setCanResend(true);
@@ -92,8 +92,8 @@ export default function VerifyEmail() {
                     type: 'success',
                 });
                 setCanResend(false);
-                setResendCountdown(30); // 30 segundos de cooldown
-                setOtpValues(['', '', '', '', '', '']); // Limpiar OTP
+                setResendCountdown(30);
+                setOtpValues(['', '', '', '', '', '']);
             }
         } catch {
             addToast({
@@ -106,18 +106,18 @@ export default function VerifyEmail() {
     };
 
     const handleOtpChange = (index: number, value: string) => {
-        if (!/^\d?$/.test(value)) return; // Solo permite dígitos
+        if (!/^\d?$/.test(value)) return;
 
         const newOtpValues = [...otpValues];
         newOtpValues[index] = value;
         setOtpValues(newOtpValues);
 
-        // Mover al siguiente input si se ingresó un dígito
+
         if (value && index < 5) {
             otpInputs.current[index + 1]?.focus();
         }
 
-        // Actualizar el código completo en el form
+
         if (newOtpValues.every((v) => v)) {
             codeForm.setData('code', newOtpValues.join(''));
         }
@@ -138,28 +138,28 @@ export default function VerifyEmail() {
     ) => {
         e.preventDefault();
 
-        // Obtener el contenido pegado
+
         const pastedData = e.clipboardData.getData('text');
-        // Extraer solo dígitos
+
         const digits = pastedData.replace(/\D/g, '').slice(0, 6);
 
         if (digits.length === 0) {
             return;
         }
 
-        // Distribuir los dígitos entre los campos
+
         const newOtpValues = [...otpValues];
         for (let i = 0; i < digits.length && index + i < 6; i++) {
             newOtpValues[index + i] = digits[i];
         }
         setOtpValues(newOtpValues);
 
-        // Actualizar el código completo en el form
+
         if (newOtpValues.every((v) => v)) {
             codeForm.setData('code', newOtpValues.join(''));
         }
 
-        // Focus en el último campo completado
+
         const lastFilledIndex = Math.min(index + digits.length - 1, 5);
         setTimeout(() => {
             otpInputs.current[lastFilledIndex]?.focus();
@@ -202,7 +202,7 @@ export default function VerifyEmail() {
                     type: 'success',
                 });
                 setUserEmail(codeForm.data.email);
-                setOtpValues(['', '', '', '', '', '']); // Reset OTP
+                setOtpValues(['', '', '', '', '', '']);
                 setStep('password');
                 passwordForm.setData({
                     email: codeForm.data.email,

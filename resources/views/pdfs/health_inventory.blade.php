@@ -8,7 +8,7 @@
         body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             font-size: 10pt;
-            color: #111827;
+            color:
             margin: 0;
             padding: 20px;
             line-height: 1.4;
@@ -16,7 +16,7 @@
 
         .header {
             width: 100%;
-            border-bottom: 2px solid #111827;
+            border-bottom: 2px solid
             padding-bottom: 15px;
             margin-bottom: 30px;
         }
@@ -27,17 +27,17 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             margin: 0;
-            color: #000;
+            color:
         }
 
         .report-subtitle {
             font-size: 11pt;
-            color: #4b5563;
+            color:
             margin: 5px 0 0 0;
         }
 
         .alert-box {
-            border: 2px solid #000;
+            border: 2px solid
             padding: 15px;
             margin-bottom: 30px;
         }
@@ -47,7 +47,7 @@
             text-transform: uppercase;
             margin-bottom: 10px;
             font-size: 10pt;
-            color: #000;
+            color:
             letter-spacing: 0.5px;
         }
 
@@ -61,7 +61,7 @@
             font-size: 10pt;
             font-weight: bold;
             text-transform: uppercase;
-            border-bottom: 1px solid #000;
+            border-bottom: 1px solid
             padding-bottom: 5px;
             margin: 0 0 15px 0;
             letter-spacing: 0.5px;
@@ -75,17 +75,17 @@
         }
 
         .data-table th {
-            border-bottom: 2px solid #111827;
+            border-bottom: 2px solid
             padding: 8px 5px;
             text-align: left;
             font-weight: bold;
             text-transform: uppercase;
             font-size: 8pt;
-            color: #000;
+            color:
         }
 
         .data-table td {
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid
             padding: 8px 5px;
             vertical-align: top;
         }
@@ -97,17 +97,17 @@
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            border: 1px solid #111827;
+            border: 1px solid
         }
 
         .badge-urgent {
-            background: #111827;
-            color: #fff;
+            background:
+            color:
         }
 
         .badge-soon {
-            background: #f3f4f6;
-            color: #111827;
+            background:
+            color:
         }
 
         .medication-block {
@@ -117,17 +117,17 @@
 
         .medication-header {
             font-weight: bold;
-            border-bottom: 1px dashed #e5e7eb;
+            border-bottom: 1px dashed
             padding-bottom: 5px;
             margin-bottom: 5px;
             text-transform: uppercase;
         }
 
         .footer {
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid
             padding-top: 10px;
             font-size: 8pt;
-            color: #6b7280;
+            color:
             text-align: left;
             margin-top: 40px;
         }

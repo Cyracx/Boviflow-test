@@ -36,7 +36,7 @@ class UpdateAnimalValidationTest extends TestCase
             'ear_number' => $animal->ear_number,
             'sex' => $animal->sex,
             'birth_date' => $animal->birth_date->format('Y-m-d'),
-            'birth_weight' => 60, // Válido para bovino
+            'birth_weight' => 60,
             'status' => 'active',
         ]);
 
@@ -60,14 +60,14 @@ class UpdateAnimalValidationTest extends TestCase
             'ear_number' => $animal->ear_number,
             'sex' => $animal->sex,
             'birth_date' => $animal->birth_date->format('Y-m-d'),
-            'birth_weight' => 100, // Inválido para bovino (máximo 80)
+            'birth_weight' => 100,
             'status' => 'active',
         ]);
 
         $response->assertSessionHasErrors('birth_weight');
         $this->assertDatabaseHas('animals', [
             'id' => $animal->id,
-            'birth_weight' => 50, // No cambió
+            'birth_weight' => 50,
         ]);
     }
 
@@ -81,21 +81,21 @@ class UpdateAnimalValidationTest extends TestCase
             'birth_weight' => 50,
         ]);
 
-        // Intentar cambiar a ovino
+
         $response = $this->put("/animals/{$animal->id}", [
-            'species_id' => $ovine->id, // Intenta cambiar
+            'species_id' => $ovine->id,
             'ear_number' => $animal->ear_number,
             'sex' => $animal->sex,
             'birth_date' => $animal->birth_date->format('Y-m-d'),
-            'birth_weight' => 50, // Válido para bovino pero no para ovino
+            'birth_weight' => 50,
             'status' => 'active',
         ]);
 
-        // La validación debería pasar pero no cambiar la especie
-        // O rechazar el intento - aquí depende de la implementación
+
+
         $this->assertDatabaseHas('animals', [
             'id' => $animal->id,
-            'species_id' => $bovine->id, // Mantiene original
+            'species_id' => $bovine->id,
         ]);
     }
 
@@ -113,7 +113,7 @@ class UpdateAnimalValidationTest extends TestCase
             'sex' => $animal->sex,
             'birth_date' => $animal->birth_date->format('Y-m-d'),
             'birth_weight' => $animal->birth_weight,
-            'weaning_weight' => 150, // Válido para bovino (100-200)
+            'weaning_weight' => 150,
             'status' => 'active',
         ]);
 

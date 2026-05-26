@@ -23,7 +23,7 @@ export function useOneSignal(userId?: number) {
             if (!OneSignal) return;
 
             try {
-                // Suscribir al usuario si tiene ID
+
                 if (userId) {
                     try {
                         OneSignal.setExternalId(userId.toString());
@@ -32,7 +32,7 @@ export function useOneSignal(userId?: number) {
                     }
                 }
 
-                // Escuchar cambios de suscripción
+
                 try {
                     OneSignal.on(
                         'subscriptionChange',
@@ -51,7 +51,7 @@ export function useOneSignal(userId?: number) {
                     console.debug('Could not setup subscription listener:', e);
                 }
 
-                // Escuchar nuevas notificaciones
+
                 try {
                     OneSignal.on('notificationDisplay', (notification: any) => {
                         console.log('Notification received:', notification);
@@ -60,8 +60,8 @@ export function useOneSignal(userId?: number) {
                     console.debug('Could not setup notification listener:', e);
                 }
 
-                // Pedir permiso de notificaciones (si no lo tiene)
-                // Este es el que está causando el error, lo hacemos más tolerante
+
+
                 try {
                     OneSignal.Slidedown?.showSlidedownPrompt?.();
                 } catch (error) {
@@ -69,11 +69,11 @@ export function useOneSignal(userId?: number) {
                 }
             } catch (error) {
                 console.debug('OneSignal initialization error:', error);
-                // No romper la app si OneSignal falla
+
             }
         };
 
-        // Esperar a que OneSignal esté listo
+
         if (window.OneSignalDeferred) {
             window.OneSignalDeferred.push(initOneSignal);
         } else {

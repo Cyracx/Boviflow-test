@@ -4,16 +4,12 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Animal>
- */
+
+
 class AnimalFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+
+
     public function definition(): array
     {
         $birthDate = $this->faker->dateTimeBetween('-3 years', 'now');
@@ -39,9 +35,8 @@ class AnimalFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate the animal is active.
-     */
+
+
     public function active(): static
     {
         return $this->state(fn(array $attributes) => [
@@ -49,9 +44,8 @@ class AnimalFactory extends Factory
         ]);
     }
 
-    /**
-     * Indicate the animal is sold.
-     */
+
+
     public function sold(): static
     {
         return $this->state(fn(array $attributes) => [
@@ -59,9 +53,8 @@ class AnimalFactory extends Factory
         ]);
     }
 
-    /**
-     * Indicate the animal is deceased.
-     */
+
+
     public function deceased(): static
     {
         return $this->state(fn(array $attributes) => [

@@ -8,12 +8,11 @@ use Illuminate\Database\Seeder;
 
 class CorralSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+
+
     public function run(): void
     {
-        // Create specific corrals for the farm
+
         $corrals = [
             [
                 'name' => 'Reproducción Norte',
@@ -82,16 +81,16 @@ class CorralSeeder extends Seeder
         ];
 
         foreach ($corrals as $corral) {
-            // Use firstOrCreate to make seeder idempotent
+
             Corral::firstOrCreate(
                 ['name' => $corral['name']],
                 $corral
             );
         }
 
-        // Optional: Create additional random corrals (disabled to prevent duplicates)
-        // if (Corral::count() < 13) {
-        //     Corral::factory()->count(5)->create();
-        // }
+
+
+
+
     }
 }

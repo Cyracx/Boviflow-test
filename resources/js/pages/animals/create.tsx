@@ -35,10 +35,10 @@ export default function Create() {
                     <h1 className="text-3xl font-bold text-foreground mb-8">Add New Animal to Inventory</h1>
 
                     <form onSubmit={submit} className="space-y-6">
-                        {/* Basic Information */}
+
                         <div className="border-b border-border pb-6">
                             <h2 className="text-lg font-semibold text-foreground mb-4">Basic Information</h2>
-                            
+
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label htmlFor="ear_number" className="block text-sm font-medium text-muted-foreground">
@@ -87,10 +87,10 @@ export default function Create() {
                             </div>
                         </div>
 
-                        {/* Weight Records */}
+
                         <div className="border-b border-border pb-6">
                             <h2 className="text-lg font-semibold text-foreground mb-4">Weight Records (kg)</h2>
-                            
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label htmlFor="birth_weight" className="block text-sm font-medium text-muted-foreground">
@@ -168,10 +168,10 @@ export default function Create() {
                             </div>
                         </div>
 
-                        {/* Reproductive Control */}
+
                         <div className="border-b border-border pb-6">
                             <h2 className="text-lg font-semibold text-foreground mb-4">Reproductive Control</h2>
-                            
+
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div>
                                     <label htmlFor="mating_date" className="block text-sm font-medium text-muted-foreground">
@@ -214,7 +214,7 @@ export default function Create() {
                             </div>
                         </div>
 
-                        {/* Status */}
+
                         <div className="pb-6">
                             <label htmlFor="status" className="block text-sm font-medium text-muted-foreground">
                                 Status
@@ -232,7 +232,7 @@ export default function Create() {
                             <InputError message={errors.status} className="mt-2" />
                         </div>
 
-                        {/* Buttons */}
+
                         <div className="flex justify-end gap-4 pt-6">
                             <Button
                                 type="button"

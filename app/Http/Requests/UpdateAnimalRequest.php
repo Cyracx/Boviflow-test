@@ -17,7 +17,7 @@ class UpdateAnimalRequest extends FormRequest
     {
         $species = null;
 
-        // Obtener la especie - puede ser proporcionada en la solicitud o del animal actual
+
         if ($this->filled('species_id')) {
             $species = Species::find($this->input('species_id'));
         } elseif ($this->animal && $this->animal->species) {
@@ -40,11 +40,11 @@ class UpdateAnimalRequest extends FormRequest
             'reason_for_removal' => ['nullable', 'string', 'max:255'],
         ];
 
-        // Validaciones dinámicas basadas en la especie
+
         if ($species && $species->parameters) {
             $params = $species->parameters;
 
-            // Birth weight - dinámico por especie
+
             $rules['birth_weight'] = [
                 'required',
                 'numeric',
@@ -52,7 +52,7 @@ class UpdateAnimalRequest extends FormRequest
                 "max:{$params->birth_weight_max}",
             ];
 
-            // Weaning weight - solo si la especie lo soporta
+
             if ($params->weaning_weight_min && $params->weaning_weight_max) {
                 $rules['weaning_weight'] = [
                     'nullable',
@@ -72,7 +72,7 @@ class UpdateAnimalRequest extends FormRequest
                 $rules['weaning_age_days'] = ['nullable', 'numeric', 'min:0', 'max:999'];
             }
 
-            // One year weight - solo si la especie lo soporta
+
             if ($params->one_year_weight_min && $params->one_year_weight_max) {
                 $rules['one_year_weight'] = [
                     'nullable',
@@ -84,10 +84,10 @@ class UpdateAnimalRequest extends FormRequest
                 $rules['one_year_weight'] = ['nullable', 'numeric', 'min:0.1', 'max:999.99'];
             }
 
-            // Current weight - genérico pero con validación
+
             $rules['current_weight'] = ['nullable', 'numeric', 'min:0.1', 'max:9999.99'];
         } else {
-            // Fallback si no hay especie (retrocompatibilidad)
+
             $rules['birth_weight'] = ['required', 'numeric', 'min:0.1', 'max:999.99'];
             $rules['weaning_weight'] = ['nullable', 'numeric', 'min:0.1', 'max:999.99'];
             $rules['weaning_age_days'] = ['nullable', 'numeric', 'min:0', 'max:999'];
@@ -98,9 +98,8 @@ class UpdateAnimalRequest extends FormRequest
         return $rules;
     }
 
-    /**
-     * Mensajes de validación personalizados
-     */
+
+
     public function messages(): array
     {
         $species = null;
@@ -144,19 +143,18 @@ class UpdateAnimalRequest extends FormRequest
         return $messages;
     }
 
-    /**
-     * Preparar los datos para almacenamiento
-     */
+
+
     public function validated($key = null, $default = null)
     {
         $validated = parent::validated($key, $default);
 
-        // Si se solicita una clave específica, retornar directamente
+
         if ($key !== null) {
             return $validated;
         }
 
-        // Asegurar que species_id sea un integer si se proporciona
+
         if (isset($validated['species_id'])) {
             $validated['species_id'] = (int) $validated['species_id'];
         }

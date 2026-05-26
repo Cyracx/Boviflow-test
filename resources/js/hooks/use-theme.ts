@@ -7,10 +7,10 @@ export function useTheme() {
     });
 
     useEffect(() => {
-        // Detectar tema inicial desde la clase del documento (Tailwind)
+
         setIsDark(document.documentElement.classList.contains('dark'));
 
-        // Observar cambios en la clase del elemento raíz
+
         const observer = new MutationObserver(() => {
             setIsDark(document.documentElement.classList.contains('dark'));
         });

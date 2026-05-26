@@ -7,16 +7,12 @@ use App\Models\Animal;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Alert>
- */
+
+
 class AlertFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+
+
     public function definition(): array
     {
         $alertTypes = ['health_checkup', 'upcoming_birth', 'vaccination', 'feed_shortage'];
@@ -40,9 +36,8 @@ class AlertFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate the alert is unread.
-     */
+
+
     public function unread(): static
     {
         return $this->state(fn(array $attributes) => [
@@ -50,9 +45,8 @@ class AlertFactory extends Factory
         ]);
     }
 
-    /**
-     * Indicate the alert is read.
-     */
+
+
     public function read(): static
     {
         return $this->state(fn(array $attributes) => [

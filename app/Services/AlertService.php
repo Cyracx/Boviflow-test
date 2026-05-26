@@ -19,9 +19,8 @@ class AlertService
         $this->oneSignal = $oneSignal;
     }
 
-    /**
-     * Crear y enviar alerta (OneSignal + BD)
-     */
+
+
     public function dispatch(
         Animal $animal,
         AlertLevel $level,
@@ -52,9 +51,8 @@ class AlertService
         return $alert;
     }
 
-    /**
-     * Enviar por Push (OneSignal)
-     */
+
+
     private function sendViaPush(
         string $title,
         string $message,
@@ -76,9 +74,8 @@ class AlertService
         );
     }
 
-    /**
-     * Mapear tipo de alerta a ícono
-     */
+
+
     private function getAlertIcon(string $type): ?string
     {
         return match ($type) {
@@ -91,12 +88,11 @@ class AlertService
         };
     }
 
-    /**
-     * Alertas automáticas por condiciones (Optimizadas con SQL)
-     */
+
+
     public function checkHealthAlerts(): void
     {
-        // CRÍTICA: Vaca con salud muy baja (usa cached_health_score para evitar N+1)
+
         $criticAnimals = Animal::where('status', 'active')
             ->where('cached_health_score', '<', 30)
             ->get();
@@ -114,7 +110,7 @@ class AlertService
 
     public function checkBreedingAlerts(): void
     {
-        // ALTA: Animales próximos a parto
+
         $pregnantAnimals = Animal::where('status', 'active')
             ->where('calving_date', '<=', now()->addDays(14))
             ->where('calving_date', '>', now())
@@ -135,11 +131,11 @@ class AlertService
 
     public function checkVaccineAlerts(): void
     {
-        // MEDIA: Vacunas vencidas (optimizado con whereHas para evitar N+1)
+
         $animalsWithOverdueVaccines = Animal::where('status', 'active')
             ->whereHas('healthRecords', function ($query) {
                 $query->where('next_dose_date', '<', now());
-            }, '>=', 1) // Al menos 1 registro de vacuna vencida
+            }, '>=', 1)
             ->get();
 
         foreach ($animalsWithOverdueVaccines as $animal) {
@@ -153,9 +149,8 @@ class AlertService
         }
     }
 
-    /**
-     * Alertas para corrales (sin animal específico)
-     */
+
+
     public function dispatchPenAlert(
         int $userId,
         AlertLevel $level,

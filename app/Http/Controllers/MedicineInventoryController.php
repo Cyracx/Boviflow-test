@@ -10,9 +10,8 @@ use Inertia\Inertia;
 
 class MedicineInventoryController extends Controller
 {
-    /**
-     * Mostrar lista de inventario de medicamentos
-     */
+
+
     public function index()
     {
         $medicineInventory = MedicineInventory::query()
@@ -25,17 +24,15 @@ class MedicineInventoryController extends Controller
         ]);
     }
 
-    /**
-     * Mostrar formulario para crear nuevo registro
-     */
+
+
     public function create()
     {
         return Inertia::render('MedicineInventory/Create');
     }
 
-    /**
-     * Guardar nuevo registro de medicamento
-     */
+
+
     public function store(StoreMedicineInventoryRequest $request)
     {
         MedicineInventory::create($request->validated());
@@ -44,9 +41,8 @@ class MedicineInventoryController extends Controller
             ->with('success', __('messages.medicine_inventory.created_success'));
     }
 
-    /**
-     * Mostrar formulario para editar registro
-     */
+
+
     public function edit(MedicineInventory $medicineInventory)
     {
         return Inertia::render('MedicineInventory/Edit', [
@@ -54,9 +50,8 @@ class MedicineInventoryController extends Controller
         ]);
     }
 
-    /**
-     * Actualizar registro de medicamento
-     */
+
+
     public function update(UpdateMedicineInventoryRequest $request, MedicineInventory $medicineInventory)
     {
         $medicineInventory->update($request->validated());
@@ -65,14 +60,13 @@ class MedicineInventoryController extends Controller
             ->with('success', __('messages.medicine_inventory.updated_success'));
     }
 
-    /**
-     * Eliminar registro de medicamento
-     */
+
+
     public function destroy(MedicineInventory $medicineInventory)
     {
         try {
-            // Los movimientos de inventario se eliminarán automáticamente
-            // gracias al evento 'deleting' en el modelo
+
+
             $medicineInventory->delete();
 
             return redirect()->route('medicine-inventory.index')

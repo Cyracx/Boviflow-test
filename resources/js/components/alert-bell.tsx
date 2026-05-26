@@ -29,7 +29,7 @@ function AlertBellContent({ onOpenPanel }: AlertBellProps) {
         );
     } catch (error) {
         console.error('AlertBell error:', error);
-        // Renderizar botón vacío en caso de error
+
         return (
             <Button
                 variant="ghost"

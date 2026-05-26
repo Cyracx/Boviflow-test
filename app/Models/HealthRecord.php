@@ -19,7 +19,7 @@ class HealthRecord extends Model
     {
         parent::boot();
 
-        // Limpiar caché cuando se crea/actualiza/elimina un registro de salud
+
         static::created(function ($healthRecord) {
             self::clearAnimalCache($healthRecord->animal_id);
         });
@@ -33,14 +33,13 @@ class HealthRecord extends Model
         });
     }
 
-    /**
-     * Limpiar caché del animal y promedios de especie
-     */
+
+
     private static function clearAnimalCache($animalId)
     {
         $animal = Animal::find($animalId);
         if ($animal) {
-            // Limpiar caché de promedios de especie
+
             Cache::forget('species_avg_health_cost_' . ($animal->species_id ?? 'null'));
             Cache::forget('species_avg_daily_gain_' . ($animal->species_id ?? 'null'));
         }

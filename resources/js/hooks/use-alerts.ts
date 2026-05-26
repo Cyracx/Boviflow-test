@@ -24,19 +24,19 @@ export function useAlerts() {
     const fetchedRef = useRef(false);
 
     useEffect(() => {
-        // Solo ejecutar UNA sola vez en el ciclo de vida del componente
+
         if (fetchedRef.current) return;
         fetchedRef.current = true;
 
         fetchAlerts();
 
-        // Auto-refresh cada 30 segundos
+
         const interval = setInterval(fetchAlerts, 30000);
         return () => clearInterval(interval);
     }, []);
 
     const fetchAlerts = async () => {
-        // Si tenemos datos en caché y son recientes (< 5 segundos), usar cache
+
         const now = Date.now();
         if (alertCache.data && now - alertCache.timestamp < 5000) {
             setAlerts(alertCache.data.alerts || []);
@@ -128,7 +128,7 @@ export function useAlerts() {
         }
     };
 
-    // Refrescar alertas periódicamente (cada 30 segundos)
+
     useEffect(() => {
         const interval = setInterval(fetchAlerts, 30000);
         return () => clearInterval(interval);

@@ -18,23 +18,21 @@ class SendVerificationCodeJob
     public string $email;
     public string $userName;
 
-    /**
-     * Create a new job instance.
-     */
+
+
     public function __construct(string $email, string $userName = 'Usuario')
     {
         $this->email = $email;
         $this->userName = $userName;
     }
 
-    /**
-     * Execute the job.
-     */
+
+
     public function handle(): void
     {
         Log::info('SendVerificationCodeJob: Iniciando envío para email: ' . $this->email);
 
-        // Obtener el código de verificación más reciente para este email
+
         $verificationCode = VerificationCode::where('email', $this->email)
             ->where('verified', false)
             ->latest()
@@ -54,7 +52,7 @@ class SendVerificationCodeJob
             Log::info('SendVerificationCodeJob: Email enviado exitosamente a ' . $this->email);
         } catch (\Exception $e) {
             Log::error('SendVerificationCodeJob: Error al enviar email a ' . $this->email . ': ' . $e->getMessage());
-            // No relanzamos la excepción para que el usuario se cree aunque falle el correo
+
         }
     }
 }

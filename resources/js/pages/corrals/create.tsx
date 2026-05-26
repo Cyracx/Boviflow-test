@@ -32,7 +32,7 @@ export default function Create() {
                         </h1>
 
                         <form onSubmit={submit} className="space-y-6">
-                            {/* Información Básica */}
+
                             <div className="border-b border-border pb-6">
                                 <h2 className="mb-4 text-lg font-semibold text-foreground">
                                     Información Básica
@@ -115,7 +115,7 @@ export default function Create() {
                                 </div>
                             </div>
 
-                            {/* Configuración del Corral */}
+
                             <div className="border-b border-border pb-6">
                                 <h2 className="mb-4 text-lg font-semibold text-foreground">
                                     Configuración
@@ -213,7 +213,7 @@ export default function Create() {
                                 </div>
                             </div>
 
-                            {/* Acciones */}
+
                             <div className="flex gap-4 pt-4">
                                 <Button
                                     type="submit"

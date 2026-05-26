@@ -22,87 +22,77 @@ class Species extends Model
         'active' => 'boolean',
     ];
 
-    // ====== RELACIONES ======
 
-    /**
-     * Parámetros de la especie
-     */
+
+
+
     public function parameters(): HasOne
     {
         return $this->hasOne(SpeciesParameter::class, 'species_id');
     }
 
-    /**
-     * Animales de esta especie
-     */
+
+
     public function animals(): HasMany
     {
         return $this->hasMany(Animal::class, 'species_id');
     }
 
-    // ====== SCOPES ======
 
-    /**
-     * Solo especies activas
-     */
+
+
+
     public function scopeActive($query)
     {
         return $query->where('active', true)->orderBy('sort_order');
     }
 
-    // ====== MÉTODOS HELPER ======
 
-    /**
-     * Obtener parámetros (fallback a valores por defecto)
-     */
+
+
+
     public function getParameters(): ?SpeciesParameter
     {
         return $this->parameters;
     }
 
-    /**
-     * ¿Soporta ordeño?
-     */
+
+
     public function supportsMilking(): bool
     {
         return $this->parameters?->supports_milking ?? false;
     }
 
-    /**
-     * ¿Soporta lana?
-     */
+
+
     public function supportsWool(): bool
     {
         return $this->parameters?->supports_wool ?? false;
     }
 
-    /**
-     * ¿Soporta reproducción?
-     */
+
+
     public function supportsReproduction(): bool
     {
         return $this->parameters?->supports_reproduction ?? true;
     }
 
-    /**
-     * Obtener días de gestación promedio
-     */
+
+
     public function getGestationDaysAvg(): int
     {
-        return $this->parameters?->gestation_days_avg ?? 283; // Fallback bovino
+        return $this->parameters?->gestation_days_avg ?? 283;
     }
 
-    /**
-     * Obtener días de gestación máximo
-     */
+
+
     public function getGestationDaysMax(): int
     {
-        return $this->parameters?->gestation_days_max ?? 310; // Fallback bovino
+        return $this->parameters?->gestation_days_max ?? 310;
     }
 
-    /**
-     * Obtener rango de ganancia diaria de peso
-     */
+
+
     public function getDailyWeightGainRange(): array
     {
         $params = $this->parameters;
@@ -112,9 +102,8 @@ class Species extends Model
         ];
     }
 
-    /**
-     * Obtener rango de peso al nacer
-     */
+
+
     public function getBirthWeightRange(): array
     {
         $params = $this->parameters;
@@ -124,9 +113,8 @@ class Species extends Model
         ];
     }
 
-    /**
-     * Obtener rango de edad de destete (días)
-     */
+
+
     public function getWeaningAgeRange(): array
     {
         $params = $this->parameters;
@@ -136,18 +124,16 @@ class Species extends Model
         ];
     }
 
-    /**
-     * Validar si un peso está en rango para esta etapa
-     */
+
+
     public function isValidBirthWeight(float $weight): bool
     {
         $range = $this->getBirthWeightRange();
         return $weight >= $range['min'] && $weight <= $range['max'];
     }
 
-    /**
-     * Validar si una ganancia diaria es normal para la especie
-     */
+
+
     public function isNormalDailyWeightGain(float $gain): bool
     {
         $range = $this->getDailyWeightGainRange();

@@ -158,7 +158,7 @@ const getNavGroups = (
 
     groups.push(analisis);
 
-    // Sección de Gestión: solo visible para el admin (owner) de la granja
+
     if (isOwner) {
         groups.push({
             title: t('nav.administration'),

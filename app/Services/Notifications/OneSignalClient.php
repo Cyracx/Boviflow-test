@@ -21,9 +21,8 @@ class OneSignalClient
         }
     }
 
-    /**
-     * Enviar notificación push a todos los usuarios
-     */
+
+
     public function sendBroadcast(
         string $title,
         string $message,
@@ -43,7 +42,7 @@ class OneSignalClient
                 'contents' => ['en' => $message, 'es' => $message],
                 'included_segments' => ['All'],
                 'data' => $data,
-                'ttl' => 86400, // 24 horas
+                'ttl' => 86400,
             ];
 
             if ($icon) {
@@ -73,9 +72,8 @@ class OneSignalClient
         }
     }
 
-    /**
-     * Enviar notificación a usuario específico
-     */
+
+
     public function sendToUser(
         int $userId,
         string $title,
@@ -87,8 +85,8 @@ class OneSignalClient
         }
 
         try {
-            // En OneSignal, se usa external_user_ids para dirigirse a usuarios específicos
-            // Asume que configuraste los usuarios con su ID de Laravel como external_id
+
+
             $payload = [
                 'app_id' => $this->appId,
                 'include_external_user_ids' => [(string)$userId],

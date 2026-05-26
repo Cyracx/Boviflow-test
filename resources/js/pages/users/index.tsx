@@ -54,7 +54,7 @@ export default function UsersIndex() {
         role: 'user' as const,
     });
 
-    // Actualizar estado de usuarios cada 30 segundos
+
     useEffect(() => {
         const interval = setInterval(async () => {
             try {
@@ -165,7 +165,7 @@ export default function UsersIndex() {
                     const error = Array.isArray(errors.error)
                         ? errors.error[0]
                         : errors.error;
-                    // Translate error messages
+
                     if (
                         error.includes('users.cannot_delete_own_account') ||
                         error.includes('cannot_delete_own_account')
@@ -447,7 +447,7 @@ export default function UsersIndex() {
                     </Dialog>
                 </div>
 
-                {/* Edit User Modal */}
+
                 <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
                     <DialogContent>
                         <DialogHeader>
@@ -636,7 +636,7 @@ export default function UsersIndex() {
                     </DialogContent>
                 </Dialog>
 
-                {/* Users Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border">
                     <table className="w-full">
                         <thead className="bg-muted">
@@ -735,7 +735,7 @@ export default function UsersIndex() {
                 )}
             </div>
 
-            {/* Modal de confirmación de eliminación */}
+
             <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
                 <DialogContent>
                     <DialogHeader>

@@ -211,7 +211,7 @@ export default function DeletedRecordsIndex({
                     </div>
                 </div>
 
-                {/* Stats */}
+
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
                     <div className="rounded-lg border border-border bg-card p-4">
                         <p className="text-sm text-muted-foreground">
@@ -245,7 +245,7 @@ export default function DeletedRecordsIndex({
                     </div>
                 </div>
 
-                {/* Tabs */}
+
                 <div className="flex gap-4 border-b border-border">
                     <button
                         onClick={() => {
@@ -288,7 +288,7 @@ export default function DeletedRecordsIndex({
                     </button>
                 </div>
 
-                {/* Records Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border">
                     <table className="w-full">
                         <thead className="bg-muted">
@@ -501,7 +501,7 @@ export default function DeletedRecordsIndex({
                 )}
             </div>
 
-            {/* Confirm Delete Dialog */}
+
             <Dialog
                 open={showConfirmDelete}
                 onOpenChange={setShowConfirmDelete}

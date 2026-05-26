@@ -27,7 +27,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onClose 
                         opacity: 1;
                     }
                 }
-                
+
                 @keyframes slideOutRight {
                     from {
                         transform: translateX(0);

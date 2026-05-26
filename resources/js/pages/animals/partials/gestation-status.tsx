@@ -70,7 +70,7 @@ export default function GestationStatus({ animal }: GestationStatusProps) {
             </div>
 
             <div className="space-y-4">
-                {/* Progress bar */}
+
                 <div>
                     <div className="mb-2 flex items-center justify-between">
                         <p className="text-sm font-medium text-foreground">
@@ -91,7 +91,7 @@ export default function GestationStatus({ animal }: GestationStatusProps) {
                     </p>
                 </div>
 
-                {/* Key info grid */}
+
                 <div className="grid grid-cols-2 gap-4 border-t border-border pt-4 md:grid-cols-3">
                     {inseminationDate && (
                         <div>
@@ -135,7 +135,7 @@ export default function GestationStatus({ animal }: GestationStatusProps) {
                     </div>
                 </div>
 
-                {/* Overdue alert */}
+
                 {isOverdue && (
                     <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/50 p-3">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />

@@ -71,7 +71,7 @@ export default function AddFeedRecordModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Animal Select */}
+
                     <div className="space-y-2">
                         <Label htmlFor="animal_select">
                             {t('feed.animal_id')} *
@@ -104,7 +104,7 @@ export default function AddFeedRecordModal({
                         )}
                     </div>
 
-                    {/* Date and Feed Type */}
+
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <Label htmlFor="record_date">
@@ -148,7 +148,7 @@ export default function AddFeedRecordModal({
                         </div>
                     </div>
 
-                    {/* Quantity and Cost */}
+
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <Label htmlFor="quantity_kg">
@@ -198,7 +198,7 @@ export default function AddFeedRecordModal({
                         </div>
                     </div>
 
-                    {/* Submit Button */}
+
                     <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"

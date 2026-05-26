@@ -80,7 +80,7 @@ export default function EditFeedRecordModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="record_date">
                             {t('common.date')} *
@@ -101,7 +101,7 @@ export default function EditFeedRecordModal({
                         )}
                     </div>
 
-                    {/* Feed Type */}
+
                     <div className="space-y-2">
                         <Label htmlFor="feed_type">
                             {t('feed.feed_type')} *
@@ -123,7 +123,7 @@ export default function EditFeedRecordModal({
                         )}
                     </div>
 
-                    {/* Quantity and Cost */}
+
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <Label htmlFor="quantity_kg">
@@ -170,7 +170,7 @@ export default function EditFeedRecordModal({
                         </div>
                     </div>
 
-                    {/* Submit Button */}
+
                     <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"

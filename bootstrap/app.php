@@ -20,9 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withSchedule(function ($schedule) {
-        // Send weekly summary email every Monday at 7:00 AM
+
         $schedule->job(\App\Jobs\SendWeeklySummary::class)
-            ->weeklyOn(1, '7:00'); // 1 = Monday
+            ->weeklyOn(1, '7:00');
     })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
@@ -45,5 +45,5 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+
     })->create();

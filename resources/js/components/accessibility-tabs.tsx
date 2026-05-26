@@ -37,13 +37,13 @@ export default function AccessibilityTabs({
     const handleLanguageChange = async (newLocale: string) => {
         setIsSaving(true);
         setLocale(newLocale);
-        
+
         router.post(
             '/settings/language',
             { locale: newLocale },
             {
                 onSuccess: () => {
-                    // Hard reload with cache busting to ensure fresh translations
+
                     window.location.href = window.location.href.split('?')[0] + '?t=' + Date.now();
                 },
                 onError: () => {
@@ -56,7 +56,7 @@ export default function AccessibilityTabs({
 
     return (
         <div className="space-y-6">
-            {/* Theme Settings */}
+
             <div>
                 <h3 className="text-sm font-medium mb-3">{t('accessibility.theme')}</h3>
                 <div
@@ -84,7 +84,7 @@ export default function AccessibilityTabs({
                 </div>
             </div>
 
-            {/* Language Settings */}
+
             <div className="rounded-lg border border-border p-6">
                 <h3 className="text-sm font-medium mb-3">{t('accessibility.language_label')}</h3>
                 <p className="text-xs text-muted-foreground mb-4">

@@ -10,7 +10,7 @@ export default function ReportsMenu() {
             </h3>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {/* Cost Report */}
+
                 <a
                     href="/reports/feed-costs"
                     target="_blank"
@@ -31,7 +31,7 @@ export default function ReportsMenu() {
                     </div>
                 </a>
 
-                {/* Health Inventory */}
+
                 <a
                     href="/reports/health-inventory"
                     target="_blank"
@@ -52,7 +52,7 @@ export default function ReportsMenu() {
                     </div>
                 </a>
 
-                {/* Export Animals */}
+
                 <a
                     href="/animals/export"
                     target="_blank"
@@ -73,7 +73,7 @@ export default function ReportsMenu() {
                     </div>
                 </a>
 
-                {/* User Manager */}
+
                 <Link href="/users">
                     <div className="cursor-pointer rounded-lg border border-border p-4 transition-shadow hover:shadow-lg">
                         <div className="mb-3 flex items-start justify-between">
@@ -89,7 +89,7 @@ export default function ReportsMenu() {
                     </div>
                 </Link>
 
-                {/* Animals */}
+
                 <Link href="/animals">
                     <div className="cursor-pointer rounded-lg border border-border p-4 transition-shadow hover:shadow-lg">
                         <div className="mb-3 flex items-start justify-between">
@@ -105,7 +105,7 @@ export default function ReportsMenu() {
                     </div>
                 </Link>
 
-                {/* Health Records */}
+
                 <Link href="/health-records">
                     <div className="cursor-pointer rounded-lg border border-border p-4 transition-shadow hover:shadow-lg">
                         <div className="mb-3 flex items-start justify-between">

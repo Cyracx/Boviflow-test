@@ -56,7 +56,7 @@ export default function TotpAppsTooltip() {
 
             <div className="invisible absolute bottom-full left-[9rem] z-50 w-72 -translate-x-1/2 translate-y-2 transform opacity-0 transition-all duration-300 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 sm:left-[12rem] sm:w-80">
                 <div className="relative rounded-xl border border-border bg-popover p-4 shadow-lg">
-                    {/* Header */}
+
                     <div className="mb-3 flex items-center gap-3">
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted sm:h-8 sm:w-8">
                             <svg
@@ -76,7 +76,7 @@ export default function TotpAppsTooltip() {
                         </h3>
                     </div>
 
-                    {/* App list */}
+
                     <div className="space-y-2">
                         {TOTP_APPS.map((app) => (
                             <div
@@ -108,7 +108,7 @@ export default function TotpAppsTooltip() {
                         ))}
                     </div>
 
-                    {/* Arrow */}
+
                     <div className="absolute -bottom-1.5 left-0 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-r border-b border-border bg-popover sm:h-3 sm:w-3" />
                 </div>
             </div>

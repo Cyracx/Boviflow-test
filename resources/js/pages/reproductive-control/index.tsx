@@ -92,7 +92,7 @@ export default function ReproductiveControlIndex({
     const filteredAnimals = useMemo(() => {
         let result = animals.data;
 
-        // Filter
+
         if (searchTerm.trim()) {
             const term = searchTerm.toLowerCase();
             result = result.filter((animal) =>
@@ -136,7 +136,7 @@ export default function ReproductiveControlIndex({
         return sorted;
     }, [animals.data, searchTerm, sortOrder, sexFilter]);
 
-    // Pagination
+
     const totalPages = Math.ceil(filteredAnimals.length / itemsPerPage);
     const paginatedAnimals = filteredAnimals.slice(
         (currentPage - 1) * itemsPerPage,
@@ -171,7 +171,7 @@ export default function ReproductiveControlIndex({
             <Head title={t('reproductive.title')} />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-center justify-between">
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('reproductive.title')}
@@ -188,7 +188,7 @@ export default function ReproductiveControlIndex({
                     </div>
                 </div>
 
-                {/* Modal */}
+
                 <AddReproductiveRecordModal
                     open={showModal}
                     onOpenChange={setShowModal}
@@ -201,7 +201,7 @@ export default function ReproductiveControlIndex({
                     animal={selectedAnimal}
                 />
 
-                {/* Summary Cards */}
+
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                     <div className="rounded-lg border border-border p-6">
                         <h3 className="text-xs font-medium text-muted-foreground uppercase">
@@ -240,7 +240,7 @@ export default function ReproductiveControlIndex({
                     </div>
                 </div>
 
-                {/* Search Bar, Sort and Sex Filter */}
+
                 <div className="space-y-4">
                     <div className="flex gap-3">
                         <div className="relative flex-1">
@@ -270,7 +270,7 @@ export default function ReproductiveControlIndex({
                             )}
                         </div>
 
-                        {/* Sort Selector */}
+
                         <select
                             value={sortOrder}
                             onChange={(e) => {
@@ -291,7 +291,7 @@ export default function ReproductiveControlIndex({
                             <option value="sex">Por Sexo (M/H)</option>
                         </select>
 
-                        {/* Sex Filter Selector */}
+
                         <select
                             value={sexFilter}
                             onChange={(e) => {
@@ -309,7 +309,7 @@ export default function ReproductiveControlIndex({
                     </div>
                 </div>
 
-                {/* Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border">
                     <div className="overflow-x-auto">
                         <table className="w-full">
@@ -463,7 +463,7 @@ export default function ReproductiveControlIndex({
                     </div>
                 </div>
 
-                {/* Pagination */}
+
                 {filteredAnimals.length > itemsPerPage && (
                     <div className="flex items-center justify-between gap-4 border-t border-border bg-muted/50 px-4 py-3">
                         <p className="text-sm text-muted-foreground">

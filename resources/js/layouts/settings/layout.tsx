@@ -19,7 +19,7 @@ const getSidebarNavItems = (
 ): NavItem[] => {
     const items: NavItem[] = [];
 
-    // Perfil disponible para todos los usuarios autenticados
+
     items.push({
         title: t('settings.profile'),
         href: edit(),
@@ -54,7 +54,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     const isAdmin = user?.role === 'admin';
     const sidebarNavItems = getSidebarNavItems(t, isAdmin);
 
-    // When server-side rendering, we only render the layout on the client...
+
     if (typeof window === 'undefined') {
         return null;
     }

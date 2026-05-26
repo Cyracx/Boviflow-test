@@ -53,12 +53,12 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
             );
         }
 
-        // Sex filter
+
         if (sexFilter !== 'all') {
             result = result.filter((animal) => animal.sex === sexFilter);
         }
 
-        // Sort
+
         if (sortOrder === 'asc') {
             result = result.sort((a, b) => {
                 const aNum = parseInt(a?.ear_number) || 0;
@@ -100,7 +100,7 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
             <Head title={t('nav.genealogy') || 'Genealogy'} />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <h1 className="flex items-center gap-2 text-3xl font-bold text-foreground">
@@ -113,7 +113,7 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
                     </div>
                 </div>
 
-                {/* Search Bar and Filters */}
+
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative flex-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -142,7 +142,7 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
                         )}
                     </div>
 
-                    {/* Sort Selector */}
+
                     <select
                         value={sortOrder}
                         onChange={(e) => {
@@ -164,7 +164,7 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
                         </option>
                     </select>
 
-                    {/* Sex Filter */}
+
                     <select
                         value={sexFilter}
                         onChange={(e) => {
@@ -227,7 +227,7 @@ export default function GenealogyIndex({ animals: initialAnimals }: Props) {
                     )}
                 </div>
 
-                {/* Pagination */}
+
                 {filteredAnimals.length > itemsPerPage && (
                     <div className="flex items-center justify-between rounded-lg border-t border-border bg-muted/50 px-4 py-3">
                         <p className="text-sm text-muted-foreground">

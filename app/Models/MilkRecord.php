@@ -34,17 +34,15 @@ class MilkRecord extends Model
         'quality_score' => 'decimal:2',
     ];
 
-    /**
-     * Relación: Un MilkRecord pertenece a un Animal
-     */
+
+
     public function animal(): BelongsTo
     {
         return $this->belongsTo(Animal::class);
     }
 
-    /**
-     * Obtener el resumen de lactancia para este registro
-     */
+
+
     public function lactationSummary()
     {
         return MilkLactationSummary::where('animal_id', $this->animal_id)

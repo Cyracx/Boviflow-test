@@ -11,23 +11,16 @@ use App\Models\MilkRecord;
 
 class RestoreDeletedRecordsCommand extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+
+
     protected $signature = 'restore:records {model?} {--force} {--id=} {--ear-number=}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
+
+
     protected $description = 'Ver y restaurar registros eliminados (soft deletes)';
 
-    /**
-     * Execute the console command.
-     */
+
+
     public function handle(): int
     {
         $models = [
@@ -43,7 +36,7 @@ class RestoreDeletedRecordsCommand extends Command
         $earNumber = $this->option('ear-number');
         $force = $this->option('force');
 
-        // Si no especifica modelo, mostrar menú
+
         if (!$modelInput) {
             $modelInput = $this->choice(
                 'Selecciona el tipo de registro a recuperar:',
@@ -59,12 +52,12 @@ class RestoreDeletedRecordsCommand extends Command
         $modelClass = $models[$modelInput];
         $query = $modelClass::onlyTrashed();
 
-        // Filtrar por ID si se proporciona
+
         if ($id) {
             $query->where('id', $id);
         }
 
-        // Filtrar por ear_number si se proporciona (solo para animales)
+
         if ($earNumber && $modelClass === Animal::class) {
             $query->where('ear_number', $earNumber);
         }
@@ -76,7 +69,7 @@ class RestoreDeletedRecordsCommand extends Command
             return self::SUCCESS;
         }
 
-        // Mostrar registros eliminados
+
         $this->newLine();
         $this->info("=== Registros Eliminados ===");
         $this->line("Total: " . $deleted->count());
@@ -90,14 +83,14 @@ class RestoreDeletedRecordsCommand extends Command
 
         $this->newLine();
 
-        // Si es --force, restaurar directamente
+
         if ($force) {
             $restored = $query->restore();
             $this->info("✓ {$restored} registros restaurados correctamente");
             return self::SUCCESS;
         }
 
-        // Preguntar si restaurar
+
         if ($this->confirm('¿Restaurar estos registros?')) {
             $restored = $modelClass::onlyTrashed()
                 ->where(function ($q) use ($id, $earNumber, $modelClass) {
@@ -118,9 +111,8 @@ class RestoreDeletedRecordsCommand extends Command
         return self::SUCCESS;
     }
 
-    /**
-     * Obtener nombre legible del registro
-     */
+
+
     private function getDisplayName($record, $modelClass): string
     {
         if ($modelClass === Animal::class) {

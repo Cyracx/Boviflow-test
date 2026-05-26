@@ -14,9 +14,8 @@ use Illuminate\Support\Facades\Log;
 
 class DeletedRecordsController extends Controller
 {
-    /**
-     * Mostrar lista de registros eliminados
-     */
+
+
     public function index(): Response
     {
         $farmId = session('farm_id');
@@ -80,9 +79,8 @@ class DeletedRecordsController extends Controller
         ]);
     }
 
-    /**
-     * Restaurar un registro eliminado
-     */
+
+
     public function restore(Request $request)
     {
         $request->validate([
@@ -105,7 +103,7 @@ class DeletedRecordsController extends Controller
             return back()->with('error', 'Registro no encontrado');
         }
 
-        // Verificar que el registro pertenece a la granja del usuario
+
         $farmId = session('farm_id');
         $recordFarmId = isset($record->farm_id) ? $record->farm_id : ($record->animal->farm_id ?? null);
         if ($farmId && $recordFarmId !== $farmId) {
@@ -114,15 +112,14 @@ class DeletedRecordsController extends Controller
 
         $record->restore();
 
-        // Registrar la acción
+
         Log::info("Usuario {$request->user()->email} restauró registro de tipo {$request->type} (ID: {$request->id})");
 
         return back()->with('success', 'Registro restaurado correctamente');
     }
 
-    /**
-     * Restaurar múltiples registros
-     */
+
+
     public function restoreMultiple(Request $request)
     {
         $request->validate([
@@ -147,9 +144,8 @@ class DeletedRecordsController extends Controller
         return back()->with('success', "{$count} registros restaurados correctamente");
     }
 
-    /**
-     * Eliminar permanentemente un registro
-     */
+
+
     public function forceDelete(Request $request)
     {
         $request->validate([
@@ -172,7 +168,7 @@ class DeletedRecordsController extends Controller
             return back()->with('error', 'Registro no encontrado');
         }
 
-        // Verificar que el registro pertenece a la granja del usuario
+
         $farmId = session('farm_id');
         $recordFarmId = isset($record->farm_id) ? $record->farm_id : ($record->animal->farm_id ?? null);
         if ($farmId && $recordFarmId !== $farmId) {
@@ -187,9 +183,8 @@ class DeletedRecordsController extends Controller
         return back()->with('success', 'Registro eliminado permanentemente');
     }
 
-    /**
-     * Obtener nombre legible del registro
-     */
+
+
     private function getDisplayName(mixed $record, string $type): string
     {
         if ($type === 'animal') {

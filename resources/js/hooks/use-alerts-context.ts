@@ -5,8 +5,8 @@ export function useAlerts() {
     const context = useContext(AlertsContext);
 
     if (!context) {
-        // Retornar contexto vacío en lugar de lanzar error
-        // Esto permite que el componente se renderice incluso sin alertas
+
+
         return {
             alerts: [],
             unreadCount: 0,

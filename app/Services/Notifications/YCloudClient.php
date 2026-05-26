@@ -21,9 +21,8 @@ class YCloudClient
         }
     }
 
-    /**
-     * Enviar mensaje por WhatsApp
-     */
+
+
     public function sendWhatsAppMessage(string $phoneNumber, string $message): bool
     {
         if (!$this->isConfigured()) {
@@ -55,9 +54,8 @@ class YCloudClient
         }
     }
 
-    /**
-     * Enviar template message (más estructurado)
-     */
+
+
     public function sendTemplateMessage(
         string $phoneNumber,
         string $templateName,

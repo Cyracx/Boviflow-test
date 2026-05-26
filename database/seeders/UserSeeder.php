@@ -10,7 +10,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Crear usuario admin principal
+
         User::updateOrCreate(
             ['email' => 'elfudanshi5@gmail.com'],
             [
@@ -26,7 +26,7 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // Crear usuario demo
+
         User::updateOrCreate(
             ['email' => 'demo@boviflow.test'],
             [

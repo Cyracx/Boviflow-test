@@ -27,33 +27,29 @@ class Alert extends Model
         'sent_at' => 'datetime',
     ];
 
-    /**
-     * Obtener el animal asociado a la alerta
-     */
+
+
     public function animal(): BelongsTo
     {
         return $this->belongsTo(Animal::class);
     }
 
-    /**
-     * Obtener el usuario que recibe la alerta
-     */
+
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Marcar como leída
-     */
+
+
     public function markAsRead(): void
     {
         $this->update(['read' => true]);
     }
 
-    /**
-     * Obtener alertas no leídas del usuario
-     */
+
+
     public function scopeUnreadForUser($query, $userId)
     {
         return $query->where('user_id', $userId)

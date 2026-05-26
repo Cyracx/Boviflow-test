@@ -129,12 +129,12 @@ export default function Calendar() {
         const firstDay = getFirstDayOfMonth(currentDate);
         const days = [];
 
-        // Empty cells
+
         for (let i = 0; i < firstDay; i++) {
             days.push(<div key={`empty-${i}`} className="bg-muted p-3"></div>);
         }
 
-        // Days of month
+
         for (let day = 1; day <= daysInMonth; day++) {
             const date = new Date(
                 currentDate.getFullYear(),
@@ -248,14 +248,14 @@ export default function Calendar() {
             <Head title="Calendario" />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-center justify-between gap-4">
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('nav.calendar') || 'Calendario'}
                     </h1>
                 </div>
 
-                {/* Month Navigation */}
+
                 <div className="flex items-center justify-between rounded-lg border border-border bg-background p-6">
                     <Button onClick={previousMonth} variant="outline" size="sm">
                         <ChevronLeft className="h-4 w-4" />
@@ -276,7 +276,7 @@ export default function Calendar() {
                     </Button>
                 </div>
 
-                {/* Filters */}
+
                 <div className="flex flex-wrap gap-2">
                     {[
                         { type: null, label: 'Todos' },
@@ -314,7 +314,7 @@ export default function Calendar() {
                     ))}
                 </div>
 
-                {/* Summary Cards */}
+
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                     {[
                         {
@@ -360,9 +360,9 @@ export default function Calendar() {
                     })}
                 </div>
 
-                {/* Calendar Grid */}
+
                 <div className="overflow-hidden rounded-lg border border-border bg-background">
-                    {/* Day headers */}
+
                     <div className="grid grid-cols-7 divide-x divide-border bg-muted">
                         {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sab'].map(
                             (day) => (
@@ -376,11 +376,11 @@ export default function Calendar() {
                         )}
                     </div>
 
-                    {/* Calendar days */}
+
                     <div className="grid grid-cols-7">{renderCalendar()}</div>
                 </div>
 
-                {/* Day Events Modal */}
+
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogContent className="max-w-sm">
                         <DialogHeader>

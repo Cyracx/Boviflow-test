@@ -175,7 +175,7 @@ export default function MedicineInventoryIndex({ medicineInventory }: Props) {
             <Head title={t('nav.medicine_inventory')} />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-center justify-between gap-4">
                     <h1 className="text-3xl font-bold text-foreground">
                         {t('nav.medicine_inventory')}
@@ -189,7 +189,7 @@ export default function MedicineInventoryIndex({ medicineInventory }: Props) {
                     </Button>
                 </div>
 
-                {/* Summary Cards */}
+
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                     <div className="rounded-lg border border-border bg-background p-4">
                         <p className="text-xs font-medium text-muted-foreground uppercase">
@@ -239,7 +239,7 @@ export default function MedicineInventoryIndex({ medicineInventory }: Props) {
                     </div>
                 </div>
 
-                {/* Search, Sort and Filters */}
+
                 <div className="space-y-4">
                     <div className="flex flex-col gap-3 md:flex-row md:items-end">
                         <div className="relative flex-1">
@@ -314,7 +314,7 @@ export default function MedicineInventoryIndex({ medicineInventory }: Props) {
                     </div>
                 </div>
 
-                {/* Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border">
                     <div className="overflow-x-auto">
                         <table className="w-full">
@@ -434,7 +434,7 @@ export default function MedicineInventoryIndex({ medicineInventory }: Props) {
                     </div>
                 </div>
 
-                {/* Pagination */}
+
                 {totalPages > 1 && (
                     <div className="flex items-center justify-between">
                         <p className="text-xs text-muted-foreground">
@@ -489,13 +489,13 @@ export default function MedicineInventoryIndex({ medicineInventory }: Props) {
                     </div>
                 )}
 
-                {/* Add Medicine Modal */}
+
                 <AddMedicineInventoryModal
                     open={isModalOpen}
                     onOpenChange={setIsModalOpen}
                 />
 
-                {/* Edit Medicine Modal */}
+
                 <EditMedicineInventoryModal
                     open={isEditModalOpen}
                     onOpenChange={setIsEditModalOpen}
@@ -505,7 +505,7 @@ export default function MedicineInventoryIndex({ medicineInventory }: Props) {
                     }}
                 />
 
-                {/* Delete Confirmation Dialog */}
+
                 <Dialog
                     open={deleteId !== null}
                     onOpenChange={() => setDeleteId(null)}

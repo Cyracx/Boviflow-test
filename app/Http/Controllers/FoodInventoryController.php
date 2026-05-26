@@ -11,9 +11,8 @@ use Illuminate\Support\Facades\Log;
 
 class FoodInventoryController extends Controller
 {
-    /**
-     * Mostrar lista de inventario de alimentos
-     */
+
+
     public function index()
     {
         $foodInventory = FoodInventory::query()
@@ -26,17 +25,15 @@ class FoodInventoryController extends Controller
         ]);
     }
 
-    /**
-     * Mostrar formulario para crear nuevo registro
-     */
+
+
     public function create()
     {
         return Inertia::render('FoodInventory/Create');
     }
 
-    /**
-     * Guardar nuevo registro de alimento
-     */
+
+
     public function store(StoreFoodInventoryRequest $request)
     {
         FoodInventory::create($request->validated());
@@ -45,9 +42,8 @@ class FoodInventoryController extends Controller
             ->with('success', __('messages.food_inventory.created_success'));
     }
 
-    /**
-     * Mostrar formulario para editar registro
-     */
+
+
     public function edit(FoodInventory $foodInventory)
     {
         return Inertia::render('FoodInventory/Edit', [
@@ -55,9 +51,8 @@ class FoodInventoryController extends Controller
         ]);
     }
 
-    /**
-     * Actualizar registro de alimento
-     */
+
+
     public function update(UpdateFoodInventoryRequest $request, FoodInventory $foodInventory)
     {
         $foodInventory->update($request->validated());
@@ -66,14 +61,13 @@ class FoodInventoryController extends Controller
             ->with('success', __('messages.food_inventory.updated_success'));
     }
 
-    /**
-     * Eliminar registro de alimento
-     */
+
+
     public function destroy(FoodInventory $foodInventory)
     {
         try {
-            // Los movimientos de inventario se eliminarán automáticamente
-            // gracias al evento 'deleting' en el modelo
+
+
             $foodInventory->delete();
 
             return redirect()->route('food-inventory.index')

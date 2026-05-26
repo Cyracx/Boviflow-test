@@ -14,9 +14,8 @@ class ProcessPenAlerts implements ShouldQueue
 {
     use Queueable;
 
-    /**
-     * Execute the job.
-     */
+
+
     public function handle(AlertService $alertService): void
     {
         $corrals = Corral::where('is_active', true)->get();
@@ -27,7 +26,7 @@ class ProcessPenAlerts implements ShouldQueue
             $capacity = $corral->capacity;
             $admins = User::where('role', 'admin')->get();
 
-            // Critical: >= 95% capacity
+
             if ($occupancyPercentage >= 95) {
                 foreach ($admins as $admin) {
                     Alert::updateOrCreate(
@@ -52,7 +51,7 @@ class ProcessPenAlerts implements ShouldQueue
                     );
                 }
             }
-            // High: 80-94% capacity
+
             elseif ($occupancyPercentage >= 80) {
                 foreach ($admins as $admin) {
                     Alert::updateOrCreate(

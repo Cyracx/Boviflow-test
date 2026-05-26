@@ -12,17 +12,15 @@ class SendWeeklySummary
 {
     use Queueable;
 
-    /**
-     * Create a new job instance.
-     */
+
+
     public function __construct()
     {
-        //
+
     }
 
-    /**
-     * Execute the job.
-     */
+
+
     public function handle(): void
     {
         $admin = User::where('role', 'admin')->first();
@@ -31,10 +29,10 @@ class SendWeeklySummary
             return;
         }
 
-        // Prepare summary data for all animals
+
         $summaryData = $this->prepareSummary();
 
-        // Send email
+
         try {
             \Illuminate\Support\Facades\Mail::to($admin)->send(new WeeklySummaryMail($admin, $summaryData));
         } catch (\Exception $e) {
@@ -63,7 +61,7 @@ class SendWeeklySummary
             }
         }
 
-        // Expected calvings
+
         $expectedCalvings = $activeAnimals
             ->filter(function ($animal) {
                 return $animal->is_pregnant &&
@@ -72,14 +70,14 @@ class SendWeeklySummary
             })
             ->count();
 
-        // Low performance animals (health_score < 60)
+
         $lowPerformers = $activeAnimals
             ->filter(function ($animal) {
                 return $animal->health_score < 60;
             })
             ->count();
 
-        // Weekly spending (expenses from this week's records)
+
         $startOfWeek = now()->startOfWeek();
         $endOfWeek = now()->endOfWeek();
 

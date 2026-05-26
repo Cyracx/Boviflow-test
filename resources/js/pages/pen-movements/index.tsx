@@ -223,7 +223,7 @@ export default function PenMovementsIndex({ movements }: Props) {
                             </table>
                         </div>
 
-                        {/* Pagination */}
+
                         {movements.meta.last_page > 1 && (
                             <div className="mt-6 flex items-center justify-between border-t border-border px-4 py-2">
                                 <div className="text-sm text-muted-foreground">

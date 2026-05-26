@@ -18,7 +18,7 @@ class AnimalsPhase1Seeder extends Seeder
     {
         Schema::disableForeignKeyConstraints();
 
-        // Limpiar tabla de animales y registros relacionados
+
         DB::statement('TRUNCATE TABLE health_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE feed_records RESTART IDENTITY CASCADE;');
         DB::statement('TRUNCATE TABLE milk_records RESTART IDENTITY CASCADE;');
@@ -71,7 +71,7 @@ class AnimalsPhase1Seeder extends Seeder
                 'calving_date' => $sex === 'F' && rand(0, 1) === 1 ? Carbon::now()->addMonths(rand(1, 3)) : null,
             ]);
 
-            // Registros de salud: 2-4 por animal
+
             for ($j = 0; $j < rand(2, 4); $j++) {
                 $healthType = $healthTypes[array_rand($healthTypes)];
                 HealthRecord::create([
@@ -85,7 +85,7 @@ class AnimalsPhase1Seeder extends Seeder
                 ]);
             }
 
-            // Registros de alimentación: 2-5 por animal
+
             for ($k = 0; $k < rand(2, 5); $k++) {
                 FeedRecord::create([
                     'animal_id' => $animal->id,
@@ -96,7 +96,7 @@ class AnimalsPhase1Seeder extends Seeder
                 ]);
             }
 
-            // Registros de leche para hembras lecheras
+
             if (($animal->purpose === 'dairy' || $animal->purpose === 'dual_purpose') && $animal->sex === 'F') {
                 $lactationStartDate = now()->subDays(rand(90, 300));
                 for ($n = 0; $n < rand(5, 10); $n++) {
@@ -115,7 +115,7 @@ class AnimalsPhase1Seeder extends Seeder
                 }
             }
 
-            // Registros reproductivos para hembras
+
             if ($animal->sex === 'F' && rand(0, 1) === 1) {
                 ReproductiveRecord::create([
                     'animal_id' => $animal->id,

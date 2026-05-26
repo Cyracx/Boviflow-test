@@ -14,12 +14,11 @@ use Inertia\Response;
 class CorralController extends Controller
 {
     use EnsureUserFarmAccess;
-    /**
-     * Display a listing of corrals
-     */
+
+
     public function index(): Response
     {
-        // ✅ Obtener farm_id del usuario (usando trait)
+
         $farmId = $this->getUserFarmId();
 
         $corrals = Corral::where('farm_id', $farmId)
@@ -47,17 +46,15 @@ class CorralController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new corral
-     */
+
+
     public function create(): Response
     {
         return Inertia::render('corrals/create');
     }
 
-    /**
-     * Store a newly created corral
-     */
+
+
     public function store(Request $request)
     {
         $farmId = $this->getUserFarmId();
@@ -83,9 +80,8 @@ class CorralController extends Controller
             ->with('message', 'Corral creado exitosamente.');
     }
 
-    /**
-     * Display the specified corral
-     */
+
+
     public function show(Corral $corral): Response
     {
         $this->ensureResourceBelongsToUserFarm($corral);
@@ -123,9 +119,8 @@ class CorralController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified corral
-     */
+
+
     public function edit(Corral $corral): Response
     {
         $this->ensureResourceBelongsToUserFarm($corral);
@@ -143,9 +138,8 @@ class CorralController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified corral
-     */
+
+
     public function update(Request $request, Corral $corral)
     {
         $this->ensureResourceBelongsToUserFarm($corral);
@@ -172,14 +166,13 @@ class CorralController extends Controller
             ->with('message', 'Corral actualizado exitosamente.');
     }
 
-    /**
-     * Delete the specified corral
-     */
+
+
     public function destroy(Corral $corral)
     {
         $this->ensureResourceBelongsToUserFarm($corral);
 
-        // Check if corral has animals
+
         if ($corral->animals()->count() > 0) {
             return back()->withErrors([
                 'corral' => 'No se puede eliminar un corral con animales. Mueve los animales primero.',
@@ -204,9 +197,8 @@ class CorralController extends Controller
             ->with('message', 'Corral eliminado exitosamente.');
     }
 
-    /**
-     * Get current animals in corral (API endpoint)
-     */
+
+
     public function getCurrentAnimals(Corral $corral)
     {
         $this->ensureResourceBelongsToUserFarm($corral);

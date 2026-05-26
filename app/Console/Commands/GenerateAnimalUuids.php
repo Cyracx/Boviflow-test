@@ -8,23 +8,16 @@ use Illuminate\Support\Str;
 
 class GenerateAnimalUuids extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
+
+
     protected $signature = 'animals:generate-uuids';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
+
+
     protected $description = 'Generate UUIDs for animals that do not have one';
 
-    /**
-     * Execute the console command.
-     */
+
+
     public function handle(): int
     {
         $animalsWithoutUuid = Animal::whereNull('uuid')->get();

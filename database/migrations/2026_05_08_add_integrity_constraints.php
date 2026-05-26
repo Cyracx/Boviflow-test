@@ -7,18 +7,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Desactivar transacción automática para PostgreSQL (Supabase/pgBouncer)
-     * En PG, un statement fallido envenena toda la transacción
-     */
+
+
     public $withinTransaction = false;
 
     public function up(): void
     {
-        // Soft deletes con IF NOT EXISTS nativo de PostgreSQL
+
         DB::statement('ALTER TABLE farms ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP(0) WITHOUT TIME ZONE NULL');
 
-        // Índice único owner_id + name
+
         DB::statement("
             DO \$\$ BEGIN
                 IF NOT EXISTS (
@@ -29,7 +27,7 @@ return new class extends Migration
             END \$\$
         ");
 
-        // Índices de farms
+
         DB::statement("CREATE INDEX IF NOT EXISTS farms_status_index ON farms(status)");
         DB::statement("CREATE INDEX IF NOT EXISTS farms_owner_id_index ON farms(owner_id)");
         DB::statement("CREATE INDEX IF NOT EXISTS farms_created_at_index ON farms(created_at)");
@@ -38,7 +36,7 @@ return new class extends Migration
             DB::statement("CREATE INDEX IF NOT EXISTS farms_subscription_expires_at_index ON farms(subscription_expires_at)");
         }
 
-        // Índices de farm_user
+
         DB::statement("CREATE INDEX IF NOT EXISTS farm_user_user_id_farm_id_index ON farm_user(user_id, farm_id)");
         DB::statement("CREATE INDEX IF NOT EXISTS farm_user_farm_id_user_id_index ON farm_user(farm_id, user_id)");
     }

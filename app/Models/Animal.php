@@ -58,7 +58,7 @@ class Animal extends Model
         'formatted_age',
         'reproductive_score',
         'last_calving_interval',
-        // Valores formateados con unidades
+
         'birth_weight_formatted',
         'weaning_weight_formatted',
         'weaning_age_days_formatted',
@@ -105,7 +105,7 @@ class Animal extends Model
         return $this->hasMany(ReproductiveRecord::class);
     }
 
-    // Pen and Corral relationships
+
     public function currentCorral(): BelongsTo
     {
         return $this->belongsTo(Corral::class, 'current_corral_id');
@@ -116,19 +116,19 @@ class Animal extends Model
         return $this->hasMany(AnimalPenMovement::class);
     }
 
-    // Species relationship
+
     public function species(): BelongsTo
     {
         return $this->belongsTo(Species::class, 'species_id');
     }
 
-    // Farm relationship
+
     public function farm(): BelongsTo
     {
         return $this->belongsTo(Farm::class);
     }
 
-    // Genealogical relationships
+
     public function father(): BelongsTo
     {
         return $this->belongsTo(Animal::class, 'father_id');
@@ -151,15 +151,13 @@ class Animal extends Model
 
     public function children(): HasMany
     {
-        // This will return all children (both from father and mother perspectives)
-        // Note: For mothers, use this; for fathers use sons()
+
+
         return $this->hasMany(Animal::class, 'mother_id');
     }
 
-    /**
-     * Boot the model.
-     * Genera automáticamente un UUID cuando se crea un nuevo animal.
-     */
+
+
     protected static function boot(): void
     {
         parent::boot();
@@ -173,10 +171,8 @@ class Animal extends Model
         });
     }
 
-    /**
-     * Obtener el key para las rutas.
-     * Usar UUID en lugar de ID numérico para mejor seguridad.
-     */
+
+
     public function getRouteKeyName(): string
     {
         return 'uuid';
@@ -204,7 +200,7 @@ class Animal extends Model
     {
         return Attribute::make(
             get: function () {
-                // Solo usar el valor cacheado, NO hacer queries
+
                 return (float) ($this->cached_total_cost ?? 0);
             }
         );
@@ -257,7 +253,7 @@ class Animal extends Model
                     return false;
                 }
 
-                // Usar los días de gestación de la especie, o fallback a 300 (bovino)
+
                 $gestationDaysMax = $this->species?->getGestationDaysMax() ?? 300;
 
                 return $daysSinceReference >= 1 && $daysSinceReference <= $gestationDaysMax;
@@ -283,10 +279,10 @@ class Animal extends Model
     {
         return Attribute::make(
             get: function () {
-                // Calcular health_score en tiempo real
+
                 $score = 100;
 
-                // 1. Chequeo médico reciente
+
                 $lastHealthCheck = $this->healthRecords()
                     ->orderBy('record_date', 'desc')
                     ->value('record_date');
@@ -295,7 +291,7 @@ class Animal extends Model
                     $score -= 20;
                 }
 
-                // 2. Costos de salud comparado con su especie
+
                 $thisAnimalHealthCost = $this->healthRecords()->sum('cost');
                 $speciesAvgHealthCost = $this->getSpeciesAverageHealthCost();
 
@@ -303,14 +299,14 @@ class Animal extends Model
                     $score -= 10;
                 }
 
-                // 3. Vacunas vencidas
+
                 $overdueVaccines = $this->healthRecords()
                     ->where('next_dose_date', '<', now())
                     ->count();
 
                 $score -= ($overdueVaccines * 15);
 
-                // 4. Ganancia de peso comparado con su especie
+
                 if ($this->daily_weight_gain !== null && $this->daily_weight_gain > 0) {
                     $speciesAvgGain = $this->getSpeciesAverageDailyGain();
 
@@ -319,7 +315,7 @@ class Animal extends Model
                     }
                 }
 
-                // 5. Registros de alimentación recientes
+
                 $lastFeedRecord = $this->feedRecords()
                     ->orderBy('record_date', 'desc')
                     ->value('record_date');
@@ -333,9 +329,8 @@ class Animal extends Model
         );
     }
 
-    /**
-     * Obtiene la ganancia de peso promedio para la especie del animal
-     */
+
+
     private function getSpeciesAverageDailyGain(): float
     {
         $cacheKey = 'species_avg_daily_gain_' . ($this->species_id ?? 'null');
@@ -352,14 +347,14 @@ class Animal extends Model
                 $query->whereNull('species_id');
             }
 
-            // Obtener animales con sus pesos
+
             $animals = $query->select(['id', 'birth_date', 'birth_weight', 'current_weight', 'current_weight_date'])->get();
 
             if ($animals->isEmpty()) {
                 return 0;
             }
 
-            // Calcular ganancia diaria por animal en PHP
+
             $dailyGains = $animals->map(function ($a) {
                 $ageInDays = Carbon::parse($a->birth_date)->diffInDays(
                     $a->current_weight_date ? Carbon::parse($a->current_weight_date) : now()
@@ -372,14 +367,13 @@ class Animal extends Model
                 return ((float)$a->current_weight - (float)$a->birth_weight) / $ageInDays;
             });
 
-            // Retornar promedio
+
             return $dailyGains->count() > 0 ? $dailyGains->average() : 0;
         });
     }
 
-    /**
-     * Obtiene el costo de salud promedio para la especie del animal
-     */
+
+
     private function getSpeciesAverageHealthCost(): float
     {
         $cacheKey = 'species_avg_health_cost_' . ($this->species_id ?? 'null');
@@ -393,14 +387,14 @@ class Animal extends Model
                 $query->whereNull('species_id');
             }
 
-            // Obtener animales activos
+
             $activeAnimalIds = $query->pluck('id');
 
             if ($activeAnimalIds->isEmpty()) {
                 return 0;
             }
 
-            // Calcular promedio de costos por animal usando raw SQL
+
             $avgCost = HealthRecord::whereIn('animal_id', $activeAnimalIds)
                 ->selectRaw('AVG(cost) as avg_cost')
                 ->value('avg_cost');
@@ -462,26 +456,26 @@ class Animal extends Model
             get: function () {
                 $score = 0;
 
-                // Si está preñada, score alto
+
                 if ($this->is_pregnant) {
                     $score += 40;
                 }
 
-                // Si tuvo partos exitosos
+
                 if ($this->calving_date) {
                     $daysFromLastCalving = $this->last_calving_interval;
 
-                    // Óptimo: 280-365 días entre partos
+
                     if ($daysFromLastCalving >= 280 && $daysFromLastCalving <= 365) {
                         $score += 30;
                     } elseif ($daysFromLastCalving > 365) {
-                        $score += 10; // Mucho tiempo sin parir
+                        $score += 10;
                     } elseif ($daysFromLastCalving >= 150) {
-                        $score += 20; // Recuperándose
+                        $score += 20;
                     }
                 }
 
-                // Si fue inseminada/montada recientemente
+
                 if ($this->mating_date || $this->insemination_date) {
                     $referenceDate = $this->insemination_date ?? $this->mating_date;
                     $daysFromReference = Carbon::parse($referenceDate)->diffInDays(now());
@@ -496,10 +490,8 @@ class Animal extends Model
         );
     }
 
-    /**
-     * ACCESSORS FORMATEADOS CON UNIDADES
-     * Estos retornan valores con unidades de medida para mostrar en tablas
-     */
+
+
 
     protected function birthWeightFormatted(): Attribute
     {
@@ -571,45 +563,40 @@ class Animal extends Model
         );
     }
 
-    // ========== SCOPES ==========
 
-    /**
-     * Filtrar animales por especie
-     */
+
+
+
     public function scopeBySpecies($query, $speciesId)
     {
         return $query->where('species_id', $speciesId);
     }
 
-    /**
-     * Filtrar animales por nombre de especie
-     */
+
+
     public function scopeBySpeciesName($query, $speciesName)
     {
         return $query->whereHas('species', fn($q) => $q->where('name', $speciesName));
     }
 
-    /**
-     * Filtrar animales activos de una especie
-     */
+
+
     public function scopeActiveBySpecies($query, $speciesId)
     {
         return $query->where('species_id', $speciesId)
             ->where('status', 'active');
     }
 
-    /**
-     * Comparar animales dentro de la misma especie
-     */
+
+
     public function scopeWithinSpecies($query, Animal $animal)
     {
         return $query->where('species_id', $animal->species_id)
             ->where('id', '!=', $animal->id);
     }
 
-    /**
-     * Agrupar por especie con estadísticas
-     */
+
+
     public function scopeWithSpeciesStats($query)
     {
         return $query->select('animals.*')

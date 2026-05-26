@@ -42,7 +42,7 @@ export default function AdminLayout({
                 title={`${title ? `${title} - ` : ''}${t('admin.title')}`}
             />
             <div className="min-h-screen bg-background">
-                {/* Top bar */}
+
                 <div className="border-b border-border bg-card">
                     <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
                         <div className="flex h-14 items-center gap-4">
@@ -89,7 +89,7 @@ export default function AdminLayout({
                     </div>
                 </div>
 
-                {/* Nav tabs */}
+
                 <div className="border-b border-border bg-background">
                     <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
                         <nav
@@ -119,7 +119,7 @@ export default function AdminLayout({
                     </div>
                 </div>
 
-                {/* Content */}
+
                 <div className="mx-auto max-w-screen-2xl overflow-x-hidden">
                     {children}
                 </div>

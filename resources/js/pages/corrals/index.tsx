@@ -328,7 +328,7 @@ export default function CorralsIndex({ corrals }: Props) {
                     </div>
                 )}
 
-                {/* Delete Confirmation Dialog */}
+
                 <Dialog
                     open={deleteId !== null}
                     onOpenChange={() => setDeleteId(null)}
@@ -364,7 +364,7 @@ export default function CorralsIndex({ corrals }: Props) {
                     </DialogContent>
                 </Dialog>
 
-                {/* Edit Corral Dialog */}
+
                 <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
                     <DialogContent className="max-w-lg">
                         <DialogHeader>
@@ -540,7 +540,7 @@ export default function CorralsIndex({ corrals }: Props) {
                     </DialogContent>
                 </Dialog>
 
-                {/* Create Corral Dialog */}
+
                 <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                     <DialogContent className="max-w-lg">
                         <DialogHeader>

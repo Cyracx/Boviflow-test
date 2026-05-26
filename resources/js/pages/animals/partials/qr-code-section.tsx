@@ -63,7 +63,7 @@ export default function QRCodeSection({ animal }: QRCodeSectionProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {/* QR Code Display */}
+
                 <div className="flex flex-col items-center justify-center rounded-lg bg-muted/40 p-6">
                     {error ? (
                         <div className="flex flex-col items-center gap-2 text-center">
@@ -87,7 +87,7 @@ export default function QRCodeSection({ animal }: QRCodeSectionProps) {
                     )}
                 </div>
 
-                {/* Actions */}
+
                 <div className="flex flex-col justify-center gap-4">
                     <div>
                         <p className="mb-2 text-sm font-medium text-foreground">

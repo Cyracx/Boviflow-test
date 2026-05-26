@@ -145,7 +145,7 @@ export default function AdminFarms({ farms, filters }: AdminFarmsProps) {
             breadcrumbs={[{ title: t('admin.farms'), href: '/admin/farms' }]}
         >
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-start justify-between">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -292,7 +292,7 @@ export default function AdminFarms({ farms, filters }: AdminFarmsProps) {
                     </Dialog>
                 </div>
 
-                {/* Filters */}
+
                 <form
                     onSubmit={handleSearch}
                     className="grid grid-cols-1 gap-4 md:grid-cols-3"
@@ -333,7 +333,7 @@ export default function AdminFarms({ farms, filters }: AdminFarmsProps) {
                     </Button>
                 </form>
 
-                {/* Farms Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border bg-card">
                     <table className="w-full text-sm">
                         <thead>

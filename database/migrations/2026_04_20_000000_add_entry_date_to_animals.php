@@ -6,11 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     * Agrega campo para registrar la fecha de entrada del animal a la granja
-     * (importante para animales comprados que no nacieron en la granja)
-     */
+
+
     public function up(): void
     {
         Schema::table('animals', function (Blueprint $table) {
@@ -18,9 +15,8 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
+
     public function down(): void
     {
         Schema::table('animals', function (Blueprint $table) {

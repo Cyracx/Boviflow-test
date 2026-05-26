@@ -39,7 +39,7 @@ export default function AdminDashboard({ stats, recentFarms }: DashboardProps) {
     return (
         <AdminLayout title={t('admin.dashboard')}>
             <div className="space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Page heading */}
+
                 <div className="flex items-end justify-between">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -47,11 +47,11 @@ export default function AdminDashboard({ stats, recentFarms }: DashboardProps) {
                         </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             {t('admin.dashboard_desc')}
-                        </p>        
+                        </p>
                     </div>
                 </div>
 
-                {/* Metric cards */}
+
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                     <div className="rounded-lg border border-border bg-card p-5">
                         <div className="mb-3 flex items-center justify-between">
@@ -114,7 +114,7 @@ export default function AdminDashboard({ stats, recentFarms }: DashboardProps) {
                     </div>
                 </div>
 
-                {/* Recent farms */}
+
                 <div className="rounded-lg border border-border bg-card">
                     <div className="flex items-center justify-between border-b border-border px-6 py-4">
                         <h2 className="text-sm font-semibold text-foreground">

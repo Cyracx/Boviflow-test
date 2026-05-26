@@ -19,9 +19,8 @@ class AnimalPenMovementController extends Controller
         $this->penService = $penService;
     }
 
-    /**
-     * Display all pen movements
-     */
+
+
     public function index(): Response
     {
         $movements = AnimalPenMovement::with(['animal', 'corral'])
@@ -33,9 +32,8 @@ class AnimalPenMovementController extends Controller
         ]);
     }
 
-    /**
-     * Show movements for a specific animal
-     */
+
+
     public function animalHistory(Animal $animal): Response
     {
         $movements = $animal->penMovements()
@@ -67,9 +65,8 @@ class AnimalPenMovementController extends Controller
         ]);
     }
 
-    /**
-     * Move animal to a corral
-     */
+
+
     public function moveAnimal(Request $request, Animal $animal)
     {
         $validated = $request->validate([
@@ -93,9 +90,8 @@ class AnimalPenMovementController extends Controller
         }
     }
 
-    /**
-     * Return animal from current corral
-     */
+
+
     public function exitCorral(Animal $animal, Request $request)
     {
         $validated = $request->validate([
@@ -112,9 +108,8 @@ class AnimalPenMovementController extends Controller
         }
     }
 
-    /**
-     * Get movement history for animal (API)
-     */
+
+
     public function getAnimalMovements(Animal $animal)
     {
         $movements = $animal->penMovements()
@@ -125,9 +120,8 @@ class AnimalPenMovementController extends Controller
         return response()->json($movements);
     }
 
-    /**
-     * Get corral history (API)
-     */
+
+
     public function getCorralHistory(Corral $corral)
     {
         $movements = $corral->penMovements()

@@ -24,33 +24,29 @@ class AnimalPenMovement extends Model
         'exit_date' => 'datetime',
     ];
 
-    /**
-     * Get the animal for this movement
-     */
+
+
     public function animal(): BelongsTo
     {
         return $this->belongsTo(Animal::class);
     }
 
-    /**
-     * Get the corral for this movement
-     */
+
+
     public function corral(): BelongsTo
     {
         return $this->belongsTo(Corral::class);
     }
 
-    /**
-     * Check if animal is currently in this corral (exit_date is null)
-     */
+
+
     public function getIsCurrentAttribute(): bool
     {
         return $this->exit_date === null;
     }
 
-    /**
-     * Get duration in corral (in days)
-     */
+
+
     public function getDurationDaysAttribute(): ?int
     {
         if ($this->exit_date === null) {

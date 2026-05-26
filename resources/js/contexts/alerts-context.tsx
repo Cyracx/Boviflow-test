@@ -36,7 +36,7 @@ export const AlertsContext = createContext<AlertsContextType | undefined>(
 export function AlertsContextProvider({ children }: { children: ReactNode }) {
     const [alerts, setAlerts] = useState<Alert[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
-    const [loading, setLoading] = useState(false); // false por defecto, true solo si se está fetching
+    const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(false);
     const initRef = useRef(false);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);

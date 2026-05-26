@@ -78,7 +78,7 @@ export default function AdminUsers({ users, filters }: AdminUsersProps) {
             <Head title="Gestión de Usuarios" />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">
                         Gestión de Usuarios
@@ -88,7 +88,7 @@ export default function AdminUsers({ users, filters }: AdminUsersProps) {
                     </p>
                 </div>
 
-                {/* Filtros */}
+
                 <form
                     onSubmit={handleSearch}
                     className="grid grid-cols-1 gap-4 md:grid-cols-3"
@@ -120,7 +120,7 @@ export default function AdminUsers({ users, filters }: AdminUsersProps) {
                     </Button>
                 </form>
 
-                {/* Users Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border">
                     <table className="w-full">
                         <thead className="bg-muted">

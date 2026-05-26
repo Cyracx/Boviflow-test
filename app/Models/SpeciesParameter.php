@@ -47,11 +47,10 @@ class SpeciesParameter extends Model
         'custom_fields' => 'json',
     ];
 
-    // ====== RELACIONES ======
 
-    /**
-     * Especie a la que pertenecen estos parámetros
-     */
+
+
+
     public function species(): BelongsTo
     {
         return $this->belongsTo(Species::class, 'species_id');

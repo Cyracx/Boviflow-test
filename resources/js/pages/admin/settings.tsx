@@ -66,7 +66,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
             <Head title="Configuración de Super Admin" />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div>
                     <h1 className="text-3xl font-bold text-foreground">
                         Configuración
@@ -76,7 +76,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                     </p>
                 </div>
 
-                {/* Success Message */}
+
                 {success && (
                     <Alert className="border-green-200 bg-green-50">
                         <AlertCircle className="h-4 w-4 text-green-600" />
@@ -86,14 +86,14 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                     </Alert>
                 )}
 
-                {/* Settings Form */}
+
                 <div className="max-w-2xl rounded-lg border border-border bg-card p-6">
                     <h2 className="mb-6 text-lg font-bold text-foreground">
                         Información de Cuenta
                     </h2>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Name Field */}
+
                         <div className="space-y-2">
                             <Label htmlFor="name">Nombre Completo</Label>
                             <Input
@@ -118,7 +118,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                             )}
                         </div>
 
-                        {/* Email Field */}
+
                         <div className="space-y-2">
                             <Label htmlFor="email">Correo Electrónico</Label>
                             <Input
@@ -143,7 +143,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                             )}
                         </div>
 
-                        {/* Divider */}
+
                         <div className="border-t border-border pt-6">
                             <h3 className="mb-4 font-semibold text-foreground">
                                 Cambiar Contraseña
@@ -154,7 +154,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                             </p>
                         </div>
 
-                        {/* Current Password */}
+
                         <div className="space-y-2">
                             <Label htmlFor="current_password">
                                 Contraseña Actual
@@ -184,7 +184,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                             )}
                         </div>
 
-                        {/* New Password */}
+
                         <div className="space-y-2">
                             <Label htmlFor="password">Nueva Contraseña</Label>
                             <Input
@@ -210,7 +210,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                             )}
                         </div>
 
-                        {/* Confirm Password */}
+
                         <div className="space-y-2">
                             <Label htmlFor="password_confirmation">
                                 Confirmar Contraseña
@@ -240,7 +240,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                             )}
                         </div>
 
-                        {/* Submit Button */}
+
                         <div className="flex justify-end gap-4 pt-4">
                             <Button
                                 type="button"
@@ -267,7 +267,7 @@ export default function AdminSettings({ user }: AdminSettingsProps) {
                     </form>
                 </div>
 
-                {/* Admin Info */}
+
                 <div className="max-w-2xl rounded-lg border border-border bg-card p-6">
                     <h2 className="mb-4 text-lg font-bold text-foreground">
                         Información de Super Admin

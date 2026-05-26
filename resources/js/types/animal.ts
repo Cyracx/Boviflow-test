@@ -100,7 +100,7 @@ export interface Animal {
     reproductive_records?: ReproductiveRecord[];
     created_at?: string;
     updated_at?: string;
-    // Propiedades formateadas
+
     birth_weight_formatted?: string;
     weaning_weight_formatted?: string;
     weaning_age_days_formatted?: string;
@@ -114,7 +114,7 @@ export interface Animal {
     reproductive_score?: number;
     last_calving_interval?: number | null;
     last_calving_interval_formatted?: string;
-    // Información de corral
+
     current_corral_id?: number | null;
     current_corral?: Corral | null;
 }

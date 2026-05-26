@@ -12,14 +12,13 @@ use Inertia\Inertia;
 
 class FarmController extends Controller
 {
-    /**
-     * Display list of farms accessible by user
-     */
+
+
     public function index()
     {
         $user = Auth::user();
 
-        // Get farms where user is owner or member
+
         $farms = Farm::where('owner_id', $user->id)
             ->orWhereHas('users', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
@@ -54,17 +53,15 @@ class FarmController extends Controller
         return Inertia::render('farms/index', ['farms' => $farms]);
     }
 
-    /**
-     * Show form to create a new farm
-     */
+
+
     public function create()
     {
         return Inertia::render('farms/create');
     }
 
-    /**
-     * Store a new farm
-     */
+
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -84,7 +81,7 @@ class FarmController extends Controller
                 'status' => 'active',
             ]);
 
-            // Add owner to farm_user table with 'owner' role
+
             $farm->users()->attach(Auth::id(), [
                 'role' => 'owner',
                 'accepted_at' => now(),
@@ -96,9 +93,8 @@ class FarmController extends Controller
         return redirect()->route('farms.index')->with('success', '¡Granja creada correctamente!');
     }
 
-    /**
-     * Show farm details
-     */
+
+
     public function show(Farm $farm)
     {
         Gate::authorize('view', $farm);
@@ -123,9 +119,8 @@ class FarmController extends Controller
         ]);
     }
 
-    /**
-     * Show form to edit farm
-     */
+
+
     public function edit(Farm $farm)
     {
         Gate::authorize('update', $farm);
@@ -142,9 +137,8 @@ class FarmController extends Controller
         ]);
     }
 
-    /**
-     * Update farm
-     */
+
+
     public function update(Request $request, Farm $farm)
     {
         Gate::authorize('update', $farm);
@@ -165,9 +159,8 @@ class FarmController extends Controller
         return redirect()->route('farms.show', $farm)->with('success', 'Granja actualizada correctamente');
     }
 
-    /**
-     * Delete farm
-     */
+
+
     public function destroy(Farm $farm)
     {
         Gate::authorize('delete', $farm);
@@ -177,9 +170,8 @@ class FarmController extends Controller
         return redirect()->route('farms.index')->with('success', 'Granja eliminada correctamente');
     }
 
-    /**
-     * Add user to farm
-     */
+
+
     public function addUser(Request $request, Farm $farm)
     {
         Gate::authorize('update', $farm);
@@ -191,7 +183,7 @@ class FarmController extends Controller
 
         $user = User::where('email', $validated['email'])->first();
 
-        // Check if user is already in farm
+
         if ($farm->users()->where('user_id', $user->id)->exists()) {
             return back()->withErrors(['email' => 'El usuario ya está en esta granja']);
         }
@@ -204,9 +196,8 @@ class FarmController extends Controller
         return back()->with('success', 'Usuario agregado correctamente');
     }
 
-    /**
-     * Update user role in farm
-     */
+
+
     public function updateUserRole(Request $request, Farm $farm, User $user)
     {
         Gate::authorize('update', $farm);
@@ -219,7 +210,7 @@ class FarmController extends Controller
             abort(404, 'Usuario no encontrado en esta granja');
         }
 
-        // Prevent removing admin role from owner
+
         if ($farm->owner_id === $user->id) {
             return back()->withErrors(['role' => 'No puedes cambiar el rol del propietario']);
         }
@@ -232,19 +223,18 @@ class FarmController extends Controller
         return back()->with('success', 'Rol actualizado correctamente');
     }
 
-    /**
-     * Remove user from farm
-     */
+
+
     public function removeUser(Farm $farm, User $user)
     {
         Gate::authorize('update', $farm);
 
-        // Prevent removing owner
+
         if ($farm->owner_id === $user->id) {
             return back()->withErrors(['user' => 'No puedes remover al propietario']);
         }
 
-        // Prevent self-removal if not owner
+
         if (Auth::id() === $user->id && Auth::id() !== $farm->owner_id) {
             return back()->withErrors(['user' => 'No puedes removerte a ti mismo']);
         }
@@ -254,9 +244,8 @@ class FarmController extends Controller
         return back()->with('success', 'Usuario removido de la granja');
     }
 
-    /**
-     * Switch current farm in session
-     */
+
+
     public function switchFarm(Farm $farm)
     {
         if (!$farm->hasUserAccess(Auth::user())) {

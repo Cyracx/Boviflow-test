@@ -7,7 +7,7 @@ import { initializeTheme } from './hooks/use-appearance';
 import { TranslationProvider } from './contexts/translation-context';
 import { ToastProvider } from './contexts/toast-context';
 import { AlertsContextProvider } from './contexts/alerts-context';
-import './lib/route'; // Initialize route helper
+import './lib/route';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -46,5 +46,5 @@ createInertiaApp({
     },
 });
 
-// This will set light / dark mode on load...
+
 initializeTheme();

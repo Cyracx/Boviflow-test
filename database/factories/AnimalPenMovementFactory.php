@@ -7,18 +7,14 @@ use App\Models\Corral;
 use App\Models\AnimalPenMovement;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\AnimalPenMovement>
- */
+
+
 class AnimalPenMovementFactory extends Factory
 {
     protected $model = AnimalPenMovement::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+
+
     public function definition(): array
     {
         $reasons = ['birth', 'transfer', 'breeding', 'treatment', 'weaning', 'other'];
@@ -34,9 +30,8 @@ class AnimalPenMovementFactory extends Factory
         ];
     }
 
-    /**
-     * Create a current (active) movement
-     */
+
+
     public function current(): static
     {
         return $this->state(function (array $attributes) {
@@ -47,9 +42,8 @@ class AnimalPenMovementFactory extends Factory
         });
     }
 
-    /**
-     * Create a past movement
-     */
+
+
     public function past(): static
     {
         return $this->state(function (array $attributes) {

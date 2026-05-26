@@ -63,7 +63,7 @@ export default function AddMedicineInventoryModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Name */}
+
                     <div className="space-y-2">
                         <Label htmlFor="name">
                             {t('medicine_inventory.name')} *
@@ -83,7 +83,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.name} />
                     </div>
 
-                    {/* Type */}
+
                     <div className="space-y-2">
                         <Label htmlFor="type">
                             {t('medicine_inventory.type')} *
@@ -120,7 +120,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.type} />
                     </div>
 
-                    {/* Quantity */}
+
                     <div className="space-y-2">
                         <Label htmlFor="quantity">
                             {t('medicine_inventory.quantity')} *
@@ -140,7 +140,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.quantity} />
                     </div>
 
-                    {/* Unit */}
+
                     <div className="space-y-2">
                         <Label htmlFor="unit">
                             {t('medicine_inventory.unit')} *
@@ -174,7 +174,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.unit} />
                     </div>
 
-                    {/* Unit Price */}
+
                     <div className="space-y-2">
                         <Label htmlFor="unit_price">
                             {t('medicine_inventory.unit_price')} *
@@ -194,7 +194,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.unit_price} />
                     </div>
 
-                    {/* Active Ingredient */}
+
                     <div className="space-y-2">
                         <Label htmlFor="active_ingredient">
                             {t('medicine_inventory.active_ingredient')}
@@ -212,7 +212,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.active_ingredient} />
                     </div>
 
-                    {/* Batch Number */}
+
                     <div className="space-y-2">
                         <Label htmlFor="batch_number">
                             {t('medicine_inventory.batch_number')}
@@ -230,7 +230,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.batch_number} />
                     </div>
 
-                    {/* Expiration Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="expiration_date">
                             {t('medicine_inventory.expiration_date')}
@@ -248,7 +248,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.expiration_date} />
                     </div>
 
-                    {/* Status */}
+
                     <div className="space-y-2">
                         <Label htmlFor="status">
                             {t('medicine_inventory.status')}
@@ -276,7 +276,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.status} />
                     </div>
 
-                    {/* Side Effects */}
+
                     <div className="space-y-2">
                         <Label htmlFor="side_effects">
                             {t('medicine_inventory.side_effects')}
@@ -294,7 +294,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.side_effects} />
                     </div>
 
-                    {/* Notes */}
+
                     <div className="space-y-2">
                         <Label htmlFor="notes">
                             {t('medicine_inventory.notes')}
@@ -310,7 +310,7 @@ export default function AddMedicineInventoryModal({
                         <InputError message={errors.notes} />
                     </div>
 
-                    {/* Buttons */}
+
                     <div className="flex gap-2 pt-4">
                         <Button
                             type="button"

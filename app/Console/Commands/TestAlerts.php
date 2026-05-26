@@ -25,7 +25,7 @@ class TestAlerts extends Command
         $this->info("Testing alerts for animal: {$animal->ear_number}");
         $this->newLine();
 
-        // Test CRITICAL
+
         $this->info('Sending CRITICAL alert...');
         $alertService->dispatch(
             $animal,
@@ -36,7 +36,7 @@ class TestAlerts extends Command
         );
         $this->line('CRITICAL alert sent');
 
-        // Test HIGH
+
         $this->info('Sending HIGH alert...');
         $alertService->dispatch(
             $animal,
@@ -47,7 +47,7 @@ class TestAlerts extends Command
         );
         $this->line('HIGH alert sent');
 
-        // Test MEDIUM
+
         $this->info('Sending MEDIUM alert...');
         $alertService->dispatch(
             $animal,
@@ -58,7 +58,7 @@ class TestAlerts extends Command
         );
         $this->line('MEDIUM alert sent');
 
-        // Test LOW (no push)
+
         $this->info('Sending LOW alert (BD only)...');
         $alertService->dispatch(
             $animal,

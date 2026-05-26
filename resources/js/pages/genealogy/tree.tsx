@@ -122,7 +122,7 @@ export default function GenealogyTree({
             <Head title={`Genealogy - ${animal.ear_number}`} />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Animal Info */}
+
                 <div className="rounded-lg border border-border bg-background p-6">
                     <div className="mb-4 flex items-center justify-between">
                         <div>
@@ -167,9 +167,9 @@ export default function GenealogyTree({
                     </div>
                 </div>
 
-                {/* Genealogy Tree */}
+
                 <div className="space-y-6">
-                    {/* Parents Section */}
+
                     <div className="rounded-lg border border-border bg-background p-6">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="text-xl font-semibold text-foreground">
@@ -186,7 +186,7 @@ export default function GenealogyTree({
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            {/* Father */}
+
                             <div className="rounded-lg border border-border p-4">
                                 <p className="mb-2 text-sm text-muted-foreground">
                                     {t('genealogy.father')}
@@ -210,7 +210,7 @@ export default function GenealogyTree({
                                 )}
                             </div>
 
-                            {/* Mother */}
+
                             <div className="rounded-lg border border-border p-4">
                                 <p className="mb-2 text-sm text-muted-foreground">
                                     {t('genealogy.mother')}
@@ -236,7 +236,7 @@ export default function GenealogyTree({
                         </div>
                     </div>
 
-                    {/* Children Section */}
+
                     <div className="rounded-lg border border-border bg-background p-6">
                         <h2 className="mb-4 text-xl font-semibold text-foreground">
                             {t('genealogy.children')} ({children.length})
@@ -275,7 +275,7 @@ export default function GenealogyTree({
                     </div>
                 </div>
 
-                {/* Edit Parents Dialog */}
+
                 <Dialog open={editingParents} onOpenChange={setEditingParents}>
                     <DialogContent>
                         <DialogHeader>

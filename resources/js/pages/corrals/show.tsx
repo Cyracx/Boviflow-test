@@ -157,7 +157,7 @@ export default function Show({ corral }: Props) {
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                    {/* Información General */}
+
                     <Card className="p-6">
                         <h3 className="mb-4 text-sm font-semibold text-muted-foreground uppercase">
                             {t('corrals.general_info')}
@@ -193,7 +193,7 @@ export default function Show({ corral }: Props) {
                         </div>
                     </Card>
 
-                    {/* Capacidad */}
+
                     <Card className="p-6">
                         <h3 className="mb-4 text-sm font-semibold text-muted-foreground uppercase">
                             {t('corrals.capacity_label')}
@@ -223,7 +223,7 @@ export default function Show({ corral }: Props) {
                         </div>
                     </Card>
 
-                    {/* Ocupación */}
+
                     <Card className="p-6">
                         <h3 className="mb-4 text-sm font-semibold text-muted-foreground uppercase">
                             {t('corrals.occupancy_label')}
@@ -264,7 +264,7 @@ export default function Show({ corral }: Props) {
                     </Card>
                 </div>
 
-                {/* Animales en el Corral */}
+
                 <Card className="p-6">
                     <h2 className="mb-6 text-xl font-bold text-foreground">
                         {t('corrals.animals_in_corral')} (
@@ -365,7 +365,7 @@ export default function Show({ corral }: Props) {
                 </Card>
             </div>
 
-            {/* Edit Corral Dialog */}
+
             <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
                 <DialogContent className="max-w-lg">
                     <DialogHeader>

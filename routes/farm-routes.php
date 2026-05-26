@@ -18,30 +18,30 @@ use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\SpeciesController;
 use App\Http\Controllers\SpeciesReportController;
 
-// ================ FARM MANAGEMENT ROUTES (Non-scoped) ================
-// Farm listing and basic management (no farm context required)
+
+
 Route::get('/farms', [FarmController::class, 'index'])->name('farms.index');
 Route::post('/farms', [FarmController::class, 'store'])->name('farms.store');
 Route::get('/farms/{farm}', [FarmController::class, 'show'])->name('farms.show');
 Route::put('/farms/{farm}', [FarmController::class, 'update'])->name('farms.update');
 Route::delete('/farms/{farm}', [FarmController::class, 'destroy'])->name('farms.destroy');
 
-// Farm user management
+
 Route::post('/farms/{farm}/users', [FarmController::class, 'addUser'])->name('farms.users.add');
 Route::put('/farms/{farm}/users/{user}/role', [FarmController::class, 'updateUserRole'])->name('farms.users.update-role');
 Route::delete('/farms/{farm}/users/{user}', [FarmController::class, 'removeUser'])->name('farms.users.remove');
 
-// Switch current farm in session
+
 Route::post('/farms/{farm}/switch', [FarmController::class, 'switchFarm'])->name('farms.switch');
 
-// ================ FARM-SCOPED DATA ROUTES ================
-// All data operations scoped to a specific farm
+
+
 Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
     ->prefix('farms/{farm}')
     ->name('farm.')
     ->group(function () {
 
-        // Dashboard
+
         Route::get('/dashboard', function () {
             $animals = cache()->remember('dashboard.animals.' . session('farm_id'), 300, function () {
                 return \App\Models\Animal::select([
@@ -92,23 +92,23 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
             return \Inertia\Inertia::render('dashboard', ['animals' => $animals]);
         })->name('dashboard');
 
-        // Analytics Module
+
         Route::get('/analytics', function () {
             return \Inertia\Inertia::render('analytics');
         })->name('analytics');
 
-        // Reports Module
+
         Route::get('/reports', function () {
             return \Inertia\Inertia::render('reports');
         })->name('reports.index');
 
-        // Calendar Route
+
         Route::get('/calendar', function () {
             return \Inertia\Inertia::render('calendar/index');
         })->name('calendar.index');
         Route::get('/api/calendar/events', [CalendarController::class, 'getEvents'])->name('calendar.events');
 
-        // Genealogy Routes
+
         Route::get('/genealogy', function () {
             $animals = \App\Models\Animal::query()
                 ->withSum('healthRecords', 'cost')
@@ -142,7 +142,7 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
         Route::get('/api/genealogy/{animal}/siblings', [GenealogyController::class, 'getSiblings'])->name('genealogy.api.siblings');
         Route::post('/api/genealogy/{animal}/relations', [GenealogyController::class, 'updateRelations'])->name('genealogy.api.update');
 
-        // Alert System Routes
+
         Route::get('/api/alerts/unread', [AlertController::class, 'unread'])->name('alerts.unread');
         Route::get('/api/alerts', [AlertController::class, 'index'])->name('alerts.index');
         Route::get('/api/alerts/stats', [AlertController::class, 'stats'])->name('alerts.stats');
@@ -150,7 +150,7 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
         Route::post('/api/alerts/read-all', [AlertController::class, 'markAllAsRead'])->name('alerts.mark-all-read');
         Route::delete('/api/alerts/{alert}', [AlertController::class, 'destroy'])->name('alerts.destroy');
 
-        // Animals Management
+
         Route::get('/animals', [AnimalController::class, 'index'])->name('animals.index');
         Route::get('/animals/export', [AnimalController::class, 'export'])->name('animals.export');
         Route::get('/animals/import-template', [AnimalController::class, 'importTemplate'])->name('animals.import-template');
@@ -163,7 +163,7 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
         Route::delete('/animals/{animal}', [AnimalController::class, 'destroy'])->name('animals.destroy');
         Route::put('/animals/{animal}/reproductive-dates', [AnimalController::class, 'updateReproductiveDates'])->name('animals.update-reproductive-dates');
 
-        // Health Records
+
         Route::post('/animals/{animal}/health-records', [HealthRecordController::class, 'store'])->name('health-records.store');
         Route::put('/health-records/{healthRecord}', [HealthRecordController::class, 'update'])->name('health-records.update');
         Route::delete('/health-records/{healthRecord}', [HealthRecordController::class, 'destroy'])->name('health-records.destroy');
@@ -187,7 +187,7 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
             ]);
         })->name('health-records.index');
 
-        // Feed Records
+
         Route::post('/animals/{animal}/feed-records', [FeedRecordController::class, 'store'])->name('feed-records.store');
         Route::put('/feed-records/{feedRecord}', [FeedRecordController::class, 'update'])->name('feed-records.update');
         Route::delete('/feed-records/{feedRecord}', [FeedRecordController::class, 'destroy'])->name('feed-records.destroy');
@@ -211,7 +211,7 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
             ]);
         })->name('feed-records.index');
 
-        // Reproductive Records
+
         Route::post('/animals/{animal}/reproductive-records', [ReproductiveRecordController::class, 'store'])->name('reproductive-records.store');
         Route::put('/reproductive-records/{reproductiveRecord}', [ReproductiveRecordController::class, 'update'])->name('reproductive-records.update');
         Route::delete('/reproductive-records/{reproductiveRecord}', [ReproductiveRecordController::class, 'destroy'])->name('reproductive-records.destroy');
@@ -235,7 +235,7 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
             ]);
         })->name('reproductive-records.index');
 
-        // Corral Management
+
         Route::get('/corrals', [CorralController::class, 'index'])->name('corrals.index');
         Route::get('/corrals/create', [CorralController::class, 'create'])->name('corrals.create');
         Route::post('/corrals', [CorralController::class, 'store'])->name('corrals.store');
@@ -245,7 +245,7 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
         Route::delete('/corrals/{corral}', [CorralController::class, 'destroy'])->name('corrals.destroy');
         Route::get('/api/corrals/{corral}/animals', [CorralController::class, 'getCurrentAnimals'])->name('corrals.api.animals');
 
-        // Pen Movements
+
         Route::get('/pen-movements', [AnimalPenMovementController::class, 'index'])->name('pen-movements.index');
         Route::get('/animals/{animal}/pen-movements', [AnimalPenMovementController::class, 'animalHistory'])->name('pen-movements.animal-history');
         Route::post('/animals/{animal}/move-to-corral', [AnimalPenMovementController::class, 'moveAnimal'])->name('pen-movements.move');
@@ -253,11 +253,11 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
         Route::get('/api/animals/{animal}/pen-movements', [AnimalPenMovementController::class, 'getAnimalMovements'])->name('pen-movements.api.animal');
         Route::get('/api/corrals/{corral}/movements', [AnimalPenMovementController::class, 'getCorralHistory'])->name('pen-movements.api.corral');
 
-        // Inventory
+
         Route::resource('food-inventory', FoodInventoryController::class);
         Route::resource('medicine-inventory', MedicineInventoryController::class);
 
-        // Species API Routes
+
         Route::prefix('api')->group(function () {
             Route::get('/species', [SpeciesController::class, 'index'])->name('api.species.index');
             Route::get('/species/{species}', [SpeciesController::class, 'show'])->name('api.species.show');
@@ -270,13 +270,13 @@ Route::middleware(['EnsureFarmAccessible', 'ScopeTenantQueries'])
             Route::get('/species/{species}/cost-analysis', [SpeciesReportController::class, 'costAnalysis'])->name('api.species.cost-analysis');
         });
 
-        // Species Reports
+
         Route::prefix('species-reports')->group(function () {
             Route::get('/', [SpeciesReportController::class, 'index'])->name('species-reports.index');
             Route::get('/{species}', [SpeciesReportController::class, 'show'])->where('species', '[0-9]+')->name('species-reports.show');
         });
 
-        // API Utilities
+
         Route::get('/api/animals/list', function () {
             return \App\Models\Animal::withoutTrashed()->orderBy('ear_number')->get(['id', 'uuid', 'ear_number', 'sex', 'status']);
         })->name('api.animals.list');

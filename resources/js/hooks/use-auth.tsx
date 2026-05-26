@@ -14,7 +14,7 @@ interface Auth {
 
 export function useAuth() {
     const { auth } = usePage().props as { auth: Auth };
-    
+
     return {
         user: auth?.user || null,
     };

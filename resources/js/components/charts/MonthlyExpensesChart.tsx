@@ -135,7 +135,7 @@ export default function MonthlyExpensesChart({
                 }
             `}</style>
 
-            {/* Números grandes - Quick View */}
+
             <div className="grid grid-cols-3 gap-3">
                 <div className="text-center">
                     <div className="text-sm text-muted-foreground">Salud</div>
@@ -159,7 +159,7 @@ export default function MonthlyExpensesChart({
                 </div>
             </div>
 
-            {/* Gráfico limpio */}
+
             <div id={chartId} style={{ width: '100%', height: '280px' }}>
                 <BarChart
                     series={[

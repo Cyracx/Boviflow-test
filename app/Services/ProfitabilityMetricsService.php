@@ -7,12 +7,8 @@ use App\Models\Species;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
-/**
- * ProfitabilityMetricsService
- * 
- * Calcula métricas de rentabilidad para animales considerando su especie.
- * Usa rangos esperados de ganancia de peso según la especie.
- */
+
+
 class ProfitabilityMetricsService
 {
     protected SpeciesService $speciesService;
@@ -22,39 +18,36 @@ class ProfitabilityMetricsService
         $this->speciesService = $speciesService;
     }
 
-    /**
-     * Calcula la rentabilidad de un animal
-     * 
-     * @return array Con keys: score, breakdown, classification
-     */
+
+
     public function calculateProfitabilityScore(Animal $animal): array
     {
         $score = 100;
         $breakdown = [];
 
-        // 1. Ganancia de peso relativa a la especie
+
         $weightGainAnalysis = $this->analyzeWeightGain($animal);
         $score += $weightGainAnalysis['impact'];
         $breakdown['weight_gain'] = $weightGainAnalysis;
 
-        // 2. Costo por kg ganado
+
         $costAnalysis = $this->analyzeCostPerKgGained($animal);
         $score += $costAnalysis['impact'];
         $breakdown['cost_per_kg'] = $costAnalysis;
 
-        // 3. Eficiencia de conversión (solo si tiene datos reproductivos)
+
         if ($animal->species?->supportsReproduction()) {
             $reproductiveAnalysis = $this->analyzeReproductiveEfficiency($animal);
             $score += $reproductiveAnalysis['impact'];
             $breakdown['reproductive'] = $reproductiveAnalysis;
         }
 
-        // 4. Historial de salud
+
         $healthAnalysis = $this->analyzeHealthHistory($animal);
         $score += $healthAnalysis['impact'];
         $breakdown['health'] = $healthAnalysis;
 
-        // Asegurar que el score esté en rango
+
         $finalScore = max(0, min(100, (int) round($score)));
 
         return [
@@ -64,9 +57,8 @@ class ProfitabilityMetricsService
         ];
     }
 
-    /**
-     * Analiza la ganancia de peso relativa a la especie
-     */
+
+
     private function analyzeWeightGain(Animal $animal): array
     {
         if (!$animal->daily_weight_gain || !$animal->species) {
@@ -81,13 +73,13 @@ class ProfitabilityMetricsService
         $gain = $animal->daily_weight_gain;
         $range = $animal->species->getDailyWeightGainRange();
 
-        // Calcular porcentaje respecto al rango
+
         $rangeSize = $range['max'] - $range['min'];
         $midpoint = ($range['min'] + $range['max']) / 2;
 
         if ($gain < $range['min']) {
             $percentBelowMin = (($range['min'] - $gain) / $range['min']) * 100;
-            $impact = -20 * min(1, $percentBelowMin / 50); // Máximo -20 puntos
+            $impact = -20 * min(1, $percentBelowMin / 50);
 
             return [
                 'value' => $gain,
@@ -100,7 +92,7 @@ class ProfitabilityMetricsService
 
         if ($gain > $range['max']) {
             $percentAboveMax = (($gain - $range['max']) / $range['max']) * 100;
-            $impact = 10 * min(1, $percentAboveMax / 50); // Máximo +10 puntos
+            $impact = 10 * min(1, $percentAboveMax / 50);
 
             return [
                 'value' => $gain,
@@ -111,10 +103,10 @@ class ProfitabilityMetricsService
             ];
         }
 
-        // Dentro del rango
+
         $percentOfMidpoint = ($gain / $midpoint) * 100;
         $normalizedPercent = min(100, $percentOfMidpoint);
-        $impact = ($normalizedPercent / 100) * 10; // Hasta +10 puntos
+        $impact = ($normalizedPercent / 100) * 10;
 
         return [
             'value' => $gain,
@@ -125,9 +117,8 @@ class ProfitabilityMetricsService
         ];
     }
 
-    /**
-     * Analiza el costo por kg ganado
-     */
+
+
     private function analyzeCostPerKgGained(Animal $animal): array
     {
         if (!$animal->daily_weight_gain || $animal->daily_weight_gain == 0 || !$animal->cached_total_cost) {
@@ -139,12 +130,12 @@ class ProfitabilityMetricsService
             ];
         }
 
-        // Calcular costo por kg ganado
+
         $ageInDays = $animal->birth_date ? Carbon::parse($animal->birth_date)->diffInDays(now()) : 1;
         $totalKgGained = $animal->daily_weight_gain * $ageInDays;
         $costPerKg = $totalKgGained > 0 ? ($animal->cached_total_cost / $totalKgGained) : 0;
 
-        // Obtener promedio de costo por kg para la especie
+
         $speciesAvgCostPerKg = $this->getSpeciesAverageCostPerKg($animal->species);
 
         if ($speciesAvgCostPerKg == 0) {
@@ -159,19 +150,19 @@ class ProfitabilityMetricsService
         $percentOfAverage = ($costPerKg / $speciesAvgCostPerKg) * 100;
 
         if ($percentOfAverage < 80) {
-            $impact = 15; // Muy eficiente
+            $impact = 15;
             $status = 'excellent';
             $message = 'Costo muy eficiente';
         } elseif ($percentOfAverage < 100) {
-            $impact = 5; // Bueno
+            $impact = 5;
             $status = 'good';
             $message = 'Costo eficiente';
         } elseif ($percentOfAverage < 120) {
-            $impact = -5; // Regular
+            $impact = -5;
             $status = 'average';
             $message = 'Costo promedio';
         } else {
-            $impact = -15; // Malo
+            $impact = -15;
             $status = 'poor';
             $message = 'Costo elevado';
         }
@@ -186,29 +177,28 @@ class ProfitabilityMetricsService
         ];
     }
 
-    /**
-     * Analiza la eficiencia reproductiva
-     */
+
+
     private function analyzeReproductiveEfficiency(Animal $animal): array
     {
         $impact = 0;
         $message = 'Sin historial reproductivo';
 
-        // Si es hembra y no ha parido, revisar si está en edad reproductiva
+
         if ($animal->sex === 'F' && !$animal->calving_date) {
             $ageInDays = $animal->birth_date ? Carbon::parse($animal->birth_date)->diffInDays(now()) : 0;
             $minMaturityDays = $animal->species?->parameters->sexual_maturity_days_min ?? 450;
 
             if ($ageInDays >= $minMaturityDays) {
-                $impact = -10; // Hembra en edad pero sin descendencia
+                $impact = -10;
                 $message = 'Hembra en edad reproductiva sin descendencia registrada';
             }
         }
 
-        // Si ha parido, revisar intervalo entre partos
+
         if ($animal->calving_date) {
             $daysSinceCalving = Carbon::parse($animal->calving_date)->diffInDays(now());
-            $expectedInterval = 365; // Intervalo mínimo típico en días
+            $expectedInterval = 365;
 
             if ($daysSinceCalving > $expectedInterval * 1.5) {
                 $impact = -10;
@@ -226,15 +216,14 @@ class ProfitabilityMetricsService
         ];
     }
 
-    /**
-     * Analiza el historial de salud
-     */
+
+
     private function analyzeHealthHistory(Animal $animal): array
     {
         $impact = 0;
         $message = 'Historial de salud adecuado';
 
-        // Contar registros de salud en los últimos 6 meses
+
         $recentHealthRecords = DB::table('health_records')
             ->where('animal_id', $animal->id)
             ->where('record_date', '>=', now()->subMonths(6))
@@ -251,14 +240,14 @@ class ProfitabilityMetricsService
             $message = 'Seguimiento de salud adecuado';
         }
 
-        // Contar vacunas vencidas
+
         $overdueVaccines = DB::table('health_records')
             ->where('animal_id', $animal->id)
             ->where('next_dose_date', '<', now())
             ->count();
 
         if ($overdueVaccines > 0) {
-            $impact -= 10 * min(2, $overdueVaccines); // Hasta -20 puntos
+            $impact -= 10 * min(2, $overdueVaccines);
             $message .= " ({$overdueVaccines} vacunas vencidas)";
         }
 
@@ -271,9 +260,8 @@ class ProfitabilityMetricsService
         ];
     }
 
-    /**
-     * Obtiene el costo promedio por kg ganado para una especie
-     */
+
+
     private function getSpeciesAverageCostPerKg(Species $species): float
     {
         $cacheKey = 'species_avg_cost_per_kg_' . $species->id;
@@ -304,9 +292,8 @@ class ProfitabilityMetricsService
         });
     }
 
-    /**
-     * Clasifica la rentabilidad según el score
-     */
+
+
     private function classifyProfitability(int $score): string
     {
         return match (true) {
@@ -318,20 +305,18 @@ class ProfitabilityMetricsService
         };
     }
 
-    /**
-     * Actualiza el profitability_score cacheado para un animal
-     */
+
+
     public function updateProfitabilityScore(Animal $animal): void
     {
         $metrics = $this->calculateProfitabilityScore($animal);
 
-        // Guardar solo el score en el modelo (la lógica ya calcula los puntos)
-        // Si quieres guardar el breakdown completo, agregar una columna JSON
+
+
     }
 
-    /**
-     * Compara un animal con otros de su especie
-     */
+
+
     public function compareWithSpecies(Animal $animal): array
     {
         if (!$animal->species) {
@@ -363,9 +348,8 @@ class ProfitabilityMetricsService
         ];
     }
 
-    /**
-     * Calcula el costo por kg ganado para un animal
-     */
+
+
     private function calculateCostPerKg(Animal $animal): float
     {
         if (!$animal->daily_weight_gain || $animal->daily_weight_gain == 0 || !$animal->cached_total_cost) {

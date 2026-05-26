@@ -86,7 +86,7 @@ export default function EditHealthRecordModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Date and Type */}
+
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <Label htmlFor="record_date">
@@ -145,7 +145,7 @@ export default function EditHealthRecordModal({
                         </div>
                     </div>
 
-                    {/* Medication Name */}
+
                     <div className="space-y-2">
                         <Label htmlFor="medication_name">
                             {t('health.medication')} *
@@ -167,7 +167,7 @@ export default function EditHealthRecordModal({
                         )}
                     </div>
 
-                    {/* Cost and Next Dose Date */}
+
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-2">
                             <Label htmlFor="cost">{t('animals.cost')}</Label>
@@ -208,7 +208,7 @@ export default function EditHealthRecordModal({
                         </div>
                     </div>
 
-                    {/* Notes */}
+
                     <div className="space-y-2">
                         <Label htmlFor="notes">{t('common.notes')}</Label>
                         <textarea
@@ -223,7 +223,7 @@ export default function EditHealthRecordModal({
                         {errors.notes && <InputError message={errors.notes} />}
                     </div>
 
-                    {/* Submit Button */}
+
                     <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"

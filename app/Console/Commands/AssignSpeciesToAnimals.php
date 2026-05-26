@@ -15,14 +15,14 @@ class AssignSpeciesToAnimals extends Command
     {
         $defaultSpecies = $this->option('species');
 
-        // Validar que la especie existe
+
         $species = Species::where('name', $defaultSpecies)->first();
         if (!$species) {
             $this->error("Especie '{$defaultSpecies}' no encontrada.");
             return 1;
         }
 
-        // Contar animales sin especie
+
         $animalsWithoutSpecies = Animal::whereNull('species_id')->count();
 
         if ($animalsWithoutSpecies === 0) {
@@ -30,7 +30,7 @@ class AssignSpeciesToAnimals extends Command
             return 0;
         }
 
-        // Confirmar acción
+
         if (!$this->confirm(
             "¿Asignar especie '{$species->display_name}' a {$animalsWithoutSpecies} animales?",
             true
@@ -39,13 +39,13 @@ class AssignSpeciesToAnimals extends Command
             return 1;
         }
 
-        // Actualizar animales
+
         $updated = Animal::whereNull('species_id')
             ->update(['species_id' => $species->id]);
 
         $this->info("✓ {$updated} animales actualizados con especie '{$species->display_name}'");
 
-        // Mostrar estadísticas
+
         $this->showStatistics();
 
         return 0;

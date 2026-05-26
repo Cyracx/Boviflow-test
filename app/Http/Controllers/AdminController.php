@@ -13,9 +13,8 @@ use Inertia\Inertia;
 
 class AdminController extends Controller
 {
-    /**
-     * Dashboard principal del admin
-     */
+
+
     public function dashboard()
     {
         $stats = \Illuminate\Support\Facades\Cache::remember('admin:stats', 300, function () {
@@ -40,8 +39,8 @@ class AdminController extends Controller
                     'owner' => $farm->owner->name,
                     'status' => $farm->status,
                     'plan' => $farm->subscription_plan,
-                    'users_count' => $farm->users_count,      // ✅ Disponible del withCount
-                    'animals_count' => $farm->animals_count,  // ✅ Disponible del withCount
+                    'users_count' => $farm->users_count,
+                    'animals_count' => $farm->animals_count,
                     'created_at' => $farm->created_at->format('d/m/Y H:i'),
                 ];
             });
@@ -52,15 +51,14 @@ class AdminController extends Controller
         ]);
     }
 
-    /**
-     * Listar todas las granjas
-     */
+
+
     public function farms(Request $request)
     {
         $query = Farm::with('owner:id,name,email')
             ->withCount('users', 'animals');
 
-        // Búsqueda (agrupada para no romper filtros adicionales como status)
+
         if ($request->search) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -72,12 +70,12 @@ class AdminController extends Controller
             });
         }
 
-        // Filtro por estado
+
         if ($request->status) {
             $query->where('status', $request->status);
         }
 
-        // Ordenamiento (whitelist de columnas para evitar enumeración)
+
         $allowedOrderBy = ['created_at', 'name', 'status', 'animals_count', 'users_count'];
         $allowedDirections = ['asc', 'desc'];
         $orderBy = in_array($request->orderBy, $allowedOrderBy) ? $request->orderBy : 'created_at';
@@ -112,14 +110,13 @@ class AdminController extends Controller
         ]);
     }
 
-    /**
-     * Listar todos los usuarios
-     */
+
+
     public function users(Request $request)
     {
         $query = User::query();
 
-        // Búsqueda (agrupada para no romper filtros adicionales como type)
+
         if ($request->search) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -128,7 +125,7 @@ class AdminController extends Controller
             });
         }
 
-        // Filtro por rol
+
         if ($request->type) {
             if ($request->type === 'super_admin') {
                 $query->where('is_super_admin', true);
@@ -160,9 +157,8 @@ class AdminController extends Controller
         ]);
     }
 
-    /**
-     * Cambiar estado de una granja
-     */
+
+
     public function updateFarmStatus(Farm $farm, Request $request)
     {
         $request->validate([
@@ -176,7 +172,7 @@ class AdminController extends Controller
         $newStatus = FarmStatus::from($request->status);
         $currentStatus = FarmStatus::from($farm->status);
 
-        // ⚠️ Validar que la transición es permitida
+
         if (!$currentStatus->canTransitionTo($newStatus)) {
             return back()->withErrors([
                 'status' => "No se puede cambiar de {$currentStatus->label()} a {$newStatus->label()}"
@@ -186,7 +182,7 @@ class AdminController extends Controller
         $oldStatus = $farm->status;
         $farm->update(['status' => $newStatus->value]);
 
-        // ✅ Auditoría: registrar cambio de estado sensible
+
         AuditLog::log(
             Auth::user(),
             AuditLog::ACTION_STATUS_CHANGE,
@@ -202,9 +198,8 @@ class AdminController extends Controller
         return back()->with('success', "Estado actualizado a {$newStatus->label()}");
     }
 
-    /**
-     * Cambiar un usuario a super admin
-     */
+
+
     public function makeUserSuperAdmin(User $user)
     {
         $user->update(['is_super_admin' => true]);
@@ -212,9 +207,8 @@ class AdminController extends Controller
         return back()->with('success', "$user->name ahora es Super Admin");
     }
 
-    /**
-     * Remover super admin de un usuario
-     */
+
+
     public function removeSuperAdminFromUser(User $user)
     {
         if ($user->id === Auth::id()) {
@@ -226,9 +220,8 @@ class AdminController extends Controller
         return back()->with('success', "$user->name ya no es Super Admin");
     }
 
-    /**
-     * Mostrar configuración del super admin
-     */
+
+
     public function settings()
     {
         $user = Auth::user();
@@ -243,12 +236,11 @@ class AdminController extends Controller
         ]);
     }
 
-    /**
-     * Actualizar configuración del super admin
-     */
+
+
     public function updateSettings(Request $request)
     {
-        /** @var \App\Models\User $user */
+
         $user = Auth::user();
 
         $validated = $request->validate([
@@ -270,9 +262,8 @@ class AdminController extends Controller
         return back()->with('success', 'Configuración actualizada correctamente');
     }
 
-    /**
-     * Impersonar al propietario de una granja
-     */
+
+
     public function impersonateFarm(Farm $farm)
     {
         $owner = $farm->owner;
@@ -285,7 +276,7 @@ class AdminController extends Controller
             return back()->withErrors(['error' => 'El propietario de esta granja no tiene acceso confirmado']);
         }
 
-        // Guardar el ID del admin original en sesión
+
         session([
             'impersonating_as' => $owner->id,
             'impersonator_id'  => Auth::id(),
@@ -299,19 +290,18 @@ class AdminController extends Controller
         return redirect()->route('dashboard');
     }
 
-    /**
-     * Salir de la impersonación y volver al panel admin
-     */
+
+
     public function leaveImpersonation()
     {
         $adminId = session('impersonator_id');
 
         if (!$adminId) {
-            // No hay impersonación activa; simplemente redirigir
+
             return redirect()->route('admin.dashboard');
         }
 
-        // Verificar que el administrador original existe y es super admin
+
         $admin = \App\Models\User::find($adminId);
         if (!$admin || !$admin->is_super_admin) {
             session()->forget(['impersonating_as', 'impersonator_id', 'impersonated_farm_id', 'impersonated_farm_name', 'farm_id']);
@@ -321,7 +311,7 @@ class AdminController extends Controller
             return redirect()->route('login');
         }
 
-        // Limpiar datos de impersonación
+
         session()->forget(['impersonating_as', 'impersonator_id', 'impersonated_farm_id', 'impersonated_farm_name', 'farm_id']);
 
         Auth::loginUsingId($adminId);
@@ -329,23 +319,22 @@ class AdminController extends Controller
         return redirect()->route('admin.farms');
     }
 
-    /**
-     * Ver logs en tiempo real
-     */
+
+
     public function logs()
     {
         $logFile = storage_path('logs/laravel.log');
         $logs = [];
 
         if (file_exists($logFile)) {
-            // Leer sólo los últimos 512 KB para no agotar memoria con archivos grandes
+
             $maxBytes = 512 * 1024;
             $size = filesize($logFile);
             $handle = fopen($logFile, 'r');
             if ($handle) {
                 if ($size > $maxBytes) {
                     fseek($handle, -$maxBytes, SEEK_END);
-                    // Avanzar al siguiente salto de línea para no leer entrada truncada
+
                     fgets($handle);
                 }
                 $content = stream_get_contents($handle);

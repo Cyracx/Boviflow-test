@@ -15,8 +15,8 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             line-height: 1.6;
-            color: #374151;
-            background-color: #ffffff;
+            color:
+            background-color:
         }
 
         .container {
@@ -26,17 +26,17 @@
         }
 
         .header {
-            background: #ffffff;
+            background:
             padding: 32px 24px;
             text-align: center;
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid
         }
 
         .header h1 {
             font-size: 20px;
             font-weight: 600;
             margin: 0;
-            color: #111827;
+            color:
         }
 
         .content {
@@ -46,24 +46,24 @@
         .greeting {
             font-size: 15px;
             margin-bottom: 16px;
-            color: #374151;
+            color:
             line-height: 1.6;
         }
 
         .greeting strong {
-            color: #111827;
+            color:
         }
 
         .description {
             font-size: 14px;
-            color: #6b7280;
+            color:
             margin-bottom: 28px;
             line-height: 1.7;
         }
 
         .code-section {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
+            background:
+            border: 1px solid
             padding: 20px;
             border-radius: 6px;
             margin: 28px 0;
@@ -72,7 +72,7 @@
 
         .code-label {
             font-size: 12px;
-            color: #9ca3af;
+            color:
             margin: 0 0 12px 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -81,13 +81,13 @@
 
         .code-box {
             background: white;
-            border: 1px solid #e5e7eb;
+            border: 1px solid
             border-radius: 4px;
             padding: 12px;
             font-size: 28px;
             font-weight: 700;
             letter-spacing: 3px;
-            color: #111827;
+            color:
             font-family: 'Monaco', 'Courier New', monospace;
             word-break: break-all;
             user-select: all;
@@ -95,7 +95,7 @@
 
         .button {
             display: inline-block;
-            background: #111827;
+            background:
             color: white;
             padding: 12px 32px;
             text-decoration: none;
@@ -113,27 +113,27 @@
 
         .info-row {
             font-size: 14px;
-            color: #6b7280;
+            color:
             margin: 16px 0;
             line-height: 1.6;
         }
 
         .info-row strong {
-            color: #374151;
+            color:
         }
 
         .divider {
             height: 1px;
-            background: #e5e7eb;
+            background:
             margin: 28px 0;
         }
 
         .footer {
-            background: #f9fafb;
+            background:
             padding: 20px 24px;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid
             font-size: 12px;
-            color: #9ca3af;
+            color:
             text-align: center;
         }
     </style>
@@ -191,14 +191,14 @@
 </body>
 
 </html>
-color: #555;
+color:
 align-items: flex-start;
 }
 
 .steps li:before {
 content: counter(step-counter);
 counter-increment: step-counter;
-background: #667eea;
+background:
 color: white;
 width: 24px;
 height: 24px;
@@ -213,40 +213,40 @@ flex-shrink: 0;
 }
 
 .expire-note {
-background: #fff5e6;
-border-left: 4px solid #f39c12;
+background:
+border-left: 4px solid
 padding: 16px;
 border-radius: 4px;
 margin: 24px 0;
 font-size: 13px;
-color: #7d4f1b;
+color:
 }
 
 .expire-note strong {
-color: #d68910;
+color:
 }
 
 .security {
-background: #e8f5e9;
-border-left: 4px solid #27ae60;
+background:
+border-left: 4px solid
 padding: 16px;
 border-radius: 4px;
 margin: 24px 0;
 font-size: 13px;
-color: #1b5e20;
+color:
 }
 
 .security strong {
-color: #27ae60;
+color:
 }
 
 .footer {
-background: #f8fafb;
+background:
 padding: 24px;
 text-align: center;
-border-top: 1px solid #e8eaed;
+border-top: 1px solid
 font-size: 12px;
-color: #999;
+color:
 }
 
 .footer p {
@@ -258,7 +258,7 @@ margin-top: 12px;
 }
 
 .footer-links a {
-color: #667eea;
+color:
 text-decoration: none;
 margin: 0 8px;
 font-size: 11px;

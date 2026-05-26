@@ -45,11 +45,11 @@ export default function DashboardStatsWidget({
 
             const result = await response.json();
 
-            // Check if we have valid data
+
             if (result && typeof result === 'object') {
                 setStats(result as DashboardStats);
             } else {
-                // Return default values on empty response
+
                 setStats({
                     total_animals: 0,
                     active_animals: 0,
@@ -65,7 +65,7 @@ export default function DashboardStatsWidget({
         } catch (error) {
             console.error('Error fetching dashboard stats:', error);
             setError(error instanceof Error ? error.message : 'Unknown error');
-            // Set default empty stats
+
             setStats({
                 total_animals: 0,
                 active_animals: 0,

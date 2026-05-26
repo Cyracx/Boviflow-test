@@ -4,10 +4,10 @@ namespace App\Enums;
 
 enum AlertLevel: string
 {
-    case CRITICAL = 'critical';   // Requiere WhatsApp + Push inmediato
-    case HIGH = 'high';           // Push prioritario
-    case MEDIUM = 'medium';       // Push normal
-    case LOW = 'low';             // Solo registro en base de datos
+    case CRITICAL = 'critical';
+    case HIGH = 'high';
+    case MEDIUM = 'medium';
+    case LOW = 'low';
 
     public function label(): string
     {

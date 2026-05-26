@@ -6,13 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     * Add farm_id to core tables: corrals, animals, feed_records, health_records, milk_records, reproductive_records, animal_pen_movements
-     */
+
+
     public function up(): void
     {
-        // corrals table
+
         Schema::table('corrals', function (Blueprint $table) {
             $table->unsignedBigInteger('farm_id')->after('id')->nullable();
             $table->foreign('farm_id')->references('id')->on('farms')->onDelete('cascade');
@@ -21,7 +19,7 @@ return new class extends Migration
             $table->unique(['farm_id', 'name']);
         });
 
-        // animals table
+
         Schema::table('animals', function (Blueprint $table) {
             $table->unsignedBigInteger('farm_id')->after('id')->nullable();
             $table->foreign('farm_id')->references('id')->on('farms')->onDelete('cascade');
@@ -30,7 +28,7 @@ return new class extends Migration
             $table->unique(['farm_id', 'ear_number']);
         });
 
-        // feed_records table
+
         if (Schema::hasTable('feed_records')) {
             Schema::table('feed_records', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -39,7 +37,7 @@ return new class extends Migration
             });
         }
 
-        // health_records table
+
         if (Schema::hasTable('health_records')) {
             Schema::table('health_records', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -48,7 +46,7 @@ return new class extends Migration
             });
         }
 
-        // milk_records table
+
         if (Schema::hasTable('milk_records')) {
             Schema::table('milk_records', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -57,7 +55,7 @@ return new class extends Migration
             });
         }
 
-        // reproductive_records table
+
         if (Schema::hasTable('reproductive_records')) {
             Schema::table('reproductive_records', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -66,7 +64,7 @@ return new class extends Migration
             });
         }
 
-        // animal_pen_movements table
+
         if (Schema::hasTable('animal_pen_movements')) {
             Schema::table('animal_pen_movements', function (Blueprint $table) {
                 $table->unsignedBigInteger('farm_id')->after('id')->nullable();
@@ -76,9 +74,8 @@ return new class extends Migration
         }
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
+
     public function down(): void
     {
         $tables = ['corrals', 'animals', 'feed_records', 'health_records', 'milk_records', 'reproductive_records', 'animal_pen_movements'];
@@ -93,7 +90,7 @@ return new class extends Migration
             }
         }
 
-        // Restore unique constraints
+
         Schema::table('corrals', function (Blueprint $table) {
             $table->unique('name');
         });

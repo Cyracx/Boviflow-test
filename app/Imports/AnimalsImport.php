@@ -19,12 +19,8 @@ class AnimalsImport
         $this->farmId = $farmId;
     }
 
-    /**
-     * Import animals from CSV or Excel file
-     * 
-     * @param UploadedFile $file
-     * @return array
-     */
+
+
     public function import(UploadedFile $file): array
     {
         try {
@@ -43,9 +39,8 @@ class AnimalsImport
         }
     }
 
-    /**
-     * Import from CSV file
-     */
+
+
     protected function importFromCSV(UploadedFile $file): array
     {
         $handle = fopen($file->getRealPath(), 'r');
@@ -55,12 +50,12 @@ class AnimalsImport
         while (($row = fgetcsv($handle, 0, ',')) !== false) {
             $rowNumber++;
 
-            // Skip BOM if present
+
             if ($rowNumber === 1 && isset($row[0]) && str_starts_with($row[0], "\xEF\xBB\xBF")) {
                 $row[0] = substr($row[0], 3);
             }
 
-            // First row is header
+
             if ($header === null) {
                 $header = $row;
                 continue;
@@ -74,17 +69,16 @@ class AnimalsImport
         return $this->getResult();
     }
 
-    /**
-     * Import from Excel file (XLSX)
-     */
+
+
     protected function importFromExcel(UploadedFile $file): array
     {
         try {
-            // Try using built-in PHP if available, otherwise use basic CSV-like parsing
+
             if (extension_loaded('zip')) {
                 return $this->importExcelWithZip($file);
             } else {
-                // Fallback: treat as CSV
+
                 return $this->importFromCSV($file);
             }
         } catch (\Exception $e) {
@@ -93,15 +87,14 @@ class AnimalsImport
         }
     }
 
-    /**
-     * Parse XLSX file (Office Open XML format)
-     */
+
+
     protected function importExcelWithZip(UploadedFile $file): array
     {
         $zip = new \ZipArchive();
         $zip->open($file->getRealPath());
 
-        // Read the main sheet XML
+
         $xml = simplexml_load_string(
             $zip->getFromName('xl/worksheets/sheet1.xml')
         );
@@ -130,9 +123,8 @@ class AnimalsImport
         return $this->getResult();
     }
 
-    /**
-     * Get cell value from Excel XML
-     */
+
+
     protected function getCellValue($cell, $xml, string $zipPath): string
     {
         $value = (string) $cell->v;
@@ -150,9 +142,8 @@ class AnimalsImport
         return trim($value);
     }
 
-    /**
-     * Process a single row of data
-     */
+
+
     protected function processRow(array $row, array $header, int $rowNumber): void
     {
         try {
@@ -187,14 +178,13 @@ class AnimalsImport
         }
     }
 
-    /**
-     * Prepare and validate animal data
-     */
+
+
     protected function prepareAnimalData(array $data): array
     {
         $prepared = [];
 
-        // Map possible column headers
+
         $fieldMapping = [
             'Ear Number' => 'ear_number',
             'ear_number' => 'ear_number',
@@ -256,16 +246,16 @@ class AnimalsImport
             'fecha de parto' => 'calving_date',
         ];
 
-        // Map fields
+
         foreach ($data as $header => $value) {
             if (empty($value)) {
                 continue;
             }
 
-            // Try case-insensitive matching
+
             $mappedField = $fieldMapping[$header] ?? $fieldMapping[strtolower($header)] ?? null;
 
-            // If still not found, try partial matching for common headers
+
             if (!$mappedField) {
                 $lowerHeader = strtolower($header);
                 foreach ($fieldMapping as $key => $field) {
@@ -280,10 +270,10 @@ class AnimalsImport
                 if (in_array($mappedField, ['sex', 'status'])) {
                     $prepared[$mappedField] = strtolower($value);
                 } elseif (str_contains($mappedField, '_date')) {
-                    // Parse dates
+
                     $prepared[$mappedField] = $this->parseDate($value);
                 } elseif (str_contains($mappedField, '_weight')) {
-                    // Parse numbers
+
                     $prepared[$mappedField] = (float) str_replace(',', '.', $value);
                 } else {
                     $prepared[$mappedField] = $value;
@@ -291,18 +281,18 @@ class AnimalsImport
             }
         }
 
-        // Validate ear_number
+
         if (empty($prepared['ear_number'] ?? null)) {
             throw new \Exception('Ear number is required (Número de Oreja es requerido)');
         }
 
-        // Ensure valid sex value
+
         if (isset($prepared['sex']) && !in_array($prepared['sex'], ['m', 'f', 'male', 'female', 'h', 'hembra'])) {
             $sexMap = ['male' => 'm', 'h' => 'm', 'hembra' => 'f', 'female' => 'f', 'mácho' => 'm'];
             $prepared['sex'] = $sexMap[$prepared['sex']] ?? substr($prepared['sex'], 0, 1);
         }
 
-        // Ensure valid status value
+
         if (isset($prepared['status']) && !in_array($prepared['status'], ['active', 'sold', 'deceased', 'active', 'vendido', 'fallecido'])) {
             $statusMap = ['sold' => 'sold', 'vendido' => 'sold', 'deceased' => 'deceased', 'fallecido' => 'deceased'];
             $prepared['status'] = $statusMap[$prepared['status']] ?? 'active';
@@ -311,9 +301,8 @@ class AnimalsImport
         return $prepared;
     }
 
-    /**
-     * Parse date from various formats
-     */
+
+
     protected function parseDate(string $date): ?Carbon
     {
         if (empty($date)) {
@@ -321,7 +310,7 @@ class AnimalsImport
         }
 
         try {
-            // Try common date formats
+
             $formats = [
                 'd/m/Y',
                 'd-m-Y',
@@ -337,16 +326,15 @@ class AnimalsImport
                 }
             }
 
-            // Fallback to intelligent parsing
+
             return Carbon::parse($date);
         } catch (\Exception $e) {
             throw new \Exception("Invalid date format: '{$date}'");
         }
     }
 
-    /**
-     * Get import result
-     */
+
+
     public function getResult(): array
     {
         return [

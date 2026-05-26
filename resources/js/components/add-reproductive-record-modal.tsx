@@ -71,7 +71,7 @@ export default function AddReproductiveRecordModal({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    {/* Animal Select */}
+
                     <div className="space-y-2">
                         <Label htmlFor="animal_select">
                             {t('health.animal_id')} *
@@ -104,7 +104,7 @@ export default function AddReproductiveRecordModal({
                         )}
                     </div>
 
-                    {/* Mating Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="mating_date">
                             {t('reproductive.table_mating_date')}
@@ -124,7 +124,7 @@ export default function AddReproductiveRecordModal({
                         )}
                     </div>
 
-                    {/* Insemination Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="insemination_date">
                             {t('reproductive.table_insemination_date')}
@@ -144,7 +144,7 @@ export default function AddReproductiveRecordModal({
                         )}
                     </div>
 
-                    {/* Calving Date */}
+
                     <div className="space-y-2">
                         <Label htmlFor="calving_date">
                             {t('reproductive.table_calving_date')}
@@ -164,7 +164,7 @@ export default function AddReproductiveRecordModal({
                         )}
                     </div>
 
-                    {/* Notes */}
+
                     <div className="space-y-2">
                         <Label htmlFor="notes">{t('common.notes')}</Label>
                         <textarea
@@ -179,7 +179,7 @@ export default function AddReproductiveRecordModal({
                         {errors.notes && <InputError message={errors.notes} />}
                     </div>
 
-                    {/* Submit Button */}
+
                     <div className="flex justify-end gap-2 border-t border-border pt-4">
                         <Button
                             type="button"

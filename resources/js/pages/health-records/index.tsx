@@ -169,7 +169,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
         return sorted;
     }, [healthRecords.data, searchTerm, sortOrder, sexFilter]);
 
-    // Pagination
+
     const totalPages = Math.ceil(filteredRecords.length / itemsPerPage);
     const paginatedRecords = filteredRecords.slice(
         (currentPage - 1) * itemsPerPage,
@@ -207,7 +207,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
             <Head title={t('nav.health_records')} />
 
             <div className="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Header */}
+
                 <div className="flex items-center justify-between gap-4">
                     <h1 className="flex items-center gap-2 text-3xl font-bold text-foreground">
                         <Heart className="h-8 w-8" />
@@ -229,7 +229,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                     </div>
                 </div>
 
-                {/* Search Bar, Sort and Sex Filter */}
+
                 <div className="space-y-4">
                     <div className="flex gap-3">
                         <div className="relative flex-1">
@@ -259,7 +259,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                             )}
                         </div>
 
-                        {/* Sort Selector */}
+
                         <select
                             value={sortOrder}
                             onChange={(e) => {
@@ -281,7 +281,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                             </option>
                         </select>
 
-                        {/* Sex Filter Selector */}
+
                         <select
                             value={sexFilter}
                             onChange={(e) => {
@@ -301,7 +301,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                     </div>
                 </div>
 
-                {/* Table */}
+
                 <div className="overflow-hidden rounded-lg border border-border">
                     <div className="overflow-x-auto">
                         <table className="w-full">
@@ -464,7 +464,7 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                     </div>
                 </div>
 
-                {/* Pagination */}
+
                 {filteredRecords.length > itemsPerPage && (
                     <div className="flex items-center justify-between gap-4 border-t border-border bg-muted/50 px-4 py-3">
                         <p className="text-sm text-muted-foreground">
@@ -514,21 +514,21 @@ export default function HealthRecordsIndex({ healthRecords, animals }: Props) {
                     </div>
                 )}
 
-                {/* Add Health Record Modal */}
+
                 <AddHealthRecordModal
                     open={openModal}
                     onOpenChange={setOpenModal}
                     animals={animals}
                 />
 
-                {/* Edit Health Record Modal */}
+
                 <EditHealthRecordModal
                     open={openEditModal}
                     onOpenChange={setOpenEditModal}
                     record={selectedRecord}
                 />
 
-                {/* Delete Confirmation Dialog */}
+
                 <Dialog
                     open={deleteId !== null}
                     onOpenChange={() => setDeleteId(null)}
