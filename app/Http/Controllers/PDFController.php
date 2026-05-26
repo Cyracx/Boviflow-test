@@ -114,6 +114,7 @@ class PDFController extends Controller
             // Agrupar costos por animal con manejo de errores
             try {
                 $feedRecords = FeedRecord::with('animal')
+                    ->whereHas('animal')
                     ->where('record_date', '>=', $startDate)
                     ->orderBy('record_date', 'desc')
                     ->get();
@@ -197,6 +198,7 @@ class PDFController extends Controller
             // Support both 'vaccine' and 'vaccination' types for backwards compatibility
             try {
                 $pendingVaccines = HealthRecord::with('animal')
+                    ->whereHas('animal')
                     ->whereIn('type', ['vaccine', 'vaccination'])
                     ->whereNotNull('next_dose_date')
                     ->where('next_dose_date', '>=', $now)

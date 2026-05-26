@@ -148,7 +148,7 @@
             @foreach($urgentVaccines as $vaccine)
             @if($vaccine->next_dose_date)
             <li>
-                <strong>Arete: {{ $vaccine->animal->ear_number }} ({{ $vaccine->animal->breed ?? 'Unknown' }})</strong> —
+                <strong>Arete: {{ $vaccine->animal?->ear_number ?? 'Unknown' }} ({{ $vaccine->animal?->breed ?? 'Unknown' }})</strong> —
                 {{ $vaccine->medication_name }}
                 (Scheduled: {{ $vaccine->next_dose_date->format('d/m/Y') }})
             </li>
@@ -178,8 +178,8 @@
             @if($vaccine->next_dose_date)
             @php $daysRemaining = $vaccine->next_dose_date->diffInDays($generatedAt); @endphp
             <tr>
-                <td><strong>{{ $vaccine->animal->ear_number }}</strong></td>
-                <td>{{ $vaccine->animal->breed ?? '—' }}</td>
+                <td><strong>{{ $vaccine->animal?->ear_number ?? 'Unknown' }}</strong></td>
+                <td>{{ $vaccine->animal?->breed ?? '—' }}</td>
                 <td>{{ $vaccine->medication_name }}</td>
                 <td>{{ ucfirst($vaccine->type) }}</td>
                 <td>{{ $vaccine->next_dose_date->format('d/m/Y') }}</td>
@@ -214,7 +214,7 @@
             Window: {{ $data['earliest_date']->format('d/m/Y') }} to {{ $data['latest_date']->format('d/m/Y') }}<br>
             Targets ID:
             @foreach($data['records'] as $record)
-            {{ $record->animal->ear_number }}@if(!$loop->last), @endif
+            {{ $record->animal?->ear_number ?? 'Unknown' }}@if(!$loop->last), @endif
             @endforeach
         </div>
     </div>

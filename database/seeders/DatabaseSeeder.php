@@ -26,6 +26,10 @@ class DatabaseSeeder extends Seeder
         $this->command->info('===== FASE 1C: Creando usuario demo =====');
         $this->call(DemoSeeder::class);
 
+        // FASE 1D: Datos completos de la granja demo (salud, alimentación, reproductivo, inventarios)
+        $this->command->info('===== FASE 1D: Llenando módulos de la granja demo =====');
+        $this->call(DemoFarmDataSeeder::class);
+
         // FASE 1B: Especies (debe ser antes de animales)
         $this->command->info('===== FASE 1B: Creando especies =====');
         $this->call(SpeciesSeeder::class);

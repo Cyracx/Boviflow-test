@@ -189,15 +189,16 @@
         </thead>
         <tbody>
             @forelse($costsByAnimal as $item)
+            @php $animal = $item['animal']; @endphp
             <tr>
-                <td><strong>{{ $item['animal']->ear_number }}</strong></td>
-                <td>{{ $item['animal']->breed ?? '—' }}</td>
-                <td>{{ ucfirst($item['animal']->sex) }} - {{ $item['animal']->status }}</td>
+                <td><strong>{{ $animal?->ear_number ?? 'Unknown' }}</strong></td>
+                <td>{{ $animal?->breed ?? '—' }}</td>
+                <td>{{ $animal ? ucfirst($animal->sex) . ' - ' . $animal->status : 'Unknown' }}</td>
                 <td class="text-right">{{ $item['records_count'] }}</td>
                 <td class="text-right">{{ number_format($item['total_quantity'], 2) }}</td>
                 <td class="text-right">${{ number_format($item['average_cost_per_kg'], 2) }}/kg MXN</td>
                 <td class="text-right"><strong>${{ number_format($item['total_cost'], 2) }} MXN</strong></td>
-                <td class="text-right">{{ number_format(($item['total_cost'] / $totalCost) * 100, 1) }}%</td>
+                <td class="text-right">{{ $totalCost > 0 ? number_format(($item['total_cost'] / $totalCost) * 100, 1) : '0.0' }}%</td>
             </tr>
             @empty
             <tr>
@@ -206,7 +207,7 @@
             @endforelse
             @if($costsByAnimal->count() > 0)
             <tr class="total-row">
-                <td colspan="2">TOTAL</td>
+                <td colspan="3">TOTAL</td>
                 <td class="text-right">{{ $costsByAnimal->sum('records_count') }}</td>
                 <td class="text-right">{{ number_format($totalQuantity, 2) }}</td>
                 <td class="text-right">${{ number_format($totalCost / max($totalQuantity, 1), 2) }} MXN/kg</td>
@@ -231,6 +232,7 @@
         <tbody>
             @php
             $feedTypes = \App\Models\FeedRecord::with('animal')
+            ->whereHas('animal')
             ->where('record_date', '>=', $startDate)
             ->get()
             ->groupBy('feed_type');
