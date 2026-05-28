@@ -137,7 +137,7 @@ for (const file of roots.flatMap((root) => walk(root))) {
         changed += 1;
     }
 }
-
+//ts
 if (changed > 0) {
     console.log(`Wayfinder comments stripped from ${changed} files`);
 }
